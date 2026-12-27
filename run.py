@@ -12,6 +12,7 @@ v3        compare V2 with the four V3 candidates on 2016-2023 and apply the choi
 v3-check  run the frozen V3 on every past period, and its proofs
 old-pull  download 2008-2015 for the test on older years (needs the internet)
 old-final run the frozen V3 on 2010-2015. It works only once
+v4        run V4 on all years from 2010, with its checks and proofs
 forward   write dated predictions for the next open and score the forward test (needs the internet)
 proofs    run the six proofs on 2016 to 2023
 final     run the unseen test. It works only once
@@ -219,6 +220,38 @@ def v3():
     print(f"Pick: {decision['pick']}. Accepted: {decision['accepted']}")
 
 
+def frozen_v4_hash():
+    digest = hashlib.sha256((ROOT / "config_v4_frozen.yaml").read_bytes()).hexdigest()
+    if digest != (ROOT / "config_v4_frozen.sha256").read_text(encoding="utf-8").strip():
+        sys.exit("The V4 config is not the frozen one.")
+    return digest
+
+
+def v4():
+    """V4 on all years, its three checks, and its proofs."""
+    from fivefold.v4 import FOLDER, everything
+    frozen_v4_hash()
+    runs, proofs = everything()
+    for period, (metrics, curves, result) in runs.items():
+        folder = FOLDER / period
+        save_json(metrics, folder / "metrics.json")
+        curves.rename_axis("date").to_csv(folder / "curves.csv", lineterminator="\n")
+        result.fills.to_csv(folder / "fills.csv", index=False, lineterminator="\n")
+        result.decisions.to_csv(folder / "decisions.csv", index=False, lineterminator="\n", float_format="%.6g")
+        print(f"\n{period}  invested {metrics['average_invested']:.0%}, {metrics['fills']} fills, costs "
+              f"{metrics['fees'] + metrics['slippage']:,.0f}, levels broken {metrics['levels_broken']}, "
+              f"gap to rebuilt equity {metrics['worst_gap_to_rebuilt_equity_rupees']:.4f}")
+        for name, both in metrics["comparisons"].items():
+            m = both["without_interest"]
+            print(f"  {name:14} return {m['total_return']:+8.1%}  max drawdown {m['max_drawdown']:6.1%}  Calmar {m['calmar']:.2f}")
+        print("  checks:", metrics["checks"])
+    save_json(proofs, FOLDER / "proofs.json")
+    print("\nleak test passed:", proofs["leak_test_passed"])
+    for row in proofs["without_one_rule"]:
+        print(f"{row['period']}  {row['case']:38} {row['total_return']:+8.1%}  drawdown {row['max_drawdown']:6.1%}  Calmar {row['calmar']:.2f}")
+    print(proofs["moved_signals"])
+
+
 def frozen_v3_hash():
     digest = hashlib.sha256(FROZEN_V3.read_bytes()).hexdigest()
     if digest != FROZEN_V3_HASH.read_text(encoding="utf-8").strip():
@@ -299,7 +332,7 @@ def everything():
 
 COMMANDS = {"pull": pull, "check": check, "test": test, "backtest": backtest, "proofs": proofs,
             "final": final, "v2": v2, "v2-proofs": v2_proofs, "v2-pull": v2_pull, "v2-final": v2_final,
-            "v3": v3, "v3-check": v3_check, "old-pull": old_pull, "old-final": old_final, "forward": forward, "report": report, "today": today, "app": app, "all": everything}
+            "v3": v3, "v3-check": v3_check, "old-pull": old_pull, "old-final": old_final, "v4": v4, "forward": forward, "report": report, "today": today, "app": app, "all": everything}
 
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):
