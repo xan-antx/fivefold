@@ -64,7 +64,7 @@ The 4 × ATR stop was chosen from four cases on 2016-2021 only, by the highest C
 | --- | --- | --- |
 | V1, phases 0 to 7 | Done | Protected by the tag `v1-final`. Its results and frozen config did not change |
 | Diagnosis | Done as planned | `results/v2/diagnosis_v1.json` |
-| Changes A, B and C | Done as planned | 20 new tests with hand-worked numbers |
+| Changes A, B and C | Done as planned | 22 new tests, most with hand-worked numbers |
 | Choice | Done as planned | Rules committed first, then applied by code |
 | Freeze and fresh test | Done, one data fix in between | See section 6 |
 | Dashboard | Skipped, at your request | `app.py` is unchanged and shows V1 |
