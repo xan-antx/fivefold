@@ -184,12 +184,13 @@ def lab_tab():
         cells = st.columns(3)
         buy = cells[0].slider("Buy when the score is at least", 0.0, 1.0, CONFIG["decision"]["buy_score"], 0.05)
         sell = cells[1].slider("Sell when the score is at most", -1.0, 0.2, CONFIG["decision"]["sell_score"], 0.05)
-        stop = cells[2].slider("Stop distance, in ATRs", 1.0, 5.0, CONFIG["risk"]["stop_atr"], 0.5)
+        stop = cells[2].slider("Stop distance, in ATRs", 1.0, 6.0, CONFIG["risk"]["stop_atr"], 0.5)
         st.form_submit_button("Run experiment")
     if not set(active) & {"trend", "strength", "delivery"}:
         st.error("Keep at least one of Trend, Relative strength or Delivery. Without them no stock can be bought.")
         return
-    normal = experiment(tuple(names), (0.4, -0.2, 2.0))
+    rules = CONFIG["decision"]
+    normal = experiment(tuple(names), (rules["buy_score"], rules["sell_score"], CONFIG["risk"]["stop_atr"]))
     test = experiment(tuple(sorted(active, key=list(names).index)), (round(buy, 2), round(sell, 2), stop))
     rows = {}
     for label, run in (("Frozen rules", normal), ("Experiment", test)):

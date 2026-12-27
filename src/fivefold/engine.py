@@ -87,6 +87,7 @@ def run_backtest(data, signals, config, start, end):
     for i in range(first - 1, last + 1):
         day = days[i]
         if i >= first:
+            limits.start_day(day)
             # 1. At the open: yesterday's orders. Sales come first, so their cash can be used.
             for stock, reason in sells:
                 price = opens[i, stocks.index(stock)]

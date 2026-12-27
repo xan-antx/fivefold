@@ -34,12 +34,15 @@ class AccountLimits:
     paused: bool = False
     pause_age: int = 0
 
-    def update(self, day, equity, nifty_streak):
-        """Call once after each close. Returns the names of limits that changed today."""
-        events = []
+    def start_day(self, day):
+        """Call before each open. A new month starts with a clean slate."""
         if (day.year, day.month) != self.month:
             self.month_start_equity = self.last_equity or self.month_start_equity
             self.month, self.target_hit, self.loss_hit = (day.year, day.month), False, False
+
+    def update(self, day, equity, nifty_streak):
+        """Call once after each close. Returns the names of limits that changed today."""
+        events = []
         self.last_equity = equity
         month_return = equity / self.month_start_equity - 1
         if not self.target_hit and month_return >= self.settings["month_target"]:

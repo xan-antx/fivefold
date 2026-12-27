@@ -31,8 +31,9 @@ def make_card(data, signals, result, config, day, stock):
     if row["action"] == "BUY":
         account = result.equity.loc[:day].iloc[-1] if len(result.equity.loc[:day]) else None
         equity = account["equity"] if account is not None else risk["start_capital"]
+        buy_month = (day + pd.offsets.BDay(1)).to_period("M")  # the tight stop ends with the month
         month = result.events[(result.events["event"] == "month target hit")
-                              & (result.events["date"].dt.to_period("M") == day.to_period("M"))]
+                              & (result.events["date"].dt.to_period("M") == buy_month)]
         width = risk["tight_stop_atr"] if len(month) else risk["stop_atr"]
         entry = buy_price(close, config["costs"])  # the real entry is the next open; this is our best guess
         stop = entry - width * atr

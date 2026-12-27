@@ -1,9 +1,8 @@
 """Each test builds a tiny market where the right answer can be worked out on paper."""
 import pandas as pd
 import pytest
-from helpers import config_without_costs, day_range, flat_market, hand_signals, set_bar
+from helpers import config_without_costs, day_range, flat_market, hand_signals, paper_config, set_bar
 
-from fivefold.config import load_config
 from fivefold.engine import buy_and_hold, equity_from_trades, run_backtest
 
 FREE = config_without_costs()
@@ -96,6 +95,14 @@ def test_no_new_buy_for_five_sessions_after_a_stop():
     assert (result.refusals["reason"] == "waiting after a stop-out").sum() == 5
 
 
+def test_a_wider_stop_buys_fewer_shares_for_the_same_risk():
+    data = flat_market()
+    trade = run(data, one_buy(data, atr=10.0), config_without_costs(stop_atr=4.0)).trades.iloc[0]
+    assert trade["first_stop"] == 60       # 100 - 4 x 10
+    assert trade["shares"] == 250          # 10,000 / 40
+    assert trade["planned_loss"] == 10_000
+
+
 # Position limits and cash --------------------------------------------------------------------
 def test_at_most_five_stocks_and_best_ones_win():
     stocks = [f"S{n}" for n in range(8)]
@@ -115,7 +122,7 @@ def test_cash_never_negative_with_real_costs():
     signals = hand_signals(data)
     signals.score.iloc[1::4] = 1.0
     signals.score.iloc[3::4] = -1.0
-    result = run(data, signals, load_config())
+    result = run(data, signals, paper_config())
     assert len(result.trades) > 40
     assert result.equity["cash"].min() >= 0
 
@@ -131,7 +138,7 @@ def test_costs_reduce_the_result_by_the_logged_amount():
     data = flat_market()
     signals = one_buy(data)
     signals.score.iloc[5] = -1.0
-    result = run(data, signals, load_config())
+    result = run(data, signals, paper_config())
     trade = result.trades.iloc[0]
     paid = trade["entry_fees"] + trade["exit_fees"] + trade["slippage"]
     assert 1_000_000 - result.equity["equity"].iloc[-1] == pytest.approx(paid)
@@ -146,7 +153,7 @@ def test_trade_log_rebuilds_the_final_equity():
     signals = hand_signals(data)
     signals.score.iloc[1::9] = 1.0
     signals.score.iloc[5::9] = -1.0
-    result = run(data, signals, load_config())
+    result = run(data, signals, paper_config())
     assert abs(equity_from_trades(result.trades, 1_000_000) - result.equity["equity"].iloc[-1]) < 1
 
 
@@ -178,6 +185,17 @@ def test_stops_loosen_again_next_month_but_never_fall():
     for d in range(25, 40):              # February: a higher close uses 2 x ATR again
         set_bar(data, d, "AAA", 103, 103, 103, 103)
     assert run(data, signals, config).trades.iloc[0]["last_stop"] == 100
+
+
+def test_first_open_of_a_new_month_uses_the_normal_stop():
+    data = flat_market(days=40, stocks=("AAA", "BBB"))
+    set_price_from(data, 4, 110)         # January target hit
+    config = config_without_costs()
+    signals = one_buy(data)
+    signals.score.loc[pd.Timestamp("2020-01-31"), "BBB"] = 1.0
+    trades = run(data, signals, config).trades.set_index("stock")
+    assert trades.at["BBB", "entry_date"] == pd.Timestamp("2020-02-03")
+    assert trades.at["BBB", "first_stop"] == 96  # 100 - 2 x ATR, not 98
 
 
 def test_month_loss_limit_blocks_buys_until_next_month():

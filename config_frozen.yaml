@@ -1,0 +1,60 @@
+# Every setting of Fivefold lives here. Nothing is hidden in the code.
+
+universe: [RELIANCE, HDFCBANK, ICICIBANK, SBIN, INFY, TCS, ITC, HINDUNILVR, LT, BHARTIARTL]
+
+data:
+  start: "2015-01-01"
+  end: "2026-12-24"
+  views_start: "2015-07-01"
+  indexes: {nifty: "^NSEI", vix: "^INDIAVIX", sp500: "^GSPC"}
+  wikipedia_pages: [Stock_market_crash, Recession, Financial_crisis, Bear_market, NIFTY_50, BSE_SENSEX]
+
+periods:
+  development: ["2016-01-01", "2021-12-31"]
+  validation: ["2022-01-01", "2023-12-31"]
+  unseen: ["2024-01-01", "2026-12-24"]
+  proofs: ["2016-01-01", "2023-12-31"]
+
+factors:
+  active: [trend, strength, delivery, fear, panic]
+  stock_factors: [trend, strength, delivery]
+  trend: {slow_ema: 200, fast_ema: 50, volume_days: 10, rsi_days: 14, rsi_max: 70}
+  strength: {lookback: 126, margin: 0.05}
+  delivery: {short_days: 5, long_days: 60, min_ratio: 1.10}
+  fear: {lookback: 252, calm_below: 0.30, fear_above: 0.80}
+  panic: {lookback: 60, delay_days: 2, spike_z: 2.0, calm_z: 0.0}
+
+decision:
+  buy_score: 0.4
+  sell_score: -0.2
+  min_own_votes: 1
+
+risk:
+  start_capital: 1000000
+  max_positions: 5
+  risk_per_trade: 0.01
+  max_weight: 0.20
+  atr_days: 14
+  stop_atr: 4.0         # started at 2.0; see tools/try_settings.py and results/experiments.json
+  tight_stop_atr: 1.0
+  cooldown_sessions: 5
+  month_target: 0.015
+  month_loss_limit: -0.04
+  drawdown_limit: 0.12
+  resume_ema: 200
+  resume_sessions: 20
+  year_target: 0.18
+
+costs:
+  stt: 0.001            # securities transaction tax, buy and sell
+  stamp_duty: 0.00015   # buy only
+  exchange_fee: 0.00003 # each side
+  brokerage: 20         # rupees per order
+  gst: 0.18             # on brokerage and exchange fee
+  slippage: 0.0005      # each side
+  multiplier: 1         # used by the cost stress proof
+
+proofs:
+  seed: 2026
+  leak_dates: 30
+  random_strategies: 1000

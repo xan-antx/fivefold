@@ -1,0 +1,50 @@
+[
+  {
+    "case": "starting rules",
+    "total_return": 0.0497212190174503,
+    "yearly_return": 0.008122089456514825,
+    "max_drawdown": 0.1529016023437817,
+    "calmar": 0.05311971445696978,
+    "trades": 538,
+    "win_rate": 0.40150093808630394,
+    "fees": 249580.44270123946,
+    "slippage": 100976.39237344358,
+    "pauses": 2
+  },
+  {
+    "case": "1: stop 3 x ATR instead of 2",
+    "total_return": 0.22552835291664497,
+    "yearly_return": 0.03448433797433115,
+    "max_drawdown": 0.1449893390858018,
+    "calmar": 0.2378405073901606,
+    "trades": 453,
+    "win_rate": 0.43973214285714285,
+    "fees": 182812.00405107933,
+    "slippage": 72726.17394997273,
+    "pauses": 1
+  },
+  {
+    "case": "2: stop 4 x ATR instead of 2",
+    "total_return": 0.22285876511118552,
+    "yearly_return": 0.034108338600937094,
+    "max_drawdown": 0.0957953762537459,
+    "calmar": 0.35605412218007076,
+    "trades": 372,
+    "win_rate": 0.4196185286103542,
+    "fees": 119801.5079042892,
+    "slippage": 46080.34429849703,
+    "pauses": 0
+  },
+  {
+    "case": "3: wait 20 sessions after a stop-out instead of 5",
+    "total_return": 0.0831303711647875,
+    "yearly_return": 0.013401263298634891,
+    "max_drawdown": 0.13969972266548714,
+    "calmar": 0.09592906158249431,
+    "trades": 345,
+    "win_rate": 0.42857142857142855,
+    "fees": 166244.90633323533,
+    "slippage": 67540.59311945306,
+    "pauses": 1
+  }
+]

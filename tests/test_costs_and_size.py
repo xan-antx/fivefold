@@ -1,11 +1,12 @@
 import pytest
+from helpers import paper_config
 
 from fivefold import costs
-from fivefold.config import changed, load_config
+from fivefold.config import changed
 from fivefold.decision import best_first, wants_buy, wants_sell
 from fivefold.risk import position_size, raise_stop
 
-CONFIG = load_config()
+CONFIG = paper_config()
 COSTS = CONFIG["costs"]
 
 

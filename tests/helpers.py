@@ -8,8 +8,13 @@ from fivefold.decision import Signals
 NO_COSTS = dict(stt=0, stamp_duty=0, exchange_fee=0, brokerage=0, gst=0, slippage=0)
 
 
+def paper_config(**risk):
+    """The paper calculations in the tests use a stop of 2 x ATR, whatever config.yaml says."""
+    return changed(load_config(), "risk", **{"stop_atr": 2.0, **risk})
+
+
 def config_without_costs(**risk):
-    return changed(changed(load_config(), "costs", **NO_COSTS), "risk", **risk)
+    return changed(paper_config(**risk), "costs", **NO_COSTS)
 
 
 def flat_market(days=30, stocks=("AAA",), price=100.0, start="2020-01-01"):

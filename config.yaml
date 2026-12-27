@@ -35,7 +35,7 @@ risk:
   risk_per_trade: 0.01
   max_weight: 0.20
   atr_days: 14
-  stop_atr: 2.0
+  stop_atr: 4.0         # started at 2.0; see tools/try_settings.py and results/experiments.json
   tight_stop_atr: 1.0
   cooldown_sessions: 5
   month_target: 0.015

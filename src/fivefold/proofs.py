@@ -289,8 +289,11 @@ def data_and_log_checks():
 
 
 def run_all_proofs(workers=8):
+    """The proofs do not depend on each other, so they run at the same time."""
     with ProcessPoolExecutor(workers) as pool:
-        leak = leak_test(pool)
-        luck = luck_test(pool, workers)
-    return {"factor_removal": factor_removal(), "leak_test": leak, "luck_test": luck,
-            "cost_stress": cost_stress(), "refused_trades": refused_trades(), "checks": data_and_log_checks()}
+        others = {"factor_removal": pool.submit(factor_removal), "cost_stress": pool.submit(cost_stress),
+                  "refused_trades": pool.submit(refused_trades), "checks": pool.submit(data_and_log_checks)}
+        leak, luck = leak_test(pool), luck_test(pool, workers)
+        done = {name: task.result() for name, task in others.items()}
+    return {"factor_removal": done["factor_removal"], "leak_test": leak, "luck_test": luck,
+            "cost_stress": done["cost_stress"], "refused_trades": done["refused_trades"], "checks": done["checks"]}
