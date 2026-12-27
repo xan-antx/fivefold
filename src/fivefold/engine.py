@@ -69,6 +69,8 @@ def run_backtest(data, signals, config, start, end):
     score, own = signals.score.to_numpy(), signals.own.to_numpy()
     strength, atr = signals.strength.to_numpy(), signals.atr.to_numpy()
     streak = signals.nifty_streak.to_numpy()
+    may_decide = np.ones(len(days), bool) if signals.decide is None else signals.decide.to_numpy()
+    size = np.ones(len(days)) if signals.size is None else signals.size.to_numpy()
 
     first = days.searchsorted(pd.Timestamp(start))
     last = days.searchsorted(pd.Timestamp(end), side="right") - 1
@@ -98,7 +100,7 @@ def run_backtest(data, signals, config, start, end):
                 if np.isnan(opens[i, s]):
                     continue
                 price = buy_price(opens[i, s], costs)
-                shares = position_size(equity, price, atr[i - 1, s], cash, config)
+                shares = int(position_size(equity, price, atr[i - 1, s], cash, config) * size[i - 1])
                 if shares == 0:
                     refusals.append((days[i - 1], stock, "not enough cash for one share"))
                     continue
@@ -126,15 +128,21 @@ def run_backtest(data, signals, config, start, end):
                 p.stop = raise_stop(p.stop, p.highest_close, atr[i, s], limits.stop_atr)
 
         # 4. Still after the close: decide what to do at the next open.
+        def sell_wish(stock):
+            s = stocks.index(stock)
+            return may_decide[i] and wants_sell(score[i, s], rules, own[i, s])
+
         sells = [(stock, "account pause" if limits.paused else "sell signal") for stock in positions
-                 if limits.paused or wants_sell(score[i, stocks.index(stock)], rules)]
+                 if limits.paused or sell_wish(stock)]
         leaving = {stock for stock, _ in sells}
         wanted = [(stock, score[i, s], strength[i, s]) for s, stock in enumerate(stocks)
-                  if stock not in positions and wants_buy(score[i, s], own[i, s], rules)]
+                  if may_decide[i] and stock not in positions and wants_buy(score[i, s], own[i, s], rules)]
         free_places = risk["max_positions"] - len(positions) + len(sells)
         buys, notes = [], {}
         for stock, _, _ in best_first(wanted):
             problem = limits.why_no_buying()
+            if not problem and size[i] == 0:
+                problem = "fear and public panic are both high"
             if not problem and i < blocked_until.get(stock, -1):
                 problem = "waiting after a stop-out"
             if not problem and len(buys) >= free_places:
@@ -170,8 +178,8 @@ def equity_from_trades(trades, start_capital):
     return start_capital + (moved - trades["entry_fees"] - trades["exit_fees"]).sum()
 
 
-def buy_and_hold(data, config, start, end):
-    """Comparison (a): the same 10 stocks in equal parts, bought at the first open and kept."""
+def equal_parts(data, config, start, end):
+    """Buys the same 10 stocks in equal parts at the first open. Returns the leftover cash and the daily value."""
     costs, capital = config["costs"], float(config["risk"]["start_capital"])
     window = slice(pd.Timestamp(start), pd.Timestamp(end))
     opens, closes = data.open.loc[window], data.close.ffill().loc[window]
@@ -182,6 +190,12 @@ def buy_and_hold(data, config, start, end):
         shares = int((budget - fixed_fee(costs)) / (price * (1 + buy_fee_rate(costs))))
         cash -= shares * price + buy_fees(shares * price, costs)
         value = value + shares * closes[stock]
+    return cash, value
+
+
+def buy_and_hold(data, config, start, end):
+    """Comparison (a): the same 10 stocks in equal parts, bought at the first open and kept."""
+    cash, value = equal_parts(data, config, start, end)
     return (value + cash).rename("equity")
 
 

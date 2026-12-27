@@ -9,6 +9,9 @@ RAW = ROOT / "data" / "raw"
 LIVE = ROOT / "data" / "live"
 CACHE = ROOT / "data" / "cache"
 RESULTS = ROOT / "results"
+FRESH = ROOT / "data" / "fresh"
+WEEK_ENDS = ROOT / "data" / "calendar" / "week_ends.csv"
+REPO_RATES = ROOT / "data" / "rates" / "repo_rate.csv"
 
 
 def load_config(path=ROOT / "config.yaml"):

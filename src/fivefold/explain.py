@@ -42,8 +42,9 @@ def make_card(data, signals, result, config, day, stock):
         entry = buy_price(close, config["costs"])  # the real entry is the next open; this is our best guess
         stop = entry - width * atr
         # Cash is checked at the open, after the day's sales, so here we show the size before that check.
+        share_of_size = 1 if signals.size is None else signals.size.at[day]
         card.update(entry=entry, stop=stop, target=entry + 2 * (entry - stop),
-                    shares=position_size(equity, entry, atr, equity, config))
+                    shares=int(position_size(equity, entry, atr, equity, config) * share_of_size))
     elif stock in result.positions and row["action"] in ("HOLD", "SELL"):
         p = result.positions[stock]
         card.update(entry=p.entry_price, stop=p.stop, shares=p.shares,
@@ -53,6 +54,8 @@ def make_card(data, signals, result, config, day, stock):
 
 
 def why(row, votes, signals, config, day, stock):
+    if config["decision"].get("separate_jobs"):
+        return why_v2(row, signals, config, day, stock)
     score, own, rules = signals.score.at[day, stock], signals.own.at[day, stock], config["decision"]
     action = row["action"]
     if action == "BUY":
@@ -70,6 +73,32 @@ def why(row, votes, signals, config, day, stock):
     return f"{votes} That is below the buy level of {rules['buy_score']:+.1f}."
 
 
+def why_v2(row, signals, config, day, stock):
+    """V2 has two questions: do the stock's own votes agree, and is the market calm enough for full size?"""
+    active, rules = config["factors"]["active"], config["decision"]
+    own, size = int(signals.own.at[day, stock]), signals.size.at[day]
+    votes = {name: int(signals.factors[name].vote.at[day, stock]) for name in active}
+    reasons = [signals.factors[name].reason(day, stock) for name in config["factors"]["stock_factors"] if votes.get(name)]
+    reasons.append(f"The stock's own three votes add up to {own:+d}.")
+    may_decide = signals.decide is None or signals.decide.at[day]
+    market = {1.0: "The market looks calm enough for a full-size buy.",
+              0.5: "One of the two market votes is negative, so we buy half the normal size."}
+    if row["action"] == "BUY":
+        reasons.append(market[size])
+    elif row["action"] == "SELL":
+        reasons.append("That is the sell level, so we leave at the next open." if may_decide and own <= rules["sell_own_votes"]
+                       else "The whole account is paused after a large fall, so everything is sold.")
+    elif row["action"] == "HOLD":
+        reasons.append("We keep it, and the stop protects us.")
+    elif row["note"]:
+        reasons.append(f"The votes say buy, but a limit blocks it: {row['note']}.")
+    elif own < rules["min_own_votes"]:
+        reasons.append(f"We need {rules['min_own_votes']:+d} to buy.")
+    if not may_decide:
+        reasons.append("New decisions are made only after the last close of the week.")
+    return " ".join(reasons)
+
+
 def broken_rules(trade, signals, data, config):
     """Checks one finished trade against the rules, using the price and vote tables. Empty means all kept."""
     stock, signal, entry, leave = trade["stock"], trade["signal_date"], trade["entry_date"], trade["exit_date"]
@@ -78,6 +107,8 @@ def broken_rules(trade, signals, data, config):
     problems = []
     if not wants_buy(signals.score.at[signal, stock], signals.own.at[signal, stock], rules):
         problems.append("the votes did not allow this buy")
+    if signals.decide is not None and not signals.decide.at[signal]:
+        problems.append("the buy was not decided on the last close of a week")
     if days.get_loc(entry) != days.get_loc(signal) + 1:
         problems.append("the buy was not at the next open")
     if abs(trade["entry_price"] - buy_price(data.open.at[entry, stock], costs)) > 0.01:
@@ -88,7 +119,9 @@ def broken_rules(trade, signals, data, config):
         market = fill_stop(trade["last_stop"], data.open.at[leave, stock], data.low.at[leave, stock])
         if market is None or abs(trade["exit_price"] - sell_price(market, costs)) > 0.01:
             problems.append("the stop was not filled as the rules say")
-    if trade["exit_reason"] == "sell signal" and not wants_sell(signals.score.at[before_exit, stock], rules):
+    if trade["exit_reason"] == "sell signal" and not (
+            wants_sell(signals.score.at[before_exit, stock], rules, signals.own.at[before_exit, stock])
+            and (signals.decide is None or signals.decide.at[before_exit])):
         problems.append("the votes did not ask for this sale")
     return problems
 
