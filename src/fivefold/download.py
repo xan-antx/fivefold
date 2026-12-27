@@ -76,12 +76,15 @@ def download_delivery_day(day, symbols):
     return frame
 
 
-def download_delivery(days, symbols):
+def download_delivery(days, symbols, saved=None):
+    """`saved` holds rows we already have, so only newer days are downloaded."""
+    if saved is not None:
+        days = days[days > saved["date"].max()]
     with ThreadPoolExecutor(WORKERS) as pool:
         frames = list(pool.map(lambda day: download_delivery_day(day, symbols), days))
     missing = [str(day.date()) for day, frame in zip(days, frames) if frame is None]
     found = [frame for frame in frames if frame is not None and len(frame)]
-    return pd.concat(found).sort_values(["date", "symbol"]), missing
+    return pd.concat([saved] + found if saved is not None else found).sort_values(["date", "symbol"]), missing
 
 
 def download_views(page, start, end):
@@ -120,10 +123,10 @@ def find_corrections(prices):
     return pd.DataFrame(rows, columns=["date", "stock", "action", "open", "high", "low", "close", "volume", "why"])
 
 
-def pull(config, folder, start=None, end=None):
+def pull(config, folder, end=None, saved_delivery=None):
     """Download everything into `folder` and write manifest.json next to it."""
     settings = config["data"]
-    start, end = start or settings["start"], end or settings["end"]
+    start, end = settings["start"], end or settings["end"]
     manifest = {"start": start, "end": end, "files": {}}
 
     def record(name, frame, source):
@@ -153,7 +156,7 @@ def pull(config, folder, start=None, end=None):
     record("views.csv", pd.concat(views), "Wikimedia pageviews API, en.wikipedia, user traffic")
     print("Prices and page views saved. Now the NSE delivery files.")
 
-    delivery, missing = download_delivery(days, set(config["universe"]))
+    delivery, missing = download_delivery(days, set(config["universe"]), saved_delivery)
     record("delivery.csv", delivery, "NSE archives, MTO_DDMMYYYY.DAT")
     manifest["delivery_days_missing"] = missing
     (folder / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")

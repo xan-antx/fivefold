@@ -7,7 +7,7 @@ backtest  run the strategy on development data, and on validation data once the 
 proofs    run the six proofs on 2016 to 2023
 final     run the unseen test. It works only once
 report    write BACKTEST_REPORT.md from the saved results
-today     download fresh data to data/live and print today's cards (needs the internet)
+today     download fresh data to data/live and print the latest cards (needs the internet)
 app       open the dashboard
 all       check, test, backtest, proofs and report. Offline; never repeats the unseen test
 """
@@ -43,11 +43,16 @@ def check():
 
 
 def test():
-    outcome = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=ROOT, capture_output=True, text=True)
-    print(outcome.stdout[-3000:])
-    summary = outcome.stdout.strip().splitlines()[-1]
-    save_json({"passed": outcome.returncode == 0, "summary": summary}, RESULTS / "tests.json")
-    if outcome.returncode:
+    """Runs the dashboard tests and all other tests at the same time, to save time."""
+    groups = (["--ignore=tests/test_app.py"], ["tests/test_app.py"])
+    running = [subprocess.Popen([sys.executable, "-m", "pytest", "-q", *group], cwd=ROOT, text=True,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT) for group in groups]
+    outputs = [process.communicate()[0] for process in running]
+    print("".join(output[-3000:] for output in outputs))
+    passed = all(process.returncode == 0 for process in running)
+    summary = " + ".join(output.strip().splitlines()[-1] for output in outputs)
+    save_json({"passed": passed, "summary": summary}, RESULTS / "tests.json")
+    if not passed:
         sys.exit("Some tests failed.")
 
 

@@ -44,7 +44,7 @@ def saved_table(period, name):
 
 
 def money(value):
-    return f"₹{value:,.0f}"
+    return f"{'-' if value < 0 else ''}₹{abs(value):,.0f}"
 
 
 def percent(value):
@@ -89,7 +89,7 @@ def show_future(run, card, period, folder):
              f"Profit after costs: **{money(trade['profit'])}** ({trade['return']:+.1%}).")
     if trade["profit"] < 0:
         with st.expander("What went wrong?", expanded=True):
-            for line in what_went_wrong(trade, full.signals, CONFIG["factors"]["active"], full.data):
+            for line in what_went_wrong(trade, full.signals, full.data, CONFIG):
                 st.write("- " + line)
 
 
@@ -171,7 +171,9 @@ def backtest_tab():
     right.write("Every year next to the comparisons")
     right.table(table.rename(columns={name: label for name, (label, _) in charts.CURVES.items()}))
     st.subheader("Trade log")
-    st.dataframe(trades.round(4), hide_index=True, width="stretch")
+    numbers = trades.select_dtypes("number").round(4)
+    dates = {name: trades[name].dt.strftime("%Y-%m-%d") for name in ("signal_date", "entry_date", "exit_date")}
+    st.dataframe(trades.assign(**numbers, **dates), hide_index=True, width="stretch")
 
 
 # Tab 3 ---------------------------------------------------------------------------------------
@@ -209,11 +211,11 @@ def verdict(passed, text):
     (st.success if passed else st.error)(("✔ " if passed else "✘ ") + text)
 
 
-def as_percent(rows, columns):
-    table = pd.DataFrame(rows)
-    for column in columns:
-        table[column] = table[column].map(lambda v: "" if pd.isna(v) else f"{v:+.1%}")
-    return table
+def result_table(rows, first_column):
+    """The same readable columns for every table of backtest runs."""
+    return pd.DataFrame([{first_column: row[first_column], "total return": percent(row["total_return"]),
+                          "maximum drawdown": f"-{row['max_drawdown']:.1%}", "calmar": f"{row['calmar']:.2f}",
+                          "trades": row["trades"], "win rate": f"{row['win_rate']:.0%}"} for row in rows])
 
 
 def proof_tab():
@@ -224,8 +226,7 @@ def proof_tab():
     rows = proofs["factor_removal"]
     helped = [r["removed"] for r in rows[1:] if r["helped_calmar"]]
     verdict(len(helped) == 5, f"{len(helped)} of 5 factors improved the Calmar ratio: {', '.join(helped) or 'none'}.")
-    table = as_percent(rows, ["total_return", "max_drawdown", "win_rate"])
-    st.table(table[["removed", "total_return", "max_drawdown", "calmar", "trades", "win_rate"]].round({"calmar": 2}))
+    st.table(result_table(rows, "removed"))
 
     st.subheader("2. Leak test: can it see the future?")
     leak = proofs["leak_test"]
@@ -244,14 +245,16 @@ def proof_tab():
     stress = proofs["cost_stress"]
     verdict(all(r["total_return"] > 0 for r in stress), "Return in every case: "
             + ", ".join(f"{r['case']} {r['total_return']:+.1%}" for r in stress) + ".")
-    st.table(as_percent(stress, ["total_return", "max_drawdown"])[["case", "total_return", "max_drawdown", "calmar", "trades"]].round({"calmar": 2}))
+    st.table(result_table(stress, "case"))
 
     st.subheader("5. Refused trades: what did the limits block?")
     refused = {r["group"]: r for r in proofs["refused_trades"]["rows"]}
     taken, blocked = refused["taken by the strategy, same exit rules"], refused["all refused"]
-    verdict(blocked["average_return"] < taken["average_return"],
-            f"Blocked trades would have made {blocked['average_return']:+.2%} on average, against "
-            f"{taken['average_return']:+.2%} for the trades taken.")
+    better = [name for name, row in refused.items() if name.startswith("refused: ")
+              and row["average_return"] > taken["average_return"]]
+    verdict(not better, f"Blocked trades would have made {blocked['average_return']:+.2%} on average, against "
+            f"{taken['average_return']:+.2%} for the trades taken. Blocked groups that would have done better: "
+            f"{', '.join(name.removeprefix('refused: ') for name in better) or 'none'}.")
     st.table(pd.DataFrame(proofs["refused_trades"]["rows"]).assign(
         average_return=lambda t: t["average_return"].map("{:+.2%}".format), win_rate=lambda t: t["win_rate"].map("{:.0%}".format)))
 

@@ -1,14 +1,18 @@
 """Plain-English cards and explanations, built from templates and real numbers. No AI is called."""
 import pandas as pd
 
-from .costs import buy_price
+from .costs import buy_price, sell_price
+from .decision import wants_buy, wants_sell
+from .engine import fill_stop
 from .risk import position_size
 
 
 def votes_text(signals, active, day, stock):
     votes = [int(signals.factors[name].vote.at[day, stock]) for name in active]
-    return (f"{votes.count(1)} of {len(votes)} votes in favour, {votes.count(-1)} against "
-            f"(score {signals.score.at[day, stock]:+.2f}).")
+    reasons = [signals.factors[name].reason(day, stock) for name, vote in zip(active, votes) if vote]
+    count = (f"{votes.count(1)} of {len(votes)} votes in favour, {votes.count(-1)} against "
+             f"(score {signals.score.at[day, stock]:+.2f}).")
+    return " ".join(reasons + [count])
 
 
 def factor_rows(signals, active, day, stock):
@@ -66,24 +70,51 @@ def why(row, votes, signals, config, day, stock):
     return f"{votes} That is below the buy level of {rules['buy_score']:+.1f}."
 
 
-def what_went_wrong(trade, signals, active, data):
+def broken_rules(trade, signals, data, config):
+    """Checks one finished trade against the rules, using the price and vote tables. Empty means all kept."""
+    stock, signal, entry, leave = trade["stock"], trade["signal_date"], trade["entry_date"], trade["exit_date"]
+    rules, costs, days = config["decision"], config["costs"], data.days
+    before_exit = days[days.get_loc(leave) - 1]
+    problems = []
+    if not wants_buy(signals.score.at[signal, stock], signals.own.at[signal, stock], rules):
+        problems.append("the votes did not allow this buy")
+    if days.get_loc(entry) != days.get_loc(signal) + 1:
+        problems.append("the buy was not at the next open")
+    if abs(trade["entry_price"] - buy_price(data.open.at[entry, stock], costs)) > 0.01:
+        problems.append("the buy price was not the open plus slippage")
+    if trade["planned_loss"] > trade["equity_at_entry"] * config["risk"]["risk_per_trade"] + 1:
+        problems.append("the planned loss was above the limit")
+    if trade["exit_reason"] == "stop":
+        market = fill_stop(trade["last_stop"], data.open.at[leave, stock], data.low.at[leave, stock])
+        if market is None or abs(trade["exit_price"] - sell_price(market, costs)) > 0.01:
+            problems.append("the stop was not filled as the rules say")
+    if trade["exit_reason"] == "sell signal" and not wants_sell(signals.score.at[before_exit, stock], rules):
+        problems.append("the votes did not ask for this sale")
+    return problems
+
+
+def what_went_wrong(trade, signals, data, config):
     """For a losing trade: were the rules followed, how big was the loss, and which factors had doubts?"""
-    lines = []
-    actual, planned = -trade["profit"], trade["planned_loss"]
+    problems = broken_rules(trade, signals, data, config)
     exits = {"stop": "the stop was hit", "sell signal": "the score fell to the sell level",
              "account pause": "the whole account was paused", "open at end": "the period ended"}
-    lines.append(f"Rules followed: yes. The order was given after the close on {trade['signal_date']:%d %b %Y}, "
-                 f"filled at the next open, and closed because {exits[trade['exit_reason']]}.")
-    lines.append(f"Planned loss at the first stop: ₹{planned:,.0f}. Actual loss with costs: ₹{actual:,.0f} "
-                 f"({actual / trade['equity_at_entry']:.2%} of the account).")
+    checked = "yes, checked against the data" if not problems else "NO: " + "; ".join(problems)
+    actual = -trade["profit"]
+    lines = [f"Rules followed: {checked}. The order was given after the close on {trade['signal_date']:%d %b %Y}, "
+             f"filled at the next open, and closed because {exits[trade['exit_reason']]}.",
+             f"Planned loss at the first stop: ₹{trade['planned_loss']:,.0f}. Actual loss with costs: ₹{actual:,.0f} "
+             f"({actual / trade['equity_at_entry']:.2%} of the account)."]
     if trade["exit_reason"] == "stop":
         day_open = data.open.at[trade["exit_date"], trade["stock"]]
         if day_open < trade["last_stop"]:
             lines.append(f"The stock opened at ₹{day_open:,.2f}, already below the stop of ₹{trade['last_stop']:,.2f}. "
-                         "An overnight gap like this cannot be avoided with a stop.")
-    doubts = [f"{signals.factors[name].name} ({signals.factors[name].vote.at[trade['signal_date'], trade['stock']]:+d})"
-              for name in active if signals.factors[name].vote.at[trade["signal_date"], trade["stock"]] <= 0]
-    lines.append("Factors that did not support the buy: " + (", ".join(doubts) if doubts else "none, all agreed") + ".")
+                         "A stop cannot protect against a fall that happens overnight.")
+    votes = {signals.factors[name].name: signals.factors[name].vote.at[trade["signal_date"], trade["stock"]]
+             for name in config["factors"]["active"]}
+    against = [name for name, vote in votes.items() if vote < 0]
+    silent = [name for name, vote in votes.items() if vote == 0]
+    lines.append(f"Factors that voted against the buy: {', '.join(against) or 'none'}. "
+                 f"Factors that did not vote: {', '.join(silent) or 'none'}.")
     return lines
 
 
