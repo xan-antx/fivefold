@@ -1,0 +1,101 @@
+{
+  "files": {
+    "nifty.csv": {
+      "source": "Copied from data/raw",
+      "rows": 2949,
+      "downloaded_at": "2026-12-28T00:59:26+05:30",
+      "sha256": "5cd7b43c4d7340978edec79ae0c9293469a122c0cec645572a420f59f01c5151"
+    },
+    "vix.csv": {
+      "source": "Copied from data/raw",
+      "rows": 2938,
+      "downloaded_at": "2026-12-28T00:59:26+05:30",
+      "sha256": "4ed4c0551c3c0112b4704d3842f3941528969ef530fc102d5f156240aa235a54"
+    },
+    "sp500.csv": {
+      "source": "Copied from data/raw",
+      "rows": 3013,
+      "downloaded_at": "2026-12-28T00:59:26+05:30",
+      "sha256": "7a51cc878bd9ffa79e70abb098169d3f517ae0775b98ed42f3bd201ae2adbfb9"
+    },
+    "views.csv": {
+      "source": "Copied from data/raw",
+      "rows": 24814,
+      "downloaded_at": "2026-12-28T00:59:26+05:30",
+      "sha256": "a60e8a7c63ebe7af71b87052d7bfd461a8e4770da9f8e65bd7d4e2b7fb3c113c"
+    },
+    "AXISBANK.csv": {
+      "source": "Yahoo Finance AXISBANK.NS, adjusted",
+      "rows": 2958,
+      "downloaded_at": "2026-12-28T00:59:27+05:30",
+      "sha256": "0fd6b8117b096bca5aaa269c8f940f89349eb43fdeb8caaa08e314b4172b4fe2"
+    },
+    "KOTAKBANK.csv": {
+      "source": "Yahoo Finance KOTAKBANK.NS, adjusted",
+      "rows": 2958,
+      "downloaded_at": "2026-12-28T00:59:27+05:30",
+      "sha256": "82a9aed41c52c5105b3acc63ee6dcd063638765bec859c8e591157eae61923c7"
+    },
+    "MARUTI.csv": {
+      "source": "Yahoo Finance MARUTI.NS, adjusted",
+      "rows": 2958,
+      "downloaded_at": "2026-12-28T00:59:28+05:30",
+      "sha256": "8a3b068a00cd90ac2dee6d4e2eb2e3f5dbe46a2379be638268fc2f24cada80b7"
+    },
+    "SUNPHARMA.csv": {
+      "source": "Yahoo Finance SUNPHARMA.NS, adjusted",
+      "rows": 2958,
+      "downloaded_at": "2026-12-28T00:59:28+05:30",
+      "sha256": "10390c90c69ffd904fdcd8462b7c03b9958061089c6598c72a20353413d0dfed"
+    },
+    "TITAN.csv": {
+      "source": "Yahoo Finance TITAN.NS, adjusted",
+      "rows": 2958,
+      "downloaded_at": "2026-12-28T00:59:29+05:30",
+      "sha256": "d9854e0e19da3295d8c153e22d5865b9928b03917c596c03cff33860b5444c8e"
+    },
+    "ASIANPAINT.csv": {
+      "source": "Yahoo Finance ASIANPAINT.NS, adjusted",
+      "rows": 2958,
+      "downloaded_at": "2026-12-28T00:59:29+05:30",
+      "sha256": "a21638382feb56b6386222ac70ce0ee982384855245afdf2d9c80520d0c6ba79"
+    },
+    "NTPC.csv": {
+      "source": "Yahoo Finance NTPC.NS, adjusted",
+      "rows": 2958,
+      "downloaded_at": "2026-12-28T00:59:29+05:30",
+      "sha256": "90bcc6678e90a04c6b063abb1c99224d631758c340191a061064a28a1315d244"
+    },
+    "ULTRACEMCO.csv": {
+      "source": "Yahoo Finance ULTRACEMCO.NS, adjusted",
+      "rows": 2958,
+      "downloaded_at": "2026-12-28T00:59:30+05:30",
+      "sha256": "e86af1cc0fbff0769a6dfab03cd16fa65d76e26af7b8327efb488f574ae5d671"
+    },
+    "BAJFINANCE.csv": {
+      "source": "Yahoo Finance BAJFINANCE.NS, adjusted",
+      "rows": 2958,
+      "downloaded_at": "2026-12-28T00:59:30+05:30",
+      "sha256": "5badc389db7c1ef0c2ac8149f57c51a1e2604f8d7defbb9e779d86ca2f2461d8"
+    },
+    "TATASTEEL.csv": {
+      "source": "Yahoo Finance TATASTEEL.NS, adjusted",
+      "rows": 2958,
+      "downloaded_at": "2026-12-28T00:59:31+05:30",
+      "sha256": "1a1035f2dc905300d29760ca9af59413acc13e613a7328e4ed9afb2917635205"
+    },
+    "corrections.csv": {
+      "source": "Our repairs, checked against NSE sec_bhavdata_full files",
+      "rows": 21,
+      "downloaded_at": "2026-12-28T00:59:33+05:30",
+      "sha256": "376843121dcadbcef9ecad4d05aad4a9b7a32653e1c424f8071e733281c624c1"
+    },
+    "delivery.csv": {
+      "source": "NSE archives, MTO_DDMMYYYY.DAT",
+      "rows": 9810,
+      "downloaded_at": "2026-12-28T00:59:38+05:30",
+      "sha256": "86d6bb40d7fc044f67331cbdcd2527a73a540d5938134b2ac45476f11810dd89"
+    }
+  },
+  "delivery_days_missing": []
+}
