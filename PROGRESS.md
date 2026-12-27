@@ -12,8 +12,18 @@ Finished on 28 December 2026, on branch `v2`. V1 is protected by the tag `v1-fin
 | Freeze | Done at 00:55 IST, commit `edb7112`, before any new stock data |
 | Fresh test on ten new stocks | Run once at 01:00 IST. **V2 lost 2.0%** |
 | Second look on the original ten | +9.8%, not unseen |
-| Dashboard | Not changed. It shows V1. A separate copy is being rebuilt by the student |
+| Website | Done on the branch `ui`, on 28 December 2026. It replaces the Streamlit dashboard and shows V1 and V2 |
 | Results as files | Done, in `reports/` |
+
+### Website decisions I made
+
+1. The site replays the frozen rules for each past day. One replay takes about 0.2 seconds, so the future really is not loaded.
+2. The levels for "helped", "weak" and "did not help" are in `web/site.yaml`. They were chosen after the results were known and only label them.
+3. The stop lines in the charts are rebuilt from the rules. A test checks that each one ends at the stop saved in the trade log.
+4. Buy, sell and votes are never green or red. Those colours only mean gain and loss.
+5. The design skill UI/UX Pro Max was used and is not in git. Its green accent, glow and web fonts were rejected. See `design-system/MASTER.md`.
+6. No link was given for the reference site "Kwala", so it was not studied.
+7. V3 is on its own branch and is not in the website.
 
 ### V2 decisions I made
 
@@ -62,7 +72,7 @@ Started 27 Dec 2026, 23:29 IST.
 17. The highest Calmar on 2016-2021 was alternative 2, a stop of 4 x ATR, so it was chosen. The position size uses the same stop distance, so the planned risk stays at 1%. The tight stop stays at 1 x ATR.
 18. A bug was fixed before the freeze: the tightened stop was still used at the first open of a new month. The three alternatives were run again after the fix, and the choice stayed the same. `results/proofs_starting_rules.json` and commit `a9ccf48` show the starting rules before this fix.
 19. The monthly loss limit looks at the day of the decision. So the first new order comes after the first close of the next month.
-20. The dashboard and `today` always use `config_frozen.yaml`. `backtest` and `proofs` use `config.yaml`, so practice changes show there.
+20. In V1, the dashboard and `today` always used `config_frozen.yaml`. `backtest` and `proofs` use `config.yaml`, so practice changes show there.
 21. `today` counts the current day only after 7 PM IST, when the NSE files are complete.
 22. Telegram settings come from environment variables, not from the config, because the config is frozen.
 23. After the unseen test, one comparison was added: the same stocks with the same share of cash. It changed no rule.

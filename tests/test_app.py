@@ -201,5 +201,7 @@ def test_trust_centre_shows_all_six_proofs(client, version):
 
 def test_bad_results_are_said_plainly(client):
     assert "V2 lost 2.0%" in get(client, "/api/trust?version=v2")["result"]["sentence"]
-    assert get(client, "/api/trust?version=v2")["luck"]["word"] == "did not help"
+    luck = get(client, "/api/trust?version=v2")["luck"]
+    assert luck["word"] == "did not help"
+    assert [round(row["percentile"]["calmar"], 3) for row in luck["rows"]] == [0.881, 0.235, 0.129, 0.924]
     assert get(client, "/api/trust?version=v1")["factors"]["word"] == "did not help"

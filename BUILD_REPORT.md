@@ -67,7 +67,7 @@ The 4 × ATR stop was chosen from four cases on 2016-2021 only, by the highest C
 | Changes A, B and C | Done as planned | 22 new tests, most with hand-worked numbers |
 | Choice | Done as planned | Rules committed first, then applied by code |
 | Freeze and fresh test | Done, one data fix in between | See section 6 |
-| Dashboard | Skipped, at your request | `app.py` is unchanged and shows V1 |
+| Website | Done on the branch `ui` | Replaces the Streamlit dashboard. Shows V1 and V2. `python run.py app` |
 | Results as files | Done | `reports/`, start with `results.csv` |
 
 ## 6. What was improvised, and what went wrong
@@ -90,9 +90,9 @@ The 4 × ATR stop was chosen from four cases on 2016-2021 only, by the highest C
 
 ## 8. What you must check or do, most important first
 
-1. **Submit before 7:00 PM IST today, 28 December 2026.** Nothing was pushed. The work is on the branch `v2`.
-2. **Connect the new dashboard.** The one here shows V1. Your other copy can read everything from `reports/`.
+1. **Submit before 7:00 PM IST today, 28 December 2026.** Nothing was pushed. V2 with the new website is on the branch `ui`.
+2. **Open the new website** with `python run.py app` and click through all six screens once.
 3. **Check the hackathon's rules on AI help.** `AI_LOG.md` says that an AI assistant wrote the code and documents.
 4. **Learn `DEFENSE_GUIDE.md`**, then `engine.py` and `decision.py`.
 5. **Say the bad result first** in the interview: V2 lost 2.0% on new stocks.
-6. **Record the video** with `DEMO_SCRIPT.md`, after checking its "Show" lines against the new screens.
+6. **Record the video** with `DEMO_SCRIPT.md`. Its clicks match the new website.

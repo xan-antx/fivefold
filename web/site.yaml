@@ -10,6 +10,7 @@ versions:
     hash: config_v2_frozen.sha256
     summary: Decides once a week. Three factors choose the stock, two set the size.
     proofs: v2/proofs.json
+    luck_periods: v2/luck.json
     luck_final: v2/luck_final.json
     checks_final: v2/checks_final.json
     headline_run: v2_fresh

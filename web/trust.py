@@ -55,13 +55,15 @@ def luck_word(share):
     return HELPED if share >= SITE["verdicts"]["luck_helped"] else WEAK if share >= SITE["verdicts"]["luck_weak"] else NOT
 
 
-def luck(proof, final):
+def luck(proof, periods, final):
     """The final test decides the word when there is one, because the older years were used to choose the rules."""
     rows = [{"name": "2016-2023, used to choose the rules", **proof}]
+    if periods:
+        rows.append({"name": "2022-2023 alone, used to accept V2", **periods["validation"]})
     if final:
         rows += [{"name": "Ten new stocks, 2024-2026: the main test", **final["fresh_stocks"]},
                  {"name": "Original ten, 2024-2026: second look, not unseen", **final["second_look"]}]
-    judge = rows[1] if final else rows[0]
+    judge = next(row for row in rows if "main test" in row["name"]) if final else rows[0]
     rank, need = judge["percentile"]["calmar"], SITE["verdicts"]["luck_helped"]
     where = "On the ten new stocks, it" if final else "It"
     return {"word": luck_word(rank), "need": need,
@@ -161,9 +163,10 @@ def trust(version):
     if proofs is None:
         return None
     luck_final = load_json(RESULTS / setup["luck_final"]) if "luck_final" in setup else None
+    luck_periods = load_json(RESULTS / setup["luck_periods"]) if "luck_periods" in setup else None
     checks_final = load_json(RESULTS / setup["checks_final"]) if "checks_final" in setup else None
     return {"version": version, "result": result_line(setup["headline_run"]), "file": f"results/{setup['proofs']}",
             "frozen": frozen(version), "tests": load_json(RESULTS / "tests.json"),
             "leak": leak(proofs["leak_test"]), "checks": checks(proofs["checks"], checks_final),
-            "factors": factor_removal(proofs["factor_removal"]), "luck": luck(proofs["luck_test"], luck_final),
+            "factors": factor_removal(proofs["factor_removal"]), "luck": luck(proofs["luck_test"], luck_periods, luck_final),
             "costs": cost_stress(proofs["cost_stress"]), "refused": refused(proofs["refused_trades"])}

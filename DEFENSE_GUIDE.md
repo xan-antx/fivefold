@@ -122,10 +122,31 @@ All are in `src/fivefold/`.
 | `explain.py` | The cards and the "why" text, from templates. | `make_card`, `why_v2`, `broken_rules`, `what_went_wrong` |
 | `pipeline.py` | Joins all steps for one period. Saves the results. | `run_period`, `save_run` |
 | `report.py`, `report_v2.py`, `export.py` | Write `BACKTEST_REPORT.md` and the files in `reports/`. | `write_report`, `v2_sections`, `export_all` |
-| `charts.py` | The dashboard charts. | `lines`, `return_bars` |
 | `live.py`, `telegram.py` | Fresh cards, and an optional sender that is off by default. | `latest_cards`, `offer_to_send` |
 
 **If you learn only one file, learn `engine.py`. The second is `decision.py`.**
+
+### The website, in `web/`
+
+**In one sentence:** "Python calculates and sends JSON, a plain text format for data. The browser only draws it."
+
+| File | Its job | Functions to know |
+| --- | --- | --- |
+| `server.py` | The Flask app. Each address starting with `/api/` returns one answer. | `plain`, `today`, `moment`, `show_error` |
+| `settings.py`, `site.yaml` | Which versions, stocks and result folders exist, and the words we explain. | `config_for`, `run_id` |
+| `saved.py` | Reads `results/` for the Performance screen. Nothing is run again. | `read_run`, `performance`, `compare_versions` |
+| `replay.py` | Replays the frozen rules up to one day, for Today, Stocks and the Time Machine. | `run_until`, `moment`, `reveal`, `stop_path` |
+| `lab.py` | Runs a changed copy of the rules on 2016-2023. Saves nothing. | `check_request`, `experiment` |
+| `trust.py` | Turns the saved proofs into pass or fail, or helped, weak, did not help. | `factor_removal`, `luck`, `frozen` |
+| `static/js/` | `app.js` moves between screens, `ui.js` formats numbers, `charts.js` draws, and `screens/` has one file per screen. | `render` in each screen |
+
+**What happens when I press the next-day button?** The browser asks for `/api/moment` with the date and `step=1`. Python finds the next trading day, calls `load_dataset` with that day, replays the rules, and sends the cards. Later prices are never read from the files into that answer. "Reveal" is a separate question, `/api/reveal`.
+
+**How do I know the website shows the right numbers?** The tests read the result files directly and compare every run, every trade and every stop line. They also search each Time Machine answer for a later date.
+
+**Who decides the words "weak" and "did not help"?** Fixed levels in `web/site.yaml`. They were chosen for the website after the results were known, so they are labels, not proofs. A factor "helped" if Calmar is at least 0.10 better with it. For luck we ask to beat 95% of random strategies.
+
+**Why Flask and not Streamlit?** The first dashboard used Streamlit. The new one needed its own layout, a keyboard-friendly design, and a phone version.
 
 ## 6. 25 likely questions
 

@@ -9,6 +9,7 @@ Read `BUILD_PROMPT.md` (exact rules), `FIVEFOLD_PLAN.md` (idea) and `PROGRESS.md
 - `python run.py v2-final` has run once, like `final`. Never delete `results/v2/fresh_stocks/` to run it again.
 - `reports/` is written by `python run.py report`. Do not edit it by hand.
 - `python run.py final` may run once. Never delete `results/unseen/` to run it again.
+- `web/` only shows results. Python calculates, JavaScript draws. Follow `design-system/MASTER.md`. Add versions in `web/site.yaml`.
 - Every number in a report must come from a file in `results/`.
 - Run `python run.py test` before each commit.
 - Keep the code simple enough for a student to explain every line aloud.

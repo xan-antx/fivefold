@@ -24,3 +24,13 @@ An AI assistant (Claude, in Claude Code) wrote the code, tests and documents fro
 | New stock data | The repair code read a missing NSE file for 12 Aug 2015 as "market closed" and dropped a real trading day for all ten stocks. | A data check showed it. Fixed with a test, after the freeze but before the fresh test ran. The strategy code and frozen config did not change. |
 | An extra idea, "relative strength only ranks" | It was suggested after the fresh test had already run. | Not tried, because the result was known by then. |
 | Dashboard | A new V1 against V2 screen was drafted. | Dropped at the student's request. The dashboard is being rebuilt separately. |
+
+## Website
+
+| Used for | What it got wrong, or what was found | What was changed or rejected |
+| --- | --- | --- |
+| Design suggestions from the UI/UX Pro Max skill | It suggested a green accent, glowing text and fonts loaded from Google. | Rejected. Green means gain only, and the site must work offline. |
+| First version of the screens | Digits in the first font looked like a typewriter, vote labels touched, and one stop line joined two different trades. | Found by looking at screenshots. A second font for numbers, new spacing, one line per trade. |
+| Stock charts | A change to the stop lines broke the stock page completely. | Found by the next screenshot run and fixed. |
+| Time Machine | The first trading day of 2016 crashed, and one extra day slipped in after pressing Pause. | Found by clicking through it with a script. Both fixed. |
+| Trust Centre | It left out that V2 beat only 23.5% of random strategies in 2022-2023. | Found by comparing with the guides. Added. |

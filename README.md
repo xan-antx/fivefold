@@ -43,7 +43,7 @@ python3 -m venv .venv
 .venv/bin/python run.py app
 ```
 
-`all` works offline from the saved data. The dashboard opens at http://localhost:8501. It still shows V1 only.
+`all` works offline from the saved data. `app` starts the website. Open http://localhost:8600 in a browser. It works without the internet.
 
 ## Commands
 
@@ -61,8 +61,25 @@ python3 -m venv .venv
 | `python run.py final` | The unseen V1 test. It has been run and refuses to run again |
 | `python run.py report` | Writes `BACKTEST_REPORT.md` and `reports/` |
 | `python run.py today` | Downloads fresh data to `data/live` and prints the latest V2 cards |
-| `python run.py app` | Opens the dashboard |
+| `python run.py app` | Starts the website at http://localhost:8600 |
 | `python run.py all` | check, test, both versions' backtests and proofs, report |
+
+## The website
+
+| Screen | What it shows |
+| --- | --- |
+| Today | What to do at the next open, the market mood, and one card per stock |
+| Stocks | Candles with our trades and stop, the five votes explained, and the risk numbers |
+| Time Machine | Any past day with the future not loaded. Step, play, then reveal. Losing trades answer "What went wrong?" |
+| Performance | One test at a time: growth, falls, months, years against the target, and a searchable trade log. Also V1 next to V2 |
+| Factor Lab | Switch factors off or move a limit, on 2016-2023 only. An experiment, never saved |
+| Trust Centre | The honest result, the checks that pass or fail, and what the strategy could not show |
+
+The switch at the top changes between V2 and V1. Python does every calculation. The JavaScript only draws. The cards use the saved data up to 24 December 2026, not live prices. For fresh cards, use `python run.py today`.
+
+A new version needs one entry in `web/site.yaml`, which lists the versions and their result folders. The screens stay the same.
+
+The site uses [TradingView Lightweight Charts](https://www.tradingview.com/) (Apache 2.0), Lucide icons (ISC), and the fonts Geist and Schibsted Grotesk (OFL). All are stored in `web/static/` with their licences.
 
 ## How it works
 
@@ -79,6 +96,8 @@ The V1 settings are in `config.yaml`, with a frozen copy in `config_frozen.yaml`
 | Place | What is inside |
 | --- | --- |
 | `src/fivefold/` | The code, one job per file |
+| `web/` | The website: a small Flask server, and plain HTML, CSS and JavaScript |
+| `design-system/` | Colours, type and layout rules of the website |
 | `tests/` | Automatic tests with hand-worked numbers |
 | `data/raw/` | Saved data, with sources and SHA-256 in `manifest.json` and our repairs in `corrections.csv` |
 | `data/fresh/` | The same for the ten new stocks |
