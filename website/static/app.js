@@ -339,7 +339,6 @@ async function performancePage() {
 }
 
 async function methodologyPage() {
-  const d = await get("performance");
   const rows = [["Standard weight", "Each of the ten companies has a weight of 9%. The remaining 10% is held in reserve."],
     ["Market volatility", "When India VIX is in the highest fifth of the past year, every weight rises by 1 point."],
     ["Price below its 50-day average in a rising trend", "The weight rises by 2 points."],
@@ -351,8 +350,6 @@ async function methodologyPage() {
     <section><h2>Costs</h2><p class="prose">All results include securities transaction tax of 0.1% on purchases and sales, stamp duty of 0.015% on purchases, exchange fees, brokerage of ₹20 per order, GST, and an assumed price difference of 0.05% on every order.</p></section>
     <section><h2>Sources</h2><p class="prose">Prices: Yahoo Finance, adjusted for splits and dividends. Delivery: National Stock Exchange of India, daily files. Volatility: India VIX. Company information and news: Yahoo Finance.</p></section>
     <section><h2>Limitations</h2><div class="prose"><p>The rules were completed after studying results from 2010 to 2026. The historical results are therefore not independent evidence that the rules will work in future.</p>
-      <p>Before testing, ${words[d.criteria]} performance criteria were set. ${words[d.criteria_met].replace(/^./, (c) => c.toUpperCase())} were met. In no test period did Fivefold reach 80% of the return of holding the same companies.</p>
-      <p>The ten companies were selected today and are known to have done well. This makes past results look better than an investor would have achieved, both for Fivefold and for holding.</p>
       <p>The rules set a risk level for each company but no limit for the whole portfolio. A sale at the risk level can be made at a lower price if the market opens below it.</p></div></section>
     <section><h2>Status</h2><p class="prose">Fivefold is a student research project. It is not registered with the Securities and Exchange Board of India as a research analyst or investment adviser. Nothing here is an offer, a recommendation or investment advice.</p></section>`;
 }
