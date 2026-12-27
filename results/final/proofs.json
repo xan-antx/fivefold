@@ -1,0 +1,417 @@
+{
+  "cases": [
+    {
+      "case": "all five factors",
+      "period": "2010-2015",
+      "total_return": 0.3417514613004409,
+      "max_drawdown": 0.1725692665146773,
+      "calmar": 0.2916046535907247
+    },
+    {
+      "case": "without trend",
+      "period": "2010-2015",
+      "total_return": 0.3870153587715208,
+      "max_drawdown": 0.14164714200373607,
+      "calmar": 0.3964647980784095
+    },
+    {
+      "case": "without dip",
+      "period": "2010-2015",
+      "total_return": 0.3373789369284179,
+      "max_drawdown": 0.1712790562790909,
+      "calmar": 0.2904592243747215
+    },
+    {
+      "case": "without strength",
+      "period": "2010-2015",
+      "total_return": 0.32530117364141575,
+      "max_drawdown": 0.1858163156067616,
+      "calmar": 0.25918234368873105
+    },
+    {
+      "case": "without delivery",
+      "period": "2010-2015",
+      "total_return": 0.3580548626522222,
+      "max_drawdown": 0.17150684070273547,
+      "calmar": 0.30577625176110096
+    },
+    {
+      "case": "without volatility",
+      "period": "2010-2015",
+      "total_return": 0.32751034880717644,
+      "max_drawdown": 0.17133392639927914,
+      "calmar": 0.2827922433812596
+    },
+    {
+      "case": "no overall safety limit",
+      "period": "2010-2015",
+      "total_return": 0.4047917968872641,
+      "max_drawdown": 0.1504159132941768,
+      "calmar": 0.388301898553245
+    },
+    {
+      "case": "no stop loss",
+      "period": "2010-2015",
+      "total_return": 0.7406839847883024,
+      "max_drawdown": 0.18750237000062664,
+      "calmar": 0.5172717335922016
+    },
+    {
+      "case": "costs x2",
+      "period": "2010-2015",
+      "total_return": 0.25076749637076823,
+      "max_drawdown": 0.19255801929608451,
+      "calmar": 0.19774118957770034
+    },
+    {
+      "case": "costs x3",
+      "period": "2010-2015",
+      "total_return": 0.17274482493448207,
+      "max_drawdown": 0.20526511929067082,
+      "calmar": 0.13138985526850688
+    },
+    {
+      "case": "all five factors",
+      "period": "2016-2023",
+      "total_return": 1.3721178986301044,
+      "max_drawdown": 0.18522340285241934,
+      "calmar": 0.6162352029417576
+    },
+    {
+      "case": "without trend",
+      "period": "2016-2023",
+      "total_return": 1.3770442318407343,
+      "max_drawdown": 0.17239335036569348,
+      "calmar": 0.6637752666176973
+    },
+    {
+      "case": "without dip",
+      "period": "2016-2023",
+      "total_return": 1.355447471105799,
+      "max_drawdown": 0.18274883618083893,
+      "calmar": 0.6192018922626737
+    },
+    {
+      "case": "without strength",
+      "period": "2016-2023",
+      "total_return": 1.4416458212931644,
+      "max_drawdown": 0.18642172368712406,
+      "calmar": 0.6339171487560291
+    },
+    {
+      "case": "without delivery",
+      "period": "2016-2023",
+      "total_return": 1.3816089675063679,
+      "max_drawdown": 0.19016325078802043,
+      "calmar": 0.6031554609108318
+    },
+    {
+      "case": "without volatility",
+      "period": "2016-2023",
+      "total_return": 1.3558493941833314,
+      "max_drawdown": 0.17881000190362717,
+      "calmar": 0.6329746079371829
+    },
+    {
+      "case": "no overall safety limit",
+      "period": "2016-2023",
+      "total_return": 1.569710688730857,
+      "max_drawdown": 0.18522340285241934,
+      "calmar": 0.6767583217218707
+    },
+    {
+      "case": "no stop loss",
+      "period": "2016-2023",
+      "total_return": 2.420814314139545,
+      "max_drawdown": 0.24579028058049035,
+      "calmar": 0.6768610998312136
+    },
+    {
+      "case": "costs x2",
+      "period": "2016-2023",
+      "total_return": 1.1837321633915394,
+      "max_drawdown": 0.18663695200164943,
+      "calmar": 0.5500773858315442
+    },
+    {
+      "case": "costs x3",
+      "period": "2016-2023",
+      "total_return": 1.0299065543559403,
+      "max_drawdown": 0.1881178549905329,
+      "calmar": 0.49241593475808865
+    },
+    {
+      "case": "all five factors",
+      "period": "2024-2026",
+      "total_return": 0.08739765918306763,
+      "max_drawdown": 0.136235010069929,
+      "calmar": 0.20939843173877218
+    },
+    {
+      "case": "without trend",
+      "period": "2024-2026",
+      "total_return": 0.10299418883674272,
+      "max_drawdown": 0.1170922524336303,
+      "calmar": 0.28572686646561085
+    },
+    {
+      "case": "without dip",
+      "period": "2024-2026",
+      "total_return": 0.11548109139052398,
+      "max_drawdown": 0.1195834418251579,
+      "calmar": 0.31249640429525577
+    },
+    {
+      "case": "without strength",
+      "period": "2024-2026",
+      "total_return": 0.09886361028573609,
+      "max_drawdown": 0.12769156998748743,
+      "calmar": 0.25182193047122553
+    },
+    {
+      "case": "without delivery",
+      "period": "2024-2026",
+      "total_return": 0.08950777169913993,
+      "max_drawdown": 0.1402635021500669,
+      "calmar": 0.20815818705964392
+    },
+    {
+      "case": "without volatility",
+      "period": "2024-2026",
+      "total_return": 0.08589091867051235,
+      "max_drawdown": 0.13750424884834467,
+      "calmar": 0.20398451368185275
+    },
+    {
+      "case": "no overall safety limit",
+      "period": "2024-2026",
+      "total_return": 0.10874222614062434,
+      "max_drawdown": 0.12088700510990413,
+      "calmar": 0.2916879920600683
+    },
+    {
+      "case": "no stop loss",
+      "period": "2024-2026",
+      "total_return": 0.03608038545271697,
+      "max_drawdown": 0.19124090773711244,
+      "calmar": 0.06259197481502007
+    },
+    {
+      "case": "costs x2",
+      "period": "2024-2026",
+      "total_return": 0.057431978620705815,
+      "max_drawdown": 0.15014140643984097,
+      "calmar": 0.12604023500338415
+    },
+    {
+      "case": "costs x3",
+      "period": "2024-2026",
+      "total_return": 0.028149681769047197,
+      "max_drawdown": 0.16419174154764726,
+      "calmar": 0.05702518029121344
+    }
+  ],
+  "leak_test": [
+    {
+      "period": "2010-2015",
+      "date": "2010-05-05",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2010-2015",
+      "date": "2011-05-03",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2010-2015",
+      "date": "2011-10-12",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2010-2015",
+      "date": "2013-06-10",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2010-2015",
+      "date": "2013-09-16",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2010-2015",
+      "date": "2014-01-23",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2010-2015",
+      "date": "2014-08-13",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2010-2015",
+      "date": "2014-12-26",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2010-2015",
+      "date": "2015-05-13",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2010-2015",
+      "date": "2015-08-17",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2016-01-15",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2016-06-13",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2017-10-18",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2018-04-12",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2018-05-24",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2020-08-13",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2020-12-22",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2021-06-14",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2022-03-07",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2022-08-23",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2022-12-22",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2023-02-17",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2023-04-19",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2023-07-04",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2024-2026",
+      "date": "2025-09-18",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2024-2026",
+      "date": "2025-11-06",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2024-2026",
+      "date": "2026-01-08",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2024-2026",
+      "date": "2026-04-27",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2024-2026",
+      "date": "2026-08-31",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2024-2026",
+      "date": "2026-10-16",
+      "cut": false,
+      "scrambled": false
+    }
+  ],
+  "leak_test_passed": true,
+  "random_dates": {
+    "2010-2015": {
+      "copies": 1000,
+      "return": 0.264,
+      "fall": 0.216,
+      "calmar": 0.204
+    },
+    "2016-2023": {
+      "copies": 1000,
+      "return": 0.438,
+      "fall": 0.416,
+      "calmar": 0.36
+    },
+    "2024-2026": {
+      "copies": 1000,
+      "return": 0.238,
+      "fall": 0.157,
+      "calmar": 0.203
+    }
+  }
+}
