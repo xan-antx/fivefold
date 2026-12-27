@@ -6,7 +6,7 @@ For a 15-minute live interview. Read it aloud once. Every number comes from a fi
 
 ## 0. The product in 30 seconds
 
-> "Fivefold tells you every day what to do with ten large Indian stocks: buy, sell, hold or wait. It says how many shares for your money, the stop loss, the target, and how much you could lose or make. You see it on a website, and it comes to you on Telegram every evening."
+> "Fivefold tells you every day what to do with ten large Indian stocks: buy, sell, hold or wait. It says how many shares for your money, the stop loss, the target, and how much you could lose or make. You see it on a website, and it comes to you on Telegram every evening. We aim for steady profits and smaller falls, not crazy profits."
 
 | Word | Meaning |
 | --- | --- |

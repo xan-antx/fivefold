@@ -4,7 +4,7 @@
 
 | Time | Click | Say |
 | --- | --- | --- |
-| 0:00 | Today | "Most people buy shares on a tip. They do not know how many to buy, when to get out, or how much they can lose. Fivefold gives one clear order for ten large Indian stocks, every day." |
+| 0:00 | Today | "Most people buy shares on a tip. They do not know how many to buy, when to get out, or how much they can lose. Fivefold gives one clear order for ten large Indian stocks, every day. The aim is steady profits, not crazy ones." |
 | 0:12 | Bharti Airtel | "Let us open Bharti Airtel. Here is the chart with EMA 20 and EMA 50. And here is the order: buy 5 shares at about 1,940 rupees." |
 | 0:24 | Point at the order box | "Stop loss 1,870. Target 2,080. Hold till about 7 January. With one lakh, I could lose 349 rupees or make 698. I know that before I buy." |
 | 0:38 | Scroll to "Why this is good to buy" | "Why? The long-term trend is up, and the price has come down a little. Sales and profit are growing. And it also tells me what to watch out for." |
@@ -13,7 +13,7 @@
 | 1:26 | Scroll to "Did each agent help?" | "We also switched off each agent, one by one. Only Volatility helped every time, a little." |
 | 1:34 | Scroll up. **I bought this**, Save, then My stocks | "I bought it. My stocks shows my safety limit: if I lose 12 percent of my capital, it tells me to stop buying. And this is my goal for the month." |
 | 1:46 | Telegram | "And every evening the same orders come on Telegram. I write SBI, and it answers." |
-| 1:54 | Stay | "You know your loss before you buy. That is Fivefold. Thank you." |
+| 1:54 | Stay | "We aim for steady profits and smaller falls, not crazy profits. That is Fivefold. Thank you." |
 
 ## If a judge asks
 
@@ -24,6 +24,7 @@
 | Where does "Hold till" come from? | "From the past. For every week since 2010 we measured how long it took to reach the target or the stop loss. The date is the middle case. The rules do not sell only because the date has passed." |
 | Which agent helps most? | "Volatility. It added a little in all three periods. Dip and Strength were mixed. Trend and Delivery cost a little. We froze the rules before we saw this, so we did not change them." |
 | How is the stop loss chosen? | "It is about four normal days of movement below the highest price since buying. It only moves up." |
+| Which factor is your own? | "Delivery. NSE publishes how many shares buyers really took home. We think a price rise means more when buyers keep the shares. It did not add profit in the full system, and we show that." |
 | Did the unseen test pass? | "Two of four checks. The fall was smaller, and no trade planned to lose more than 1 percent. But it earned too little, and the same stocks with some cash did better." |
 | Were the ten other stocks really unseen? | "By these rules, yes. An older version had run on them once, and we wrote that down before the test." |
 | Does the 12 percent limit help? | "Not in our tests. It sold after the fall and missed a part of the recovery. We keep it, because a person needs a point to stop." |
