@@ -1,5 +1,5 @@
 // One stock: candles with our trades and stop, the five factors explained, and the risk numbers.
-import { ohlc, prices } from "../charts.js";
+import { ohlc, prices, tradeView } from "../charts.js";
 import { chip, day, gainMoney, gainPercent, get, html, icon, money, number, onSegment, percent, plural, put, segments, share, tag, term, voteBar, voteText } from "../ui.js";
 import { openTrade, REASONS } from "../trade.js";
 import { ladder, levels } from "./today.js";
@@ -29,15 +29,17 @@ const riskPanel = (r, card) => html`<aside class="panel risk" aria-labelledby="r
     <div class="${r.binding === "weight" ? "binds" : ""}"><dt>Shares the ${share(r.max_weight)} limit allows</dt><dd>${number(r.by_weight)}</dd></div>
   </dl><p class="note">The smaller number wins. A gap overnight can still lose more than planned.</p></aside>`;
 
-export async function render(main, { site, version, info, go, still }) {
+export async function render(main, context) {
+  if (context.info.kind === "places") return (await import("./xray.js")).render(main, context);
+  const { site, version, info, go, still } = context;
   const stock = decodeURIComponent(location.pathname.split("/")[2] || info.groups[0].stocks[0]).toUpperCase();
   const d = await get(`stock/${encodeURIComponent(stock)}`, { version });
   if (!still()) return;
-  const card = d.card, all = info.groups.flatMap((g) => g.stocks), at = all.indexOf(stock);
+  const card = d.card, groups = info.groups.filter((g) => g.listed);
   const trades = [...d.trades].reverse();
   put(main, html`<div>
     <header class="stock-head">
-      <div class="stock-pick"><label class="field"><span>Show another stock</span><select id="pick">${info.groups.map((g) => html`<optgroup label="${g.name}">${g.stocks.map((s) =>
+      <div class="stock-pick"><label class="field"><span>Show another stock</span><select id="pick">${groups.map((g) => html`<optgroup label="${g.name}">${g.stocks.map((s) =>
         html`<option value="${s}" ${s === stock ? "selected" : ""}>${site.names[s]}</option>`)}</optgroup>`)}</select></label></div>
       <div class="stock-title"><h1>${d.company}</h1>${chip(card.action)}</div>
       <p class="stock-price"><span class="big">${money(card.close, 2)}</span> ${gainPercent(card.day_change)} <span class="note">close of ${day(d.date)}, saved data</span></p>
@@ -49,7 +51,7 @@ export async function render(main, { site, version, info, go, still }) {
       <p class="legend chart-key"><span class="buy-key">${icon("arrow-up")}Bought</span><span>${icon("arrow-down")}Sold, with the result</span><span><i class="key grey"></i>${term("Stop", "Our stop")}</span><span>Hollow candle: closed higher. Filled: closed lower.</span></p>
     </section>
     <div class="split section">
-      <section aria-labelledby="factors-title"><div class="section-head"><h2 id="factors-title">Why: the five votes</h2><p class="note">After the close of ${day(d.date)}</p></div>
+      <section aria-labelledby="factors-title"><div class="section-head"><h2 id="factors-title">Why: the votes</h2><p class="note">After the close of ${day(d.date)}</p></div>
         <ul class="factors">${d.factors.map(factor)}</ul></section>
       ${riskPanel(d.risk, card)}
     </div>
@@ -62,7 +64,7 @@ export async function render(main, { site, version, info, go, still }) {
 
   document.getElementById("pick").addEventListener("change", (event) => go(`/stock/${event.target.value}`));
   const legend = document.getElementById("legend");
-  const chart = prices(main.querySelector(".chart-box"), { candles: d.candles, trades: d.trades, move: true, onMove(row, stop) {
+  const chart = prices(main.querySelector(".chart-box"), { candles: d.candles, view: tradeView(d.trades), move: true, onMove(row, stop) {
     put(legend, row ? html`<span><b>${day(row[0])}</b></span>${ohlc(row).map(([name, value]) => html`<span>${name} <b>${value}</b></span>`)}${stop ? html`<span>Stop that day <b>${money(stop, 2)}</b></span>` : ""}` : "");
   } });
   chart.range(250);

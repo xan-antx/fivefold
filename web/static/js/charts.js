@@ -94,55 +94,66 @@ export function link(a, b) {
 // Candles, trades and stops ------------------------------------------------------------------
 const bars = (rows) => rows.map(([time, open, high, low, close]) => ({ time, open, high, low, close }));
 
-function markers(trades, detailed) {
-  const list = [];
-  for (const trade of trades) {
-    const won = trade.profit > 0;
-    list.push({ time: trade.entry_date, position: "belowBar", shape: "arrowUp", color: css("--accent"), size: detailed ? 1 : 0.6 });
-    if (trade.exit_reason !== "open at end") {
-      list.push({ time: trade.exit_date, position: "belowBar", shape: "arrowDown", size: detailed ? 1 : 0.6, text: detailed ? percent(trade.return) : "",
-        color: detailed ? css(won ? "--gain" : "--loss") : css("--ink") });   // colour only together with the signed number
-    }
-  }
-  return list.sort((a, b) => a.time < b.time ? -1 : a.time > b.time ? 1 : 0);
+// Turns whole trades (V1 to V3) or single buys and sales (V4) into marks and stop lines.
+export const tradeView = (trades) => ({
+  paths: trades.map((trade) => trade.stops),
+  marks: trades.flatMap((trade) => [{ time: trade.entry_date, buy: true },
+    ...(trade.exit_reason === "open at end" ? [] : [{ time: trade.exit_date, text: percent(trade.return), won: trade.profit > 0 }])]),
+});
+export const fillView = (fills, path) => ({
+  paths: path.length ? [path] : [],
+  marks: fills.map((fill) => ({ time: fill.date, buy: fill.side === "buy", small: fill.reason === "place changed", text: fill.reason.startsWith("level broken") ? "half sold" : "" })),
+});
+
+function markers(marks, detailed) {
+  return marks.map((mark) => ({
+    time: mark.time, position: "belowBar", shape: mark.buy ? "arrowUp" : "arrowDown", size: detailed && !mark.small ? 1 : 0.6, text: detailed && mark.text || "",
+    color: css(mark.buy ? "--accent" : detailed && mark.won != null ? mark.won ? "--gain" : "--loss" : "--ink"),   // colour only together with the signed number
+  })).sort((a, b) => a.time < b.time ? -1 : a.time > b.time ? 1 : 0);
 }
 
-export function prices(box, { candles, trades, onMove, futureBars = 0, move = false }) {
+export function prices(box, { candles, view, averages = [], onMove, futureBars = 0, move = false }) {
   const { chart, style, remove } = create(box, (v) => number(v, v < 100 ? 1 : 0), { move, timeScale: futureBars ? { fixRightEdge: false } : {} });
   const candle = chart.addSeries(LC.CandlestickSeries, { priceLineVisible: false, lastValueVisible: true });
-  let rows = [], stops = new Map(), stopLines = [], stopKey = "", shown = trades, detailed = true, levels = [];
+  let rows = [], known = new Map(), pathLines = [], pathKey = "", shown = view, detailed = true, levels = [];
   // Hollow means the day closed higher, filled means lower, so the candles also work without colour.
   style(() => candle.applyOptions({ upColor: css("--surface"), downColor: css("--loss"), borderUpColor: css("--gain"), borderDownColor: css("--loss"), wickUpColor: css("--gain"), wickDownColor: css("--loss") }));
-  style(() => stopLines.forEach((line) => line.applyOptions({ color: css("--soft") })));
+  style(() => pathLines.forEach((line) => line.applyOptions({ color: css("--soft") })));
+  averages.forEach((average, n) => {
+    const line = chart.addSeries(LC.LineSeries, { lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+    line.setData(average.points.map(([time, value]) => ({ time, value })));
+    style(() => line.applyOptions({ color: css(n ? "--ink" : "--accent") }));
+  });
   const pins = LC.createSeriesMarkers(candle, []);
+  const pin = () => pins.setMarkers(markers(shown.marks.filter((m) => m.time >= rows[0][0]), detailed));
 
   // Each trade gets its own stop line, so that no line joins two trades.
-  function drawStops(list) {
-    const key = list.map((trade) => trade.entry_date + trade.stops.length).join();
-    if (key === stopKey) return;
-    stopKey = key;
-    stopLines.forEach((line) => chart.removeSeries(line));
-    stopLines = list.map((trade) => {
+  function drawPaths(list) {
+    const key = list.map((path) => path[0]?.[0] + path.length).join();
+    if (key === pathKey) return;
+    pathKey = key;
+    pathLines.forEach((line) => chart.removeSeries(line));
+    pathLines = list.map((path) => {
       const line = chart.addSeries(LC.LineSeries, { color: css("--soft"), lineWidth: 1, lineStyle: 2, lineType: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-      line.setData(trade.stops.filter(([time]) => time >= rows[0][0]).map(([time, value]) => ({ time, value })));
+      line.setData(path.filter(([time]) => time >= rows[0][0]).map(([time, value]) => ({ time, value })));
       return line;
     });
   }
 
-  function draw(nextRows, nextTrades) {
+  function draw(nextRows, nextView) {
     rows = nextRows;
-    shown = nextTrades;
-    stops = new Map(shown.flatMap((trade) => trade.stops));
+    shown = nextView;
+    known = new Map(shown.paths.flat());
     candle.setData(bars(rows));
-    drawStops(shown.filter((trade) => trade.exit_date >= rows[0][0]));
-    pins.setMarkers(markers(shown.filter((t) => t.entry_date >= rows[0][0]), detailed));
+    drawPaths(shown.paths.filter((path) => path.length && path.at(-1)[0] >= rows[0][0]));
+    pin();
   }
-  draw(candles, trades);
-  style(() => pins.setMarkers(markers(shown.filter((t) => t.entry_date >= rows[0][0]), detailed)));
+  draw(candles, view);
+  style(pin);
 
   const show = (time) => {
     const row = time ? rows.find(([when]) => when === time) : rows.at(-1);
-    onMove?.(row, stops.get(row?.[0]), !time);
+    onMove?.(row, known.get(row?.[0]), !time);
   };
   chart.subscribeCrosshairMove((event) => show(event.time ?? null));
   withKeys(box, chart, candle, () => rows.map(([time]) => time), (n) => rows[n][4], show);
@@ -153,8 +164,8 @@ export function prices(box, { candles, trades, onMove, futureBars = 0, move = fa
     range(count) {   // the last `count` sessions, or everything
       const from = count ? Math.max(0, rows.length - count) : 0;
       detailed = rows.length - from <= 260 && box.clientWidth > 520 || rows.length - from <= 130;
-      pins.setMarkers(markers(shown.filter((t) => t.entry_date >= rows[0][0]), detailed));
-      chart.timeScale().setVisibleLogicalRange({ from: from - 0.5, to: rows.length - 0.5 + (futureBars || 1) });
+      pin();
+      chart.timeScale().setVisibleLogicalRange({ from: from - 0.5, to: rows.length - 0.5 + (futureBars || (box.clientWidth < 520 ? 8 : 2)) });
     },
     fit: () => chart.timeScale().setVisibleLogicalRange({ from: -0.5, to: rows.length + 3 }),
     lines(items) {   // horizontal levels, such as a planned entry and stop

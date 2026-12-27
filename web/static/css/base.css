@@ -111,14 +111,15 @@ main { flex: 1; min-height: 70vh; }
 .head.tool .lede { font-size: var(--t-15); }
 .section { margin-top: 56px; }
 .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin-bottom: 16px; }
+.nowrap { white-space: nowrap; }
 .num { font-variant-numeric: tabular-nums; }
 h1 .num, h2 .num, .answer .num { font-variant-numeric: normal; }
 .gain { color: var(--gain); }
 .loss { color: var(--loss); }
 .chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 6px; font-size: var(--t-13); font-weight: 600; white-space: nowrap; border: 1px solid var(--line-strong); color: var(--ink); }
-.chip.buy { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.chip.sell { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-.chip.hold { border-color: var(--accent); color: var(--accent); }
+.chip.buy, .chip.add { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.chip.sell, .chip.reduce { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.chip.hold, .chip.keep { border-color: var(--accent); color: var(--accent); }
 .chip.stay-out { border-color: transparent; background: var(--raised); color: var(--soft); }
 .chip.tag { font-weight: 500; color: var(--soft); }
 .chip.tag.counts { color: var(--accent); border-color: var(--accent); }
@@ -129,7 +130,7 @@ h1 .num, h2 .num, .answer .num { font-variant-numeric: normal; }
 .tip { position: fixed; z-index: 80; max-width: 300px; padding: 10px 12px; border-radius: 6px; background: var(--ink); color: var(--bg); font-size: var(--t-13); line-height: 1.45; box-shadow: var(--shadow); pointer-events: none; }
 
 /* The vote mark: above the line is +1, below is -1, a dot is no vote */
-.votes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.votes { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 4px; }
 .vote { display: grid; justify-items: center; gap: 4px; font-size: var(--t-12); color: var(--faint); line-height: 1.25; text-align: center; }
 .vote b { font-weight: 600; color: var(--soft); font-variant-numeric: tabular-nums; }
 .bar { position: relative; width: 100%; height: 26px; }
@@ -138,7 +139,7 @@ h1 .num, h2 .num, .answer .num { font-variant-numeric: normal; }
 .bar.up::after { top: 0; height: 13px; background: var(--accent); border-radius: 2px 2px 0 0; }
 .bar.down::after { top: 13px; height: 13px; background: var(--ink); border-radius: 0 0 2px 2px; }
 .bar.zero::after { top: 10px; width: 6px; margin-left: -3px; height: 6px; border-radius: 50%; background: var(--faint); }
-.votes.small { width: 84px; grid-template-columns: repeat(5, 1fr); gap: 0; }
+.votes.small { width: calc(var(--n, 5) * 17px); grid-template-columns: repeat(var(--n, 5), 1fr); gap: 0; }
 .votes.small .bar { height: 22px; }
 .votes.small .bar::before { inset-inline: 0; }
 .votes.small .bar.up::after { height: 11px; }

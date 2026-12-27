@@ -3,7 +3,7 @@ from pathlib import Path
 
 import yaml
 
-from fivefold.config import ROOT, load_config
+from fivefold.config import OLD_PERIOD, ROOT, load_config
 
 SITE = yaml.safe_load((Path(__file__).parent / "site.yaml").read_text(encoding="utf-8"))
 DATA = ROOT / "data"
@@ -26,7 +26,12 @@ def config_for(version, group="original"):
     if version not in group.get("versions", [version]):
         raise NotFound(f"{SITE['versions'][version]['name']} was never run on these stocks.")
     config["universe"] = config[group["universe"]]
+    config["periods"]["old"] = OLD_PERIOD
     return config
+
+
+def kind_of(version):
+    return pick("versions", version)["kind"]
 
 
 def group_of(stock, version):

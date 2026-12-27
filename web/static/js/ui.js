@@ -44,12 +44,15 @@ const WORDS = { "helped": "check", "weak": "minus", "did not help": "x" };
 export const word = (text) => html`<span class="word">${icon(WORDS[text])}${text[0].toUpperCase() + text.slice(1)}</span>`;
 export const passed = (ok) => html`<span class="word">${icon(ok ? "check" : "circle-alert")}${ok ? "Pass" : "Fail"}</span>`;
 
+const EDGES = { "noticeable": "check", "weak": "minus", "no clear edge": "minus", "too few cases": "circle-alert" };
+export const edge = (text) => html`<span class="word">${icon(EDGES[text])}${text[0].toUpperCase() + text.slice(1)}</span>`;
+
 const SHORT = { "Relative strength": "Strength", "Crowd Panic": "Panic" };
 const signed = (vote) => vote > 0 ? "+1" : vote < 0 ? `${MINUS}1` : "0";
 const bar = (vote) => html`<span class="bar ${vote > 0 ? "up" : vote < 0 ? "down" : "zero"}"></span>`;
 const spoken = (votes) => "Votes: " + votes.map((v) => `${v.factor} ${v.vote > 0 ? "plus 1" : v.vote < 0 ? "minus 1" : "0"}`).join(", ");
-export const votes = (rows) => html`<div class="votes" role="img" aria-label="${spoken(rows)}">${rows.map((v) => html`<span class="vote" title="${v.reason}">${bar(v.vote)}<b>${signed(v.vote)}</b><span>${SHORT[v.factor] || v.factor}</span></span>`)}</div>`;
-export const votesSmall = (rows) => html`<div class="votes small" role="img" aria-label="${spoken(rows)}">${rows.map((v) => bar(v.vote))}</div>`;
+export const votes = (rows) => html`<div class="votes" style="--n:${rows.length}" role="img" aria-label="${spoken(rows)}">${rows.map((v) => html`<span class="vote" title="${v.reason}">${bar(v.vote)}<b>${signed(v.vote)}</b><span>${SHORT[v.factor] || v.factor}</span></span>`)}</div>`;
+export const votesSmall = (rows) => html`<div class="votes small" style="--n:${rows.length}" role="img" aria-label="${spoken(rows)}">${rows.map((v) => bar(v.vote))}</div>`;
 export const voteText = signed;
 export const voteBar = bar;
 

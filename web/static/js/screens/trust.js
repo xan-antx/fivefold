@@ -27,9 +27,43 @@ const checkList = (c) => html`<ul class="ticks">${c.rows.map((r) => html`<li>${i
   <h3>${plural(c.remarks.length, "remark")} from ${number(c.data_checks)} data checks</h3><p class="note">A remark is something to look at, not a failure. Proven price errors are repaired only through corrections.csv.</p>
   <ul class="ticks remarks">${c.remarks.map((r) => html`<li>${icon("info")}<span>${r.check} <small>${r.detail}</small></span></li>`)}</ul>`;
 
+// V4 --------------------------------------------------------------------------------------------
+const periodRows = (d) => html`<table class="table narrow"><thead><tr><th scope="col">After costs</th><th scope="col">V4</th><th scope="col">Held</th><th scope="col">V4 largest fall</th><th scope="col">Held largest fall</th></tr></thead><tbody>
+  ${d.periods.map((p) => html`<tr><th scope="row" class="nowrap"><a href="/performance?run=${p.run}" data-link>${p.period}</a></th><td>${gainPercent(p.ours.total_return)}</td><td>${gainPercent(p.held.total_return)}</td><td>${fall(p.ours.max_drawdown)}</td><td>${fall(p.held.max_drawdown)}</td></tr>`)}</tbody></table>`;
+const marksTable = (m) => html`<table class="table narrow"><thead><tr><th scope="col">Pass mark, written down before the first run</th>${m.rows[0].cells.map((c) => html`<th scope="col">${c.period}</th>`)}</tr></thead><tbody>
+  ${m.rows.map((r) => html`<tr><th scope="row">${r.name[0].toUpperCase() + r.name.slice(1)}</th>${r.cells.map((c) => html`<td>${c.passed ? "Yes" : "No"}</td>`)}</tr>`)}</tbody></table>`;
+const rulesTable = (r) => html`<p class="note">Each rule is switched off once in each period. The number is what the rule added to the ${term("Calmar")} ratio. Below it is what it added to the return, in points.</p>
+  <table class="table narrow"><thead><tr><th scope="col">Rule</th>${r.periods.map((p) => html`<th scope="col">${p}</th>`)}<th scope="col">Verdict</th></tr></thead><tbody>
+  ${r.rows.map((row) => html`<tr><th scope="row">${row.name}</th>${row.cells.map((c) => html`<td>${number(c.calmar_change, 2, true)}<small class="under">${number(c.return_change * 100, 1, true)}</small></td>`)}<td>${word(row.word)}</td></tr>`)}</tbody></table>`;
+const signalsTable = (s) => html`<p class="note">1,000 copies of V4 in each period, with the same signals moved to random dates. If the real dates mattered, V4 would beat almost all of them.</p>
+  <table class="table narrow"><thead><tr><th scope="col">V4 beat</th><th scope="col">on Calmar</th><th scope="col">on return</th><th scope="col">on largest fall</th><th scope="col">Verdict</th></tr></thead><tbody>
+  ${s.rows.map((r) => html`<tr><th scope="row" class="nowrap">${r.name}</th><td>${share(r.share_beaten_calmar, 1)}</td><td>${share(r.share_beaten_return, 1)}</td><td>${share(r.share_beaten_drawdown, 1)}</td><td>${word(r.word)}</td></tr>`)}</tbody></table>`;
+const clock = (text) => `${day(text.slice(0, 10))} at ${text.slice(11, 16)} IST`;
+
+const trustPlaces = (d) => html`<div>
+  <header class="head tool"><h1>Trust Centre</h1><p class="lede">Two questions, kept apart. Is the test honest? And is the strategy any good?</p></header>
+  <section class="verdict-main wide panel" aria-labelledby="honest"><div><p class="period-tag">${tag("Seen before")}<span class="note">V4 was designed after studying all these years</span></p>
+    <h2 id="honest" class="answer">V4 earned less than holding in every period, and fell less.</h2><p>It passed ${d.marks.passed} of the ${d.marks.total} marks written down first, so it is not proven. Nothing was tuned afterwards.</p></div>${periodRows(d)}</section>
+  <section class="section"><div class="section-head"><h2>Is the test honest?</h2><p class="note">Integrity checks pass or fail.</p></div><ul class="proofs">
+    ${check("It cannot see the future", d.leak.passed, d.leak.sentence, html`<p class="note">Dates tested: ${d.leak.dates.map((x) => day(x.date)).join(", ")}.</p>`)}
+    ${check("The account adds up", d.rebuilt.passed, d.rebuilt.sentence, html`<p class="note">The list of every buy and sale is in Performance.</p>`)}
+    ${check("The rules did not change after the freeze", d.frozen.passed, `${d.frozen.file} ${d.frozen.passed ? "still matches" : "does not match"} its saved fingerprint. Checked just now.`, html`<p class="note code">SHA-256 ${d.frozen.sha256}</p>`)}
+    ${d.tests ? check("The program passes its own tests", d.tests.passed, `Last run: ${d.tests.summary.replace(/ in [\d.]+s/g, "").replace(" + ", " and ")}.`, html`<p class="note">Run them again with “python run.py test”.</p>`) : ""}</ul></section>
+  <section class="section"><div class="section-head"><h2>Is the strategy any good?</h2><p class="note">Findings on all years, 2010 to 2026.</p></div><ul class="proofs">
+    ${finding("Did it pass its own marks?", { word: d.marks.word, sentence: `${d.marks.passed} of ${d.marks.total}. It always fell less than holding. It never earned 80% of what holding made.` }, marksTable(d.marks))}
+    ${finding("Did each rule help?", d.rules, rulesTable(d.rules))}
+    ${finding("Do the signals matter?", d.signals, signalsTable(d.signals))}
+    ${finding("Is there a loss limit?", { word: "weak", sentence: d.limits.sentence }, html`<p class="note">The first plan promised a monthly limit and an account limit. V4 only reports them. Higher costs and late trades were tested for V1 to V3, not for V4.</p>`)}</ul></section>
+  ${d.forward ? html`<section class="section"><div class="section-head"><h2>Predictions you can check later</h2><p class="note">${plural(d.forward.count, "prediction")} saved so far</p></div>
+    <p>The latest was saved on <b>${clock(d.forward.written_at)}</b>, with data until ${day(d.forward.uses_data_until)}. ${d.forward.score ? "" : `The forward test starts at the open of ${day(d.forward.start)}, so there is no result yet.`}</p>
+    ${d.forward.score ? html`<dl class="lines forward">${Object.entries(d.forward.score.value_of_10_lakh).map(([name, value]) => html`<div><dt>${name}, from ₹10,00,000</dt><dd>₹${number(value)}</dd></div>`)}</dl>` : ""}
+    <p class="note">It starts with cash, so its first orders buy all ten stocks. File: ${d.forward.file}</p></section>` : ""}
+  <p class="note section">Source: ${d.file}. The words helped, weak and did not help follow fixed levels in web/site.yaml.</p></div>`;
+
 export async function render(main, { version, info, still }) {
   const d = await get("trust", { version });
   if (!still()) return;
+  if (d.kind === "places") return put(main, trustPlaces(d));
   const r = d.result;
   put(main, html`<div>
     <header class="head tool"><h1>Trust Centre</h1><p class="lede">Two questions, kept apart. Is the test honest? And is the strategy any good?</p></header>

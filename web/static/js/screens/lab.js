@@ -12,12 +12,12 @@ export async function render(main, { version, info, still }) {
   const start = { active: setup.factors.map((f) => f.id), ...Object.fromEntries(setup.sliders.map((s) => [s.id, s.value])) };
   let chart = null, wait = null, turn = 0;
   put(main, html`<div>
-    <header class="head tool"><h1>Factor Lab</h1><p class="lede">Switch factors off or move a limit, and see what would have happened.</p></header>
+    <header class="head tool"><h1>Factor Lab</h1><p class="lede">Switch a rule off or move a limit, and see what would have happened.</p></header>
     <p class="banner">${icon("flask-conical")}<span><b>Experiment, 2016 to 2023 only.</b> It never changes the frozen rules and never touches 2024 or later. Choosing the best-looking setting here would only fit the past.</span></p>
     <div class="lab">
       <form class="panel lab-form" id="form" aria-label="Rules to try">
-        <fieldset><legend>Factors that vote</legend>${setup.factors.map((f) => html`<label class="switch"><input type="checkbox" role="switch" name="active" value="${f.id}" checked><span class="switch-track" aria-hidden="true"></span><span>${f.name}<small>${f.own ? "about the stock" : "about the market"}</small></span></label>`)}</fieldset>
-        <fieldset><legend>Limits</legend>${setup.sliders.map((s) => html`<label class="slider"><span>${s.id === "stop" ? term("ATR", s.name) : s.name}</span><output id="out-${s.id}">${step(s, s.value)}</output>
+        <fieldset><legend>${setup.title}</legend>${setup.factors.map((f) => html`<label class="switch"><input type="checkbox" role="switch" name="active" value="${f.id}" checked><span class="switch-track" aria-hidden="true"></span><span>${f.name}${f.note ? html`<small>${f.note}</small>` : ""}</span></label>`)}</fieldset>
+        <fieldset><legend>Limits</legend>${setup.sliders.map((s) => html`<label class="slider"><span>${s.id === "stop" || s.id === "level" ? term("ATR", s.name) : s.name}</span><output id="out-${s.id}">${step(s, s.value)}</output>
           <input type="range" name="${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.value}"><small>Frozen rule: ${step(s, s.value)}</small></label>`)}</fieldset>
         <button type="reset" class="button">${icon("rotate-ccw")}Back to the frozen rules</button>
       </form>

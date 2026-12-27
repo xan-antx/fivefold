@@ -71,7 +71,8 @@ def short_why(card, config, own):
              for names, word in ((sides[1], "in favour"), (sides[-1], "against")) if names]
     last = [line for line in card["why"].split(". ") if not line.startswith("New decisions")][-1].rstrip(".")
     if last.startswith("We need"):  # say what the number is
-        last = f"The first three votes add up to {f'{own:+d}'.replace('-', chr(0x2212)) if own else 0}; a buy needs {config['decision']['min_own_votes']:+d}"
+        count = {2: "two", 3: "three"}[sum(name in OWN for name in config["factors"]["active"])]
+        last = f"The first {count} votes add up to {f'{own:+d}'.replace('-', chr(0x2212)) if own else 0}; a buy needs {config['decision']['min_own_votes']:+d}"
     last = last.replace("That is", "The score is", 1)
     return " ".join((parts or ["No factor has a strong view."]) + [last + "."])
 
@@ -79,6 +80,7 @@ def short_why(card, config, own):
 def day_card(run, config, day, stock):
     card = make_card(run.data, run.signals, run.result, config, day, stock)
     closes = run.data.close[stock].ffill()
+    card["votes"] = [row for row in card["votes"] if row["counted"]]
     card.update(company=SITE["stock_names"][stock], short=short_why(card, config, int(run.signals.own.at[day, stock])), day_change=closes.pct_change().at[day],
                 decided_today=run.signals.decide is None or bool(run.signals.decide.at[day]))
     if card["entry"] is not None:
@@ -175,14 +177,19 @@ def trade_view(trade, data, signals, events, risk):
 
 def gauge(name, value, rules):
     """A raw factor number on a scale, with the levels where the vote changes."""
-    setup = {
-        "strength": (-0.30, 0.30, [(-rules["strength"]["margin"], "-1"), (rules["strength"]["margin"], "+1")], "points"),
-        "delivery": (0.5, 1.7, [(rules["delivery"]["min_ratio"], "votes")], "ratio"),
-        "fear": (0.0, 1.0, [(rules["fear"]["calm_below"], "+1 below"), (rules["fear"]["fear_above"], "-1 above")], "percent"),
-        "panic": (-3.0, 4.0, [(rules["panic"]["calm_z"], "+1 below"), (rules["panic"]["spike_z"], "-1 above")], "z"),
-        "trend": (-0.30, 0.30, [(0.0, "200-day average")], "percent_signed"),
-    }
-    low, high, marks, unit = setup[name]
+    own = rules[name]
+    low, high, unit = {"strength": (-0.30, 0.30, "points"), "delivery": (0.5, 1.7, "ratio"), "fear": (0.0, 1.0, "percent"),
+                       "panic": (-3.0, 4.0, "z"), "trend": (-0.30, 0.30, "percent_signed")}[name]
+    if name == "strength":
+        marks = [(-own["margin"], "-1"), (own["margin"], "+1")]
+    elif name == "delivery":
+        marks = [(own["min_ratio"], "votes")]
+    elif name == "fear":
+        marks = [(own["calm_below"], "+1 below"), (own["fear_above"], "-1 above")]
+    elif name == "panic":
+        marks = [(own["calm_z"], "+1 below"), (own["spike_z"], "-1 above")]
+    else:
+        marks = [(0.0, "200-day average")]
 
     def place(number):
         return min(1.0, max(0.0, (number - low) / (high - low)))
@@ -194,7 +201,8 @@ def factor_details(version, run, config, day, stock):
     """The five votes with their numbers, their meaning, and whether removing them hurt the old results."""
     removal = {row["removed"]: row for row in load_json(DATA.parent / "results" / SITE["versions"][version]["proofs"])["factor_removal"]}
     rows = []
-    for name, factor in run.signals.factors.items():
+    for name in config["factors"]["active"]:
+        factor = run.signals.factors[name]
         rows.append({"id": name, "name": factor.name, "vote": int(factor.vote.at[day, stock]), "reason": factor.reason(day, stock),
                      "job": "Chooses the stock" if name in OWN else "Sets the size" if run.signals.size is not None else "Joins the score",
                      "gauge": gauge(name, factor.value.at[day, stock], config["factors"]), **SITE["factors"][name],
@@ -285,7 +293,7 @@ def story(trade, run, config):
 
 def one_trade(name, number):
     """One row of the trade log with its prices, its stop, and what went wrong if it lost money."""
-    if name not in SITE["runs"] or number not in read_run(name)[2].index:
+    if name not in SITE["runs"] or SITE["versions"][SITE["runs"][name]["version"]]["kind"] != "votes" or number not in read_run(name)[2].index:
         raise NotFound("There is no such trade.")
     setup = SITE["runs"][name]
     _, _, trades, events = read_run(name)
@@ -295,7 +303,7 @@ def one_trade(name, number):
     first = days[max(0, days.get_loc(trade["entry_date"]) - 40)]
     last = days[min(len(days) - 1, days.get_loc(trade["exit_date"]) + 10)]
     votes = [{"factor": factor.name, "vote": int(factor.vote.at[trade["signal_date"], trade["stock"]]),
-              "reason": factor.reason(trade["signal_date"], trade["stock"])} for factor in run.signals.factors.values()]
+              "reason": factor.reason(trade["signal_date"], trade["stock"])} for name in config["factors"]["active"] for factor in [run.signals.factors[name]]]
     return {**trade_view(trade, run.data, run.signals, events, config["risk"]), "company": SITE["stock_names"][trade["stock"]],
             "costs": trade["entry_fees"] + trade["exit_fees"] + trade["slippage"], "candles": candles(run.data, trade["stock"], first, last),
             "votes": votes, "story": story(trade, run, config), "run": name, "number": number}

@@ -8,8 +8,8 @@ import pandas as pd
 from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
 
-from . import lab, replay, saved, trust
-from .settings import SITE, NotFound, config_for, group_of, pick
+from . import lab, places, replay, saved, trust
+from .settings import SITE, NotFound, config_for, group_of, kind_of, pick
 
 mimetypes.add_type("text/javascript", ".js")  # some Windows computers have a wrong entry for .js
 mimetypes.add_type("font/woff2", ".woff2")
@@ -74,8 +74,8 @@ def page(screen="", name=None):
 @app.get("/api/site")
 def site():
     """What exists: versions, stocks, runs and the words we explain."""
-    versions = [{"id": name, "name": item["name"], "summary": item["summary"], "headline_run": item["headline_run"],
-                 "groups": [{"id": group, "name": setup["name"], "stocks": config_for(name, group)["universe"]}
+    versions = [{"id": name, "kind": item["kind"], "name": item["name"], "summary": item["summary"], "headline_run": item["headline_run"],
+                 "groups": [{"id": group, "name": setup["name"], "listed": setup.get("listed", True), "stocks": config_for(name, group)["universe"]}
                             for group, setup in SITE["groups"].items() if name in setup.get("versions", [name])],
                  "runs": [saved.describe(run) for run, setup in SITE["runs"].items() if setup["version"] == name]}
                 for name, item in SITE["versions"].items()]
@@ -84,13 +84,17 @@ def site():
 
 @app.get("/api/today")
 def today():
-    """The cards after the last close in the saved data."""
+    """V4 shows the X-ray files. Older versions replay their rules up to the last saved day."""
+    if kind_of(version()) == "places":
+        return send(places.today())
     day, _ = replay.move_to(version(), "original", "2100-01-01")
     return send(replay.describe_day(version(), "original", day))
 
 
 @app.get("/api/stock/<name>")
 def stock(name):
+    if kind_of(version()) == "places":
+        return send(places.stock_page(name.upper(), places.read_xray(name.upper())["5_company_today"]["fetched_at"]))
     return send(replay.stock_page(version(), name.upper()))
 
 
@@ -99,17 +103,23 @@ def moment():
     """One past day in the Time Machine. The answer holds nothing after that day."""
     group, step = request.args.get("group", "original"), request.args.get("step", 0, type=int)
     name = request.args.get("stock", config_for(version(), group)["universe"][0])
+    if kind_of(version()) == "places":
+        return send(places.moment(asked_date(), max(-20, min(20, step)), name, request.args.get("record") != "0"))
     return send(replay.moment(version(), group, asked_date(), max(-20, min(20, step)), name))
 
 
 @app.get("/api/reveal")
 def reveal():
     name = request.args.get("stock", "")
-    return send(replay.reveal(version(), group_of(name, version()), asked_date(), name))
+    if kind_of(version()) == "places":
+        return send(places.reveal(asked_date(), name))
+    return send(replay.reveal(version(), request.args.get("group") or group_of(name, version()), asked_date(), name))
 
 
 @app.get("/api/moments")
 def moments():
+    if kind_of(version()) == "places":
+        return send(places.moments())
     return send(replay.moments(version(), request.args.get("group", "original")))
 
 
@@ -121,6 +131,11 @@ def performance(run):
 @app.get("/api/trade/<run>/<int:number>")
 def trade(run, number):
     return send(replay.one_trade(run, number))
+
+
+@app.get("/api/fill/<run>/<int:number>")
+def fill(run, number):
+    return send(places.one_fill(run, number))
 
 
 @app.get("/api/compare")

@@ -41,7 +41,9 @@ export const mood = (m) => html`<section class="mood panel" aria-labelledby="moo
     <p class="mood-gap">${colored(m.nifty.gap, percent(m.nifty.gap))}</p><p class="note">from its ${number(m.nifty.days)}-day average. For context only: it does not vote.</p></div>
 </section>`;
 
-export async function render(main, { version, info, still }) {
+export async function render(main, context) {
+  if (context.info.kind === "places") return (await import("./list.js")).render(main, context);
+  const { version, info, still } = context;
   const d = await get("today", { version });
   if (!still()) return;
   const active = d.cards.filter((c) => c.action !== "STAY OUT"), out = d.cards.filter((c) => c.action === "STAY OUT");
@@ -50,7 +52,7 @@ export async function render(main, { version, info, still }) {
     <header class="head">
       <p class="data-date">${icon("calendar-days")}After the close of <b>${longDay(d.date)}</b><span>Saved data, not live</span></p>
       <h1>${d.headline}</h1>
-      <p class="lede">Fivefold reads ten large NSE stocks after the close. Five simple factors vote, and each stock gets one clear card for the next open.</p>
+      <p class="lede">Fivefold reads ten large NSE stocks after the close. Simple factors vote, and each stock gets one clear card for the next open.</p>
     </header>
     ${mood(d.mood)}
     ${active.length ? html`<section class="section"><div class="section-head"><h2>${d.count.BUY || d.count.SELL ? "Orders and positions" : "Positions we keep"}</h2>

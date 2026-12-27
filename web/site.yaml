@@ -3,19 +3,49 @@
 
 port: 8600
 
+# `kind` says how a version works. "places" owns all ten stocks and changes how much of each (V4).
+# "votes" buys and sells whole positions (V1 to V3).
 versions:
+  v4:
+    name: V4
+    kind: places
+    config: config_v4_frozen.yaml
+    hash: config_v4_frozen.sha256
+    summary: Owns all ten stocks. The rules only change how much of each.
+    proofs: v4/proofs.json
+    headline_run: v4_2016
+  v3:
+    name: V3
+    kind: votes
+    config: config_v3_frozen.yaml
+    hash: config_v3_frozen.sha256
+    summary: A steadier V2, with a place for each stock.
+    proofs: v3/proofs.json
+    luck:
+      - {name: "2022-2023 alone", file: v3/luck.json, key: validation}
+      - {name: "2024-2026, already seen", file: v3/luck.json, key: unseen}
+      - {name: "2010-2015, years before its design: the main test", file: v3/old/luck.json, judge: "On 2010-2015, it"}
+    checks:
+      - {name: "2010-2015", file: v3/old/checks.json}
+    headline_run: v3_old
   v2:
     name: V2
+    kind: votes
     config: config_v2_frozen.yaml
     hash: config_v2_frozen.sha256
     summary: Decides once a week. Three factors choose the stock, two set the size.
     proofs: v2/proofs.json
-    luck_periods: v2/luck.json
-    luck_final: v2/luck_final.json
-    checks_final: v2/checks_final.json
+    luck:
+      - {name: "2022-2023 alone, used to accept V2", file: v2/luck.json, key: validation}
+      - {name: "Ten new stocks, 2024-2026: the main test", file: v2/luck_final.json, key: fresh_stocks, judge: "On the ten new stocks, it"}
+      - {name: "Original ten, 2024-2026: second look, not unseen", file: v2/luck_final.json, key: second_look}
+    checks:
+      - {name: "Ten new stocks, 2024-2026", file: v2/checks_final.json, key: fresh_stocks}
+      - {name: "Original ten, 2024-2026", file: v2/checks_final.json, key: second_look}
     headline_run: v2_fresh
   v1:
     name: V1
+    kind: votes
     config: config_frozen.yaml
     hash: config_frozen.sha256
     summary: Decides every day. All five factors share one score.
@@ -25,9 +55,31 @@ versions:
 groups:
   original: {name: Original ten stocks, short: original ten, folder: raw, universe: universe, periods: [development, validation, unseen]}
   fresh: {name: Ten new stocks, short: new stocks, folder: fresh, universe: fresh_universe, periods: [unseen], versions: [v2]}
+  old: {name: "Original ten, 2010-2015", short: 2010-2015, folder: old, universe: universe, periods: [old], versions: [v3], listed: false}
 
 # `tag` says how much a result can prove. It is always shown next to the numbers.
 runs:
+  v4_2010:
+    {version: v4, group: original, period: 2010-2015, folder: v4/2010-2015, short: 2010-2015, tag: Seen before,
+     note: "V4 was designed after studying these years, so this result does not prove it."}
+  v4_2016:
+    {version: v4, group: original, period: 2016-2023, folder: v4/2016-2023, short: 2016-2023, tag: Seen before,
+     note: "V4 was designed after studying these years, so this result does not prove it."}
+  v4_2024:
+    {version: v4, group: original, period: 2024-2026, folder: v4/2024-2026, short: 2024-2026, tag: Seen before,
+     note: "V4 was designed after studying these years, so this result does not prove it."}
+  v3_old:
+    {version: v3, group: old, period: old, folder: v3/old, short: Older years 2010-15, tag: Main test,
+     note: "Run once, on years before those used to build V3. This is the V3 result that counts."}
+  v3_unseen:
+    {version: v3, group: original, period: unseen, folder: v3/unseen, short: Later years 2024-26, tag: Not unseen,
+     note: "Earlier versions had already been run on these years, so this is not a clean test."}
+  v3_validation:
+    {version: v3, group: original, period: validation, folder: v3/validation, short: Validation 2022-23, tag: Used to accept,
+     note: "Used to accept or reject V3, so it is not an independent test."}
+  v3_development:
+    {version: v3, group: original, period: development, folder: v3/development, short: Development 2016-21, tag: Used to build,
+     note: "Used to choose the V3 rules. Good numbers here are expected and prove nothing."}
   v2_fresh:
     {version: v2, group: fresh, period: unseen, folder: v2/fresh_stocks/unseen, short: New stocks 2024-26, tag: Main test,
      note: "Run once, after the freeze, on ten stocks never used before. This is the V2 result that counts."}
@@ -50,11 +102,10 @@ runs:
     {version: v1, group: original, period: development, folder: development, short: Development 2016-21, tag: Used to build,
      note: "Used to build the rules. Good numbers here are expected and prove nothing."}
 
-compare:   # V1 next to V2, on the same stocks and years
-  - {name: "Development, 2016-2021", v1: v1_development, v2: v2_development, note: "Used to choose the rules"}
-  - {name: "Validation, 2022-2023", v1: v1_validation, v2: v2_validation, note: "Used to accept V2"}
-  - {name: "Original ten, 2024-2026", v1: v1_unseen, v2: v2_second, note: "Unseen for V1. A second look for V2"}
-  - {name: "Ten new stocks, 2024-2026", v1: null, v2: v2_fresh, note: "The V2 test that counts. V1 was not run here"}
+main_tests:   # the one test of each version that says the most
+  - {run: v1_unseen, note: "Unseen years, run once"}
+  - {run: v2_fresh, note: "Ten new stocks, run once"}
+  - {run: v3_old, note: "Years before its design, run once"}
 
 moments:   # shortcuts in the Time Machine; the best and worst trades are added from the trade log
   - {name: Covid crash, date: "2020-03-13", stock: HDFCBANK, group: original}
@@ -81,6 +132,13 @@ factors:
   panic: {what: "Are people suddenly reading crash pages on Wikipedia?", weakness: "The pages are read worldwide, so foreign news can trigger it."}
 
 glossary:
+  What proves it wrong: "A price 4 ATRs below the highest close since we bought. If it is touched, half of the shares are sold."
+  Place: "How much of the whole account sits in this stock."
+  Similar weeks: "Past weeks when this stock had the same trend, the same side of its 50-day average, and the same level of fear."
+  Ordinary week: "The average of every week since 2010, whatever the stock looked like."
+  Support: "A price below today where the stock stopped falling before, or where a long average sits."
+  Resistance: "A price above today where the stock stopped rising before, or where a long average sits."
+  Dip in an uptrend: "The long trend is up, but the price has slipped below its 50-day average."
   Calmar: "Yearly return divided by the maximum drawdown. Higher means more return for each unit of pain."
   Maximum drawdown: "The largest fall from a peak to a later low."
   Drawdown: "How far the account is below its highest value so far."

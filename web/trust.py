@@ -5,7 +5,7 @@ from fivefold.config import RESULTS, ROOT
 from fivefold.pipeline import load_json
 
 from .saved import read_run, same_cash_share
-from .settings import SITE, pick
+from .settings import SITE, config_for, pick
 
 HELPED, WEAK, NOT = "helped", "weak", "did not help"
 FACTOR_NAMES = {"trend": "Trend", "strength": "Relative strength", "delivery": "Delivery", "fear": "Fear", "panic": "Crowd Panic"}
@@ -55,17 +55,20 @@ def luck_word(share):
     return HELPED if share >= SITE["verdicts"]["luck_helped"] else WEAK if share >= SITE["verdicts"]["luck_weak"] else NOT
 
 
-def luck(proof, periods, final):
-    """The final test decides the word when there is one, because the older years were used to choose the rules."""
-    rows = [{"name": "2016-2023, used to choose the rules", **proof}]
-    if periods:
-        rows.append({"name": "2022-2023 alone, used to accept V2", **periods["validation"]})
-    if final:
-        rows += [{"name": "Ten new stocks, 2024-2026: the main test", **final["fresh_stocks"]},
-                 {"name": "Original ten, 2024-2026: second look, not unseen", **final["second_look"]}]
-    judge = next(row for row in rows if "main test" in row["name"]) if final else rows[0]
+def more_files(items):
+    """Extra result files of one version, listed in site.yaml: [(description, content)]."""
+    found = []
+    for item in items:
+        content = load_json(RESULTS / item["file"])
+        found.append((item, content[item["key"]] if "key" in item else content))
+    return found
+
+
+def luck(proof, others):
+    """The main test decides the word when there is one, because the older years were used to choose the rules."""
+    rows = [{"name": "2016-2023, used to choose the rules", **proof}] + [{"name": item["name"], **content} for item, content in others]
+    judge, where = next(((content, item["judge"]) for item, content in others if "judge" in item), (rows[0], "It"))
     rank, need = judge["percentile"]["calmar"], SITE["verdicts"]["luck_helped"]
-    where = "On the ten new stocks, it" if final else "It"
     return {"word": luck_word(rank), "need": need,
             "sentence": f"{where} beat {rank:.1%} of {judge['strategies']:,} random strategies on the Calmar ratio. We ask for {need:.0%} before calling it skill.",
             "rows": [{"name": row["name"], "word": luck_word(row["percentile"]["calmar"]), "percentile": row["percentile"],
@@ -118,10 +121,9 @@ def trade_log_rows(parts):
             for name, bad in failed.items()]
 
 
-def checks(proof, final):
+def checks(proof, others):
     """The trade log checks and data checks, on 2016-2023 and on the final tests."""
-    parts = [{"name": "2016-2023", **proof}] + [{"name": name, **final[key]} for key, name in
-                                              (("fresh_stocks", "Ten new stocks, 2024-2026"), ("second_look", "Original ten, 2024-2026")) if final]
+    parts = [{"name": "2016-2023", **proof}] + [{"name": item["name"], **content} for item, content in others]
     passed = all(part["passed"] for part in parts)
     remarks = [{**row, "where": part["name"]} for part in parts for row in part["data"] if row["status"] != "pass"]
     seen = {(row["check"], row.get("detail")): row for row in remarks}
@@ -157,16 +159,89 @@ def result_line(name):
             "record": {key: metrics[key] for key in ("run_at", "commit", "config_sha256") if key in metrics}}
 
 
+# V4 --------------------------------------------------------------------------------------------
+RULES = {"no half sale when the level breaks": "Selling half when the level breaks", "no fear rule": "Owning a little more when fear is high",
+         "no dip rule": "Owning more on a dip in an uptrend", "no delivery rule": "Following delivery"}
+
+
+def rules_removed(rows):
+    """Each V4 rule is switched off in each period. It helped a period if the Calmar ratio is lower without it."""
+    normal = {row["period"]: row for row in rows if row["case"] == "V4"}
+    table = []
+    for case, name in RULES.items():
+        cells = [{**row, "calmar_change": normal[row["period"]]["calmar"] - row["calmar"],
+                  "return_change": normal[row["period"]]["total_return"] - row["total_return"]} for row in rows if row["case"] == case]
+        helped = sum(cell["calmar_change"] > 0 for cell in cells)
+        word = NOT if helped < len(cells) / 2 else HELPED if all(factor_word(cell["calmar_change"]) == HELPED for cell in cells) else WEAK
+        table.append({"name": name, "word": word, "helped": helped, "cells": cells})
+    half = table[0]
+    word = HELPED if all(row["word"] == HELPED for row in table) else NOT if all(row["word"] == NOT for row in table) else WEAK
+    lost = min(cell["return_change"] for cell in half["cells"])
+    return {"word": word, "rows": table, "periods": list(normal), "normal": list(normal.values()),
+            "sentence": f"No rule clearly helped in every period. Selling half at a broken level cost up to {abs(lost) * 100:.0f} points of return, "
+                        "but made the largest fall smaller in every period." if word != HELPED and half_is_calmer(half, normal) else
+                        "The table shows what each rule added in each period."}
+
+
+def half_is_calmer(half, normal):
+    return all(normal[cell["period"]]["max_drawdown"] < cell["max_drawdown"] for cell in half["cells"])
+
+
+def moved_signals(data):
+    """V4 against copies of itself with the signals on random dates."""
+    rows = [{"name": name, "word": luck_word(row["share_beaten_calmar"]), **row} for name, row in data.items()]
+    worst, need = min(row["share_beaten_calmar"] for row in rows), SITE["verdicts"]["luck_helped"]
+    return {"word": luck_word(worst), "rows": rows, "need": need,
+            "sentence": f"Copies of V4 with the signals on random dates did about as well. V4 beat {join([f'{row['share_beaten_calmar']:.0%}' for row in rows])} "
+                        f"of them on the Calmar ratio. We ask for {need:.0%} before calling it skill."}
+
+
+def forward_test(folder):
+    """Predictions that were saved before the market opened, and the score so far."""
+    files = sorted(folder.glob("after_*.json"))
+    if not files:
+        return None
+    last = load_json(files[-1])
+    return {"count": len(files), "written_at": last["written_at"], "uses_data_until": last["uses_data_until"], "start": last["forward_start"],
+            "sha256": last["config_sha256"], "file": f"forward/v4/{files[-1].name}", "places": last["places"], "score": load_json(folder / "score.json")}
+
+
+def trust_places(version, setup, proofs):
+    runs = {SITE["runs"][name]["short"]: (name, read_run(name)[0]) for name in SITE["runs"] if SITE["runs"][name]["version"] == version}
+    marks = [{"name": check, "cells": [{"period": period, "passed": metrics["checks"][check]} for period, (_, metrics) in runs.items()]}
+             for check in next(iter(runs.values()))[1]["checks"]]
+    passed = sum(cell["passed"] for row in marks for cell in row["cells"])
+    total = sum(len(row["cells"]) for row in marks)
+    gap = max(metrics["worst_gap_to_rebuilt_equity_rupees"] for _, metrics in runs.values())
+    low = min(metrics["lowest_cash"] for _, metrics in runs.values())
+    worst = min(metrics["targets"]["worst_month"] for _, metrics in runs.values())
+    risk = config_for(version)["risk"]
+    below = sum(metrics["targets"]["months_below_loss_limit"] for _, metrics in runs.values())
+    months = sum(metrics["targets"]["months"] for _, metrics in runs.values())
+    return {"version": version, "kind": "places", "file": f"results/{setup['proofs']}", "frozen": frozen(version),
+            "tests": load_json(RESULTS / "tests.json"),
+            "periods": [{"run": name, "period": period, "ours": metrics["strategy"], "held": metrics["buy_and_hold"], "mix": metrics["same_exposure"],
+                         "nifty": metrics["nifty"]} for period, (name, metrics) in runs.items()],
+            "marks": {"rows": marks, "passed": passed, "total": total, "word": HELPED if passed == total else WEAK if passed >= total / 2 else NOT},
+            "leak": leak({"passed": proofs["leak_test_passed"], "dates": proofs["leak_test"]}),
+            "rebuilt": {"passed": gap < 1 and low >= 0, "sentence": f"Every day of the account was rebuilt from the list of buys and sales, to within ₹{gap:.2f}. Cash never fell below zero."
+                        if gap < 1 and low >= 0 else f"The rebuilt account differs by up to ₹{gap:,.2f}."},
+            "rules": rules_removed(proofs["without_one_rule"]), "signals": moved_signals(proofs["moved_signals"]),
+            "limits": {"worst_month": worst, "below": below, "months": months, "limit": risk["month_loss_limit"],
+                       "sentence": f"V4 has a level for each stock, but no limit for the whole account. Its worst month was {percent(worst)}, and "
+                                   f"{below} of {months} months were at {percent(risk['month_loss_limit'], 0)} or worse."},
+            "forward": forward_test(ROOT / "forward" / "v4")}
+
+
 def trust(version):
     setup = pick("versions", version)
     proofs = load_json(RESULTS / setup["proofs"])
     if proofs is None:
         return None
-    luck_final = load_json(RESULTS / setup["luck_final"]) if "luck_final" in setup else None
-    luck_periods = load_json(RESULTS / setup["luck_periods"]) if "luck_periods" in setup else None
-    checks_final = load_json(RESULTS / setup["checks_final"]) if "checks_final" in setup else None
-    return {"version": version, "result": result_line(setup["headline_run"]), "file": f"results/{setup['proofs']}",
+    if setup["kind"] == "places":
+        return trust_places(version, setup, proofs)
+    return {"version": version, "kind": "votes", "result": result_line(setup["headline_run"]), "file": f"results/{setup['proofs']}",
             "frozen": frozen(version), "tests": load_json(RESULTS / "tests.json"),
-            "leak": leak(proofs["leak_test"]), "checks": checks(proofs["checks"], checks_final),
-            "factors": factor_removal(proofs["factor_removal"]), "luck": luck(proofs["luck_test"], luck_periods, luck_final),
+            "leak": leak(proofs["leak_test"]), "checks": checks(proofs["checks"], more_files(setup.get("checks", []))),
+            "factors": factor_removal(proofs["factor_removal"]), "luck": luck(proofs["luck_test"], more_files(setup.get("luck", []))),
             "costs": cost_stress(proofs["cost_stress"]), "refused": refused(proofs["refused_trades"])}
