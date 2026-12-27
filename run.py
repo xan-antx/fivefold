@@ -1,9 +1,10 @@
-"""Fivefold: python run.py pull | check | test | backtest | proofs | final | report | today | app | all
+"""Fivefold: python run.py pull | check | test | backtest | v2 | proofs | final | report | today | app | all
 
 pull      download all raw data (needs the internet)
 check     look for errors in the saved data
 test      run the automatic tests
 backtest  run the strategy on development data, and on validation data once the config is frozen
+v2        compare V1 with the three V2 versions on 2016-2023 and apply the acceptance rule
 proofs    run the six proofs on 2016 to 2023
 final     run the unseen test. It works only once
 report    write BACKTEST_REPORT.md from the saved results
@@ -126,6 +127,17 @@ def final():
     show("unseen", run.metrics)
 
 
+def v2():
+    from fivefold.v2 import compare_versions
+    results, decision = compare_versions()
+    for period in ("development", "validation"):
+        for name, metrics in results.items():
+            m = metrics[period]["strategy"]
+            print(f"{period:12} {name:4} return {m['total_return']:+7.1%}  drawdown {m['max_drawdown']:6.1%}  "
+                  f"Calmar {m['calmar']:.2f}  trades {m['trades']}")
+    print(f"Pick: {decision['pick']}. Accepted: {decision['accepted']}")
+
+
 def report():
     from fivefold.report import write_report
     write_report(ROOT / "BACKTEST_REPORT.md")
@@ -148,7 +160,7 @@ def everything():
 
 
 COMMANDS = {"pull": pull, "check": check, "test": test, "backtest": backtest, "proofs": proofs,
-            "final": final, "report": report, "today": today, "app": app, "all": everything}
+            "final": final, "v2": v2, "report": report, "today": today, "app": app, "all": everything}
 
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):

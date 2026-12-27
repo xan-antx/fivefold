@@ -38,14 +38,13 @@ def compare_run(run, config):
     }
     curves = {"strategy": run.result.equity["equity"], "buy_and_hold": held,
               "same_exposure": (1 - exposure) * capital + exposure * held, "nifty": run.curves["nifty"]}
-    table = {}
+    table, columns = {}, {}
     for name, curve in curves.items():
         pot = interest_pot(cash[name])
         table[name] = {"without_interest": curve_metrics(curve, capital),
                        "with_interest": curve_metrics(curve + pot, capital), "interest_earned": float(pot.iloc[-1])}
-        curves[name] = curve
-        curves[f"{name}_with_interest"] = curve + pot
-    return table, pd.DataFrame(curves)
+        columns[name], columns[f"{name}_with_interest"] = curve, curve + pot
+    return table, pd.DataFrame(columns)
 
 
 def run_version(task):
