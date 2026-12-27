@@ -1,6 +1,6 @@
 # Settings of the website and the Telegram bot. The trading rules are in config_v4_frozen.yaml.
 port: 8700
-money: 100000            # rupees, used until a person enters their own amount
+money: 100000            # total capital in rupees, used until a person enters their own
 target_times_risk: 2     # the target is this many times as far away as the stop loss
 smallest_order: 0.01     # changes below this share of the money are not worth an order
 send_at: "19:30"         # India time, after the exchange has published the day's files

@@ -14,6 +14,7 @@ import numpy as np
 from fivefold import indicators as ind
 from fivefold.config import ROOT, load_config
 from fivefold.data import load_dataset
+from fivefold.details import agents, reasons, stock_record, whole_test
 from fivefold.orders import NAMES, SETTINGS, XRAY, daily_message, data_folder, todays_orders
 from fivefold.pipeline import load_json
 from fivefold.v4 import FROZEN_V4
@@ -71,13 +72,24 @@ def stock(query):
     until = load_json(XRAY / "index.json")["uses_data_until"]
     data, page = prices(until), load_json(XRAY / f"{code}.json")
     table = {name: getattr(data, name)[code] for name in ("open", "high", "low", "close", "volume")}
-    average = ind.ema(table["close"], 50)
+    averages = {days: ind.ema(table["close"], days) for days in (20, 50, 200)}
     company = page["5_company_today"] or {}
     return {"stock": code, "name": NAMES[code], "days": [str(d.date()) for d in data.days[-CANDLES:]],
             **{name: column.iloc[-CANDLES:].round(2).tolist() for name, column in table.items()},
-            "average": average.iloc[-CANDLES:].round(2).tolist(),
+            **{f"ema{days}": averages[days].iloc[-CANDLES:].round(2).tolist() for days in (20, 50)},
+            **reasons(code, *(float(average.iloc[-1]) for average in averages.values())), "returns": page["4_why_it_moved"]["returns"],
             "year_low": round(float(table["low"].iloc[-252:].min()), 2), "year_high": round(float(table["high"].iloc[-252:].max()), 2),
-            "numbers": company.get("numbers", {}), "news": company.get("news", [])[:4]}
+            "numbers": company.get("numbers", {}), "numbers_from": (company.get("fetched_at") or "")[:10], "news": company.get("news", [])[:5]}
+
+
+def developer(query):
+    """How the order was made, and how the rules did in the past."""
+    code = query.get("symbol")
+    if code not in NAMES:
+        raise BadRequest("This is not one of the ten stocks.")
+    money, holdings = person(query)
+    order = next(order for order in todays_orders(money, holdings)["orders"] if order["stock"] == code)
+    return {"agents": agents(code, order, money), "stock": stock_record(code), "all": whole_test()}
 
 
 def past(_):
@@ -90,18 +102,22 @@ def past(_):
     return {"periods": rows, "value": load_json(ROOT / "reports" / "v4_summary.json")["value_of_10_lakh_from_2010_to_2026"]}
 
 
-ROUTES = {"/api/today": today, "/api/stock": stock, "/api/past": past, "/api/message": lambda query: {"text": daily_message(*person(query))}}
+ROUTES = {"/api/today": today, "/api/stock": stock, "/api/developer": developer, "/api/past": past, "/api/message": lambda query: {"text": daily_message(*person(query))}}
 
 
 def answer(address):
     """Turns an address into (status, content type, bytes)."""
     parts = urlparse(address)
     if parts.path in ROUTES:
+        pack = lambda value: json.dumps(value, ensure_ascii=False, allow_nan=False, default=plain).encode("utf-8")
         try:
-            status, body = 200, ROUTES[parts.path]({key: values[0] for key, values in parse_qs(parts.query).items()})
+            status, body = 200, pack(ROUTES[parts.path]({key: values[0] for key, values in parse_qs(parts.query).items()}))
         except BadRequest as error:
-            status, body = 400, {"error": str(error)}
-        return status, "application/json; charset=utf-8", json.dumps(body, ensure_ascii=False, allow_nan=False, default=plain).encode("utf-8")
+            status, body = 400, pack({"error": str(error)})
+        except Exception as error:  # the visitor gets a clear sentence, and the terminal shows what happened
+            print(f"Problem with {parts.path}: {type(error).__name__}: {error}")
+            status, body = 500, pack({"error": "Something went wrong here. Please try again."})
+        return status, "application/json; charset=utf-8", body
     name = "index.html" if parts.path == "/" else parts.path.lstrip("/")
     path = (STATIC / name).resolve()
     if path.parent != STATIC.resolve() or not path.is_file():  # only files directly inside static/

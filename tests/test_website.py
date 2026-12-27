@@ -29,8 +29,44 @@ def test_today_shows_ten_stocks_and_the_same_orders_as_the_bot():
 @pytest.mark.parametrize("code", NAMES)
 def test_every_chart_is_complete(code):
     status, page = ask(f"/api/stock?symbol={code}")
-    assert status == 200 and len({len(page[name]) for name in ("days", "open", "high", "low", "close", "volume", "average")}) == 1
+    assert status == 200 and len({len(page[name]) for name in ("days", "open", "high", "low", "close", "volume", "ema20", "ema50")}) == 1
     assert all(low <= close <= high for low, close, high in zip(page["low"], page["close"], page["high"]))
+
+
+@pytest.mark.parametrize("code", NAMES)
+def test_the_five_agents_add_up_to_the_order(code):
+    status, page = ask(f"/api/developer?symbol={code}&money=500000")
+    made, order = page["agents"], next(o for o in ask("/api/today?money=500000")[1]["orders"] if o["stock"] == code)
+    assert status == 200 and len(made["steps"]) == 5
+    share = sum(step.get("add", 0) for step in made["steps"]) * made["steps"][-1]["times"]
+    assert share == pytest.approx(made["share"]) and made["shares"] == int(500_000 * share / 100 / order["price"] + 1e-9)
+    if order["action"] == "BUY":
+        assert order["shares"] == made["shares"]
+
+
+def test_the_backtest_matches_the_report_files():
+    page = ask("/api/developer?symbol=TCS")[1]["all"]
+    joined = json.loads((ROOT / "reports" / "v4_summary.json").read_text(encoding="utf-8"))["value_of_10_lakh_from_2010_to_2026"]
+    assert page["final"]["strategy"] == pytest.approx(joined["V4"], abs=1) and page["value"]["strategy"][-1] == page["final"]["strategy"]
+    assert page["final"]["nifty"] == pytest.approx(joined["Nifty 50"], abs=1) and page["dates"][-1] == "2026-12-24"
+
+
+@pytest.mark.parametrize("code", NAMES)
+def test_reasons_show_both_sides(code):
+    page = ask(f"/api/stock?symbol={code}")[1]
+    assert page["good"] and page["watch"] and all(row["title"] and row["text"].endswith(".") for row in page["good"] + page["watch"])
+
+
+def test_hold_till_is_after_today_and_comes_from_past_tries():
+    for order in ask("/api/today")[1]["orders"]:
+        if order["stop"]:
+            assert order["hold_till"] > "2026-12-24" and order["hold_weeks"][0] <= order["hold_weeks"][1] and order["past"]["tries"] > 500
+
+
+def test_an_unexpected_problem_gives_a_clear_answer(monkeypatch):
+    monkeypatch.setitem(server.ROUTES, "/api/today", lambda query: 1 / 0)
+    status, body = ask("/api/today")
+    assert status == 500 and body["error"].endswith("again.")
 
 
 def test_the_chart_ends_at_the_price_in_the_order():
@@ -58,6 +94,6 @@ def test_only_the_site_files_can_be_opened():
 
 def test_plain_words_and_no_false_promises():
     text = "".join((STATIC / name).read_text(encoding="utf-8") for name in ("index.html", "app.js"))
-    for word in (r"\bV[1-3]\b", r"[Pp]anic", r"[Ff]actor", r"[Rr]isk level", r"(?<!font-)\b[Ww]eight\b", r"VIX", r"guarantee", r"sure profit"):
+    for word in (r"\bV[1-3]\b", r"[Pp]anic", r"[Rr]isk level", r"(?<!font-)\b[Ww]eight\b", r"VIX", r"guarantee", r"sure profit"):
         assert not re.search(word, text), word
     assert "Not investment advice" in text

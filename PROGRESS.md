@@ -12,6 +12,7 @@ V4 AND X-RAY COMPLETE (28 December 2026, branch `v4`)
 | X-ray | `reports/xray/`, one file per stock |
 | Forward test | `forward/v4/`, first prediction written before the open of 28 December 2026 |
 
+| Stock pages and Developer mode | `details.py`: reasons, the five agents and the backtest. `hold_till` is measured from past tries |
 | Orders and bot | `orders.py` turns the rules into buy, sell, hold or wait for one person. `telegram.py` is tested with a pretend Telegram only. No real message was ever sent |
 | Website | `website/`, opened with `python run.py app`. It replaces the Streamlit dashboard, which is still in the tag `v1-final`. Factor Lab and dark theme added on the branch `formal` |
 

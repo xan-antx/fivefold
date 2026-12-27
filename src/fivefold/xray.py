@@ -12,7 +12,7 @@ from . import indicators as ind
 from .config import OLD, RAW, ROOT, load_config
 from .data import load_dataset
 from .engine import equal_parts
-from .pipeline import save_json
+from .pipeline import load_json, save_json
 from .v4 import FROZEN_V4, PERIODS, build_v4_signals, run_v4
 
 OUT = ROOT / "reports" / "xray"
@@ -101,8 +101,9 @@ def target_or_stop(folder, end, config, distances, times):
 
     `distances` says how far each stock's stop loss is today, in usual daily moves. The target is `times` as far.
     If both were touched on one day, it counts as the stop loss. Tries that are still open are left out.
+    `sessions` says how long it took: a quick case (1 in 4), the middle one, and a slow case (1 in 4).
     """
-    wins, tries = {stock: 0 for stock in distances}, {stock: 0 for stock in distances}
+    wins, waits = {stock: 0 for stock in distances}, {stock: [] for stock in distances}
     for source, first, last in ((OLD, "2010-01-01", "2015-12-31"), (folder, "2016-01-01", end)):
         data = load_dataset(last, source, config)
         signals = build_v4_signals(data, config)
@@ -115,9 +116,10 @@ def target_or_stop(folder, end, config, distances, times):
                 stopped = np.flatnonzero(lows[i + 1:] <= opens[i + 1] - risk)
                 reached = np.flatnonzero(highs[i + 1:] >= opens[i + 1] + times * risk)
                 if len(stopped) or len(reached):
-                    tries[stock] += 1
+                    waits[stock].append(min(list(stopped[:1]) + list(reached[:1])) + 1)
                     wins[stock] += bool(len(reached)) and (not len(stopped) or reached[0] < stopped[0])
-    return {stock: {"tries": tries[stock], "target_first": number(wins[stock] / tries[stock]) if tries[stock] else None} for stock in distances}
+    return {stock: {"tries": len(days), "target_first": number(wins[stock] / len(days)) if days else None,
+                    "sessions": [int(n) for n in np.percentile(days, [25, 50, 75])] if days else None} for stock, days in waits.items()}
 
 
 def levels(data, stock, atr):
@@ -251,6 +253,10 @@ def make_pages(folder=RAW, end=None, with_company=True):
                 "6_track_record": record,
                 "7_honest_line": f"{record['periods']['one month']['in_words']} The V4 rules made less than simply holding the ten "
                                  "stocks in every period we tested, but fell less.",
+                "agents": {  # what each rule saw on the last decision day
+                    "decided_on": str(decided.date()), "dip": bool(signals.dip.at[decided, stock]), "trend": int(signals.factors["trend"].vote.at[decided, stock]),
+                    "delivery_vote": int(signals.delivery.at[decided, stock]), "delivery_ratio": number(signals.factors["delivery"].value.at[decided, stock], 2),
+                    "volatility_rank": number(signals.factors["fear"].value.at[decided, stock], 2), "volatility_high": bool(signals.fear_high.at[decided])},
                 "chart": {"dates": [str(d.date()) for d in data.days[-250:]], "close": data.close[stock].iloc[-250:].round(2).tolist(),
                           "average_50": ind.ema(data.close[stock], 50).iloc[-250:].round(2).tolist(),
                           "average_200": ind.ema(data.close[stock], 200).iloc[-250:].round(2).tolist()}}
@@ -267,6 +273,9 @@ def build_all(folder=RAW, end=None, with_company=True):
     """Writes one file for each of the ten stocks and an index. Returns the index."""
     pages, index = make_pages(folder, end, with_company)
     for stock, page in pages.items():
+        company, before = page["5_company_today"], load_json(OUT / f"{stock}.json")
+        if company and not any(company["numbers"].values()) and before and before["5_company_today"]:
+            page["5_company_today"] = before["5_company_today"]  # the source did not answer: keep the last numbers, with their date
         save_json(page, OUT / f"{stock}.json")
     save_json(index, OUT / "index.json")
     return index

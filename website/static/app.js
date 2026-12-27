@@ -39,6 +39,7 @@ function ticket(o) {
   const [big, small] = headline(o), rows = [];
   if (o.held) rows.push(["You own", many(o.held), o.bought_at ? `Bought at ${rs(o.bought_at, 2)}` : ""], ["Your profit or loss", `<span class="${tone(o.profit)}">${rs(o.profit)}</span>`, pct(o.profit_share)]);
   if (o.stop && o.shares_after) rows.push(["Stop loss", `<span class="down">${rs(o.stop, 2)}</span>`, `If it falls to this price, sell ${o.sell_at_stop} of your ${many(o.shares_after)}.`], ["Target", `<span class="up">${rs(o.target, 2)}</span>`, "A good price to take your profit."]);
+  if (o.hold_till && o.shares_after) rows.push(["Hold till", `about ${when(o.hold_till)}`, `Or until the stop loss or target is reached. In the past this took ${o.hold_weeks[0]} to ${o.hold_weeks[1]} weeks.`]);
   if (o.buy_above) rows.push(["Buy only above", rs(o.buy_above, 2), "Wait until a week ends above this price."]);
   return `<div class="act ${o.action}"><span class="for">${esc(o.name)}</span>${big}<small>${small}</small></div><p>${esc(o.why)}</p>
     ${o.could_lose !== undefined ? `<div class="outcomes"><div class="lose">You could lose<b>${rs(o.could_lose)}</b></div><div class="make">You could make<b>${rs(o.could_make)}</b></div></div>` : ""}
@@ -49,7 +50,7 @@ function ticket(o) {
 }
 
 // The candle chart ----------------------------------------------------------------------------------
-function drawChart(box, s, o) {
+function drawChart(box, s, o, trades = []) {
   const W = box.clientWidth, H = box.clientHeight, axis = 66, foot = 24, from = Math.max(0, s.days.length - range), n = s.days.length - from;
   const lines = o.stop ? [["Target", o.target, "#08845c"], ["Stop", o.stop, "#d32f3c"]] : o.buy_above ? [["Buy above", o.buy_above, "#8a5a00"]] : [];
   const room = o.stop ? Math.min(150, W * 0.2) : 24, inside = W - axis - room, step = inside / n;
@@ -75,6 +76,13 @@ function drawChart(box, s, o) {
     if (label !== month && x - lastLabel > 72 && x < inside - 30) { labels += `<text x="${x}" y="${H - 6}">${label}</text>`; lastLabel = x; }
     month = label;
   }
+  for (const [name, color] of [["ema20", "#e08a00"], ["ema50", "#5b45d6"]]) svg += `<path d="${s[name].slice(from).map((v, i) => `${i ? "L" : "M"}${X(i + from).toFixed(1)} ${Math.min(H - foot, Math.max(0, Y(v))).toFixed(1)}`).join("")}" fill="none" stroke="${color}" stroke-width="1.75"/>`;
+  for (const t of trades) {
+    const i = s.days.indexOf(t.date);
+    if (i < from) continue;
+    const buy = t.side === "buy", y = buy ? Y(s.low[i]) + 9 : Y(s.high[i]) - 9, d = buy ? 7 : -7;
+    svg += `<path d="M${X(i)} ${y - d * 0.4}l5 ${d}h-10z" fill="${buy ? "#08845c" : "#d32f3c"}" stroke="#fff"><title>${when(t.date)}: ${buy ? "bought" : "sold"} at ${t.price}</title></path>`;
+  }
   const own = o.held && o.bought_at > low && o.bought_at < high ? [["You paid", o.bought_at, "#2f4b8f"]] : [];
   for (const [name, value, color] of [...lines, ...own]) labels += `<line x1="0" x2="${W - axis}" y1="${Y(value)}" y2="${Y(value)}" stroke="${color}" stroke-width="1.5" stroke-dasharray="6 4"/><text x="6" y="${Y(value) - 6}" style="fill:${color};font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px">${name}</text>${price(value, color)}`;
   function price(value, color) { return `<rect x="${W - axis}" y="${Y(value) - 10}" width="${axis}" height="20" rx="3" fill="${color}"/><text x="${W - axis + 6}" y="${Y(value) + 4}" style="fill:#fff;font-weight:700">${value.toLocaleString("en-IN", { maximumFractionDigits: value < 10000 ? 1 : 0 })}</text>`; }
@@ -89,24 +97,88 @@ function drawChart(box, s, o) {
 }
 
 // Pages ---------------------------------------------------------------------------------------------
-let shown;
-async function deskPage(code) {
+let shown, developer = localStorage.getItem("developer") === "on";
+
+function spark(values, up) {
+  const low = Math.min(...values), high = Math.max(...values);
+  return `<svg class="spark" viewBox="0 0 90 28" width="90" height="28" aria-hidden="true"><path d="${values.map((v, i) => `${i ? "L" : "M"}${((i / (values.length - 1)) * 88 + 1).toFixed(1)} ${(26 - ((v - low) / (high - low || 1)) * 24).toFixed(1)}`).join("")}" fill="none" stroke="${up ? "#08845c" : "#d32f3c"}" stroke-width="1.5"/></svg>`;
+}
+
+function todayPage() {
   const count = (a) => day.orders.filter((o) => o.action === a).length, say = [["BUY", "to buy"], ["SELL", "to sell"], ["HOLD", "to hold"], ["WAIT", "to wait for"]].filter(([a]) => count(a)).map(([a, t]) => `${count(a)} ${t}`);
-  chosen = day.orders.some((o) => o.stock === code) ? code : chosen ?? day.orders[0].stock;
-  const o = day.orders.find((x) => x.stock === chosen);
-  main.className = "full";
-  main.innerHTML = `<div class="desk"><section class="list" aria-label="Orders"><h1>${say.join(", ")}</h1>${day.orders.map((x) => `<button data-stock="${x.stock}" aria-pressed="${x.stock === chosen}">
-      <span class="n">${esc(x.name)}</span><span class="p">${x.price.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span>
-      <span><span class="tag ${x.action}">${x.action}</span> <span class="small soft">${x.shares ? many(x.shares) : x.held ? `you own ${x.held}` : ""}</span></span><span class="c ${tone(x.day_change)}">${pct(x.day_change)}</span></button>`).join("")}</section>
-    <section class="middle"><div class="quote"><h1>${esc(o.name)}</h1><span class="soft small">NSE: ${o.stock}</span><span class="price">${rs(o.price, 2)}</span><span class="${tone(o.day_change)}">${pct(o.day_change)} on the day</span></div>
-      <div class="tools">${[[22, "1M"], [63, "3M"], [125, "6M"], [250, "1Y"]].map(([n, t]) => `<button data-range="${n}" aria-pressed="${n === range}">${t}</button>`).join("")}<output id="reading"></output></div><div class="chart" id="chart"></div><div id="more"></div></section>
-    <aside class="ticket" aria-label="Your order">${ticket(o)}</aside></div>`;
-  const s = await get(`stock?symbol=${chosen}`);
-  if (s.stock !== chosen || !$("chart")) return;
-  shown = () => $("chart") && drawChart($("chart"), s, o);
+  main.className = "scroll";
+  main.innerHTML = `<div class="page wide"><h1>Today: ${say.join(", ")}</h1><p class="soft">Orders for the next market day. Open a stock to see why.</p>
+    <div class="scroller"><table class="orders"><thead><tr><th>Stock</th><th>Order</th><th>Price</th><th>Last 30 days</th><th>Stop loss</th><th>Target</th><th>Hold till</th><th>You could lose</th><th>You could make</th></tr></thead><tbody>
+    ${day.orders.map((o) => `<tr data-open="${o.stock}"><td><a href="#/stock/${o.stock}"><b>${esc(o.name)}</b></a></td>
+      <td data-label="Order"><span class="tag ${o.action}">${o.action}</span><small>${o.shares ? many(o.shares) : o.held ? `you own ${o.held}` : "&nbsp;"}</small></td>
+      <td data-label="Price">${rs(o.price, 2)}<small class="${tone(o.day_change)}">${pct(o.day_change)}</small></td><td class="hide">${spark(o.line, o.line.at(-1) >= o.line[0])}</td>
+      ${o.stop && o.shares_after ? `<td data-label="Stop loss" class="down">${rs(o.stop, 2)}</td><td data-label="Target" class="up">${rs(o.target, 2)}</td><td data-label="Hold till">${when(o.hold_till)}</td><td data-label="You could lose">${rs(o.could_lose)}</td><td data-label="You could make">${rs(o.could_make)}</td>`
+      : `<td colspan="5" class="note">${o.buy_above ? `Buy only if a week ends above ${rs(o.buy_above, 2)}` : esc(o.why)}</td>`}</tr>`).join("")}</tbody></table></div></div>`;
+}
+
+const VERDICT = { BUY: "Why this is good to buy", SELL: "Why to sell some", HOLD: "Why to hold", WAIT: "Why to wait" };
+const NUMBERS = { "market value in rupees": ["Company value", (n) => `₹${(n / 1e12).toFixed(2)} lakh crore`], "price to earnings": ["Price to earnings (P/E)", (n) => n.toFixed(1)], "price to book": ["Price to book (P/B)", (n) => n.toFixed(1)],
+  "return on equity": ["Return on equity", (n) => pct(n, 1)], "revenue growth": ["Sales growth", (n) => pct(n, 1)], "earnings growth": ["Profit growth", (n) => pct(n, 1)], "profit margin": ["Profit margin", (n) => pct(n, 1)] };
+
+async function stockPage(code) {
+  const o = day.orders.find((x) => x.stock === code);
+  if (!o) return todayPage();
+  chosen = code;
+  const s = await get(`stock?symbol=${code}`);
+  if (chosen !== code) return;
+  const at = day.orders.indexOf(o), next = day.orders[(at + 1) % day.orders.length], list = (items, mark, name) => (items.length ? `<div class="${mark}"><h3>${name}</h3><ul>${items.map((x) => `<li><b>${esc(x.title)}</b><span>${esc(x.text)}</span></li>`).join("")}</ul></div>` : "");
+  main.className = "scroll";
+  main.innerHTML = `<div class="page wide stock"><div class="crumbs"><a href="#/">All stocks</a><a href="#/stock/${next.stock}">Next: ${esc(next.name)}</a><button class="dev" data-dev aria-pressed="${developer}">Developer mode</button></div>
+    <div class="quote"><h1>${esc(o.name)}</h1><span class="soft small">NSE: ${o.stock}</span><span class="price">${rs(o.price, 2)}</span><span class="${tone(o.day_change)}">${pct(o.day_change)} on the day</span></div><p class="soft">${esc(s.about)}</p>
+    <div class="deal"><section><div class="tools">${[[22, "1M"], [63, "3M"], [125, "6M"], [250, "1Y"]].map(([n, t]) => `<button data-range="${n}" aria-pressed="${n === range}">${t}</button>`).join("")}<span class="legend"><i style="background:#e08a00"></i>EMA 20: ${rs(s.ema20.at(-1), 2)}<i style="background:#5b45d6"></i>EMA 50: ${rs(s.ema50.at(-1), 2)}</span></div><output id="reading"></output><div class="chart" id="chart"></div></section>
+      <aside class="ticket" aria-label="Your order">${ticket(o)}</aside></div>
+    <div id="developer"></div>
+    <section class="block"><h2>${VERDICT[o.action]}</h2><div class="points">${list(s.good, "good", "Good")}${list(s.watch, "watch", "Watch out for")}</div><p class="small soft">The order follows the price rules. Company numbers and news are for your information.</p></section>
+    <section class="block pair"><div><h2>Returns</h2><table><thead><tr><th>Over</th><th>${esc(o.name)}</th><th>Nifty 50</th></tr></thead><tbody>${Object.entries(s.returns).map(([name, r]) => `<tr><td>${name[0].toUpperCase() + name.slice(1)}</td><td class="${tone(r.stock)}">${pct(r.stock, 1)}</td><td class="${tone(r.nifty)}">${pct(r.nifty, 1)}</td></tr>`).join("")}</tbody></table>
+        <h2 style="margin-top:32px">Lowest and highest in one year</h2><div class="yearbar"><span>${rs(s.year_low, 2)}</span><div><i style="left:${((o.price - s.year_low) / (s.year_high - s.year_low)) * 100}%"></i></div><span>${rs(s.year_high, 2)}</span></div></div>
+      <div><h2>Company numbers</h2><table><tbody>${Object.entries(s.numbers).filter(([k, n]) => NUMBERS[k] && n !== null).map(([k, n]) => `<tr><td>${NUMBERS[k][0]}</td><td><b>${NUMBERS[k][1](n)}</b></td></tr>`).join("") || `<tr><td>Not available now</td></tr>`}</tbody></table>${s.numbers_from ? `<p class="small soft">Yahoo Finance, ${when(s.numbers_from)}</p>` : ""}</div></section>
+    ${s.news.length ? `<section class="block"><h2>News</h2><ul class="news">${s.news.map((x) => `<li><a href="${esc(/^https?:/.test(x.link) ? x.link : "#")}" target="_blank" rel="noopener">${esc(x.title)}</a><span class="soft small">${esc(x.publisher)}, ${when(String(x.published).slice(0, 10))}</span></li>`).join("")}</ul></section>` : ""}</div>`;
+  let trades = [];
+  shown = () => $("chart") && drawChart($("chart"), s, o, trades);
   shown();
-  if (s.news.length) $("more").innerHTML = `<ul class="news">${s.news.slice(0, 3).map((x) => `<li><a href="${esc(/^https?:/.test(x.link) ? x.link : "#")}" target="_blank" rel="noopener">${esc(x.title)}</a> <span class="soft small">${esc(x.publisher)}</span></li>`).join("")}</ul>`;
-  shown();
+  if (!developer) return;
+  $("developer").innerHTML = `<section class="lab"><p class="soft">Loading the agents and the backtest…</p></section>`;
+  try {
+    const d = await get(`developer?symbol=${code}&${mine()}`);
+    if (chosen !== code || !$("developer")) return;
+    trades = d.stock.trades;
+    shown();
+    developerPanel(o, d);
+  } catch (problem) { if ($("developer")) $("developer").innerHTML = `<p class="problem">${esc(problem.message)}</p>`; }
+}
+
+// Developer mode: the five agents, the sum they make, and the backtest --------------------------------
+function growthChart(box, d) {
+  const names = { buy_and_hold: ["Keeping the ten stocks", "#131722"], nifty: ["Nifty 50", "#9aa1ad"], strategy: ["Fivefold", "#2962d9"] }, W = box.clientWidth, H = 280, right = 74, foot = 24, n = d.dates.length;
+  const high = Math.max(...Object.keys(names).flatMap((k) => d.value[k])), X = (i) => (i / (n - 1)) * (W - right), Y = (v) => 8 + (1 - v / high) * (H - foot - 8);
+  let out = "", last = -99;
+  for (let v = 0; v <= high; v += 2500000) out += `<line x1="0" x2="${W - right}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef0f3"/><text x="${W - right + 8}" y="${Y(v) + 4}">₹${v / 100000} lakh</text>`;
+  d.dates.forEach((x, i) => { const year = x.slice(0, 4); if (i && d.dates[i - 1].slice(0, 4) !== year && X(i) - last > 56) { out += `<text x="${X(i)}" y="${H - 6}">${year}</text>`; last = X(i); } });
+  for (const [k, [, color]] of Object.entries(names)) out += `<path d="${d.value[k].map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join("")}" fill="none" stroke="${color}" stroke-width="${k === "strategy" ? 2.5 : 1.5}"/>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Value of 10 lakh since 2010">${out}</svg><p class="legend">${Object.values(names).reverse().map(([name, color]) => `<span><i style="background:${color}"></i>${name}</span>`).join("")}</p>`;
+}
+
+function developerPanel(o, d) {
+  const a = d.agents, w = d.all, lakh = (n) => `₹${(n / 100000).toFixed(1)} lakh`, parts = a.steps.filter((x) => x.add).map((x, i) => (i ? `${x.add > 0 ? "+" : "−"} ${Math.abs(x.add)}%` : `${x.add}%`)), half = a.steps.at(-1).times < 1;
+  const effect = (x) => (x.times !== undefined ? `× ${x.times}` : x.add ? `${x.add > 0 ? "+" : "−"}${Math.abs(x.add)}%` : "0%");
+  const result = a.action === "WAIT" && a.held === 0 ? "You own none, and it is below its stop loss. So the order is: wait." : a.held ? `You own ${a.held}. So the order is: ${a.action.toLowerCase()}${a.order_shares ? ` ${many(a.order_shares)}` : ""}.` : `You own none. So the order is: buy ${many(a.order_shares)}.`;
+  const box = $("developer");
+  box.innerHTML = `<section class="lab"><h2>How this order was made: 5 agents</h2><p class="soft">Each agent is one fixed rule in the code. None of them is an AI, so the same prices always give the same order. Decided on ${when(a.decided_on)}.</p>
+    <ol class="agents">${a.steps.map((x) => `<li class="${x.add || (x.times !== undefined && x.times < 1) ? "on" : ""}"><h3>${x.name}</h3><p class="soft small">${esc(x.looks_at)}</p><p>${esc(x.sees)}</p><p class="says"><b>${effect(x)}</b> ${esc(x.says)}</p></li>`).join("")}</ol>
+    <p class="sum"><span>${!half && parts.length === 1 ? "" : `${half && parts.length > 1 ? `(${parts.join(" ")})` : parts.join(" ")}${half ? ` × ${a.steps.at(-1).times}` : ""} = `}<b>${a.share}% of your capital</b></span><span>${a.share}% of ${rs(me.money)} = <b>${rs(a.rupees)}</b></span><span>${rs(a.rupees)} ÷ ${rs(a.price, 2)} = <b>${many(a.shares)}</b></span></p><p>${result}</p>
+    <h2>Backtest: ₹10 lakh since January 2010</h2><p class="soft">The same rules on past prices, with all taxes and costs (${lakh(w.costs)} in total).</p>
+    <dl class="sums"><div><dt>Fivefold</dt><dd>${lakh(w.final.strategy)}</dd></div><div><dt>Keeping the ten stocks</dt><dd>${lakh(w.final.buy_and_hold)}</dd></div><div><dt>Largest fall, Fivefold</dt><dd>${pct(w.largest_fall.strategy, 0)}</dd></div><div><dt>Largest fall, keeping</dt><dd>${pct(w.largest_fall.buy_and_hold, 0)}</dd></div></dl><div id="growth"></div>
+    <div class="pair"><div><h3>All ten stocks</h3><div class="scroller"><table><thead><tr><th>Years</th><th>Fivefold</th><th>Keeping</th><th>Fall</th><th>Fall, keeping</th></tr></thead><tbody>${w.periods.map((p) => `<tr><td>${p.period}</td><td>${pct(p.strategy.total_return, 0)}</td><td>${pct(p.buy_and_hold.total_return, 0)}</td><td>${pct(-p.strategy.max_drawdown, 0)}</td><td>${pct(-p.buy_and_hold.max_drawdown, 0)}</td></tr>`).join("")}</tbody></table></div></div>
+      <div><h3>Only ${esc(o.name)}</h3><div class="scroller"><table><thead><tr><th>Years</th><th>Buys</th><th>Sales</th><th>Profit, Fivefold</th><th>Keeping ₹1 lakh of it</th></tr></thead><tbody>${d.stock.periods.map((p) => `<tr><td>${p.period}</td><td>${p.buys}</td><td>${p.sales}</td><td class="${tone(p.profit)}">${rs(p.profit)}</td><td class="${tone(p.keeping)}">${rs(p.keeping)}</td></tr>`).join("")}</tbody></table></div></div></div>
+    <div class="pair"><div><h3>What each agent added to the return, in points</h3><div class="scroller"><table><thead><tr><th>Agent</th>${w.periods.map((p) => `<th>${p.period}</th>`).join("")}</tr></thead><tbody>${w.added.map((x) => `<tr><td>${x.agent}</td>${w.periods.map((p) => `<td class="${tone(x[p.period])}">${pct(x[p.period], 1).replace("%", "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="small soft">Measured by switching one agent off. The Risk agent costs return, because it sells in dips. In exchange, the largest fall is smaller.</p></div>
+      <div><h3>Last trades in ${esc(o.name)}</h3><div class="scroller"><table><thead><tr><th>Date</th><th>Trade</th><th>Shares</th><th>Price</th></tr></thead><tbody>${d.stock.trades.slice(-6).reverse().map((t) => `<tr><td>${when(t.date)}</td><td class="${t.side === "buy" ? "up" : "down"}">${t.side === "buy" ? "Buy" : t.stopped ? "Sell half, stop loss" : "Sell some"}</td><td>${t.shares}</td><td>${rs(t.price, 2)}</td></tr>`).join("")}</tbody></table></div><p class="small soft">For a test account of ₹10 lakh. The arrows on the chart are these trades.</p></div></div>
+    <p class="small soft">Checked: hiding all later prices on ${w.future_check.dates} random days changed ${w.future_check.passed ? "no earlier order" : "some orders"}. The rules were finished after studying these same years, and the ten stocks were chosen today, so real results can be worse.</p></section>`;
+  growthChart($("growth"), w);
 }
 addEventListener("resize", () => shown?.());
 
@@ -114,8 +186,8 @@ function minePage() {
   const own = day.orders.filter((o) => o.held), sum = (f) => own.reduce((t, o) => t + f(o), 0), paid = sum((o) => o.held * o.bought_at), now = sum((o) => o.held * o.price), risk = sum((o) => (o.stop ? o.held * (o.price - o.stop) : 0));
   main.className = "scroll";
   main.innerHTML = `<div class="page"><div class="top"><h1>My stocks</h1><button class="main-button" style="width:auto" data-do="add">Add shares I own</button></div>
-    ${own.length ? `<dl class="sums"><div><dt>Value now</dt><dd>${rs(now)}</dd></div><div><dt>Profit or loss</dt><dd class="${tone(now - paid)}">${rs(now - paid)} <span class="small">${pct(now / paid - 1)}</span></dd></div><div><dt>Lost if all stop losses hit</dt><dd class="down">${rs(-risk)}</dd></div><div><dt>Money not invested</dt><dd>${rs(Math.max(0, me.money - paid))}</dd></div></dl>
-    <div class="scroller"><table class="own"><thead><tr><th>Stock</th><th>Shares</th><th>You paid</th><th>Price now</th><th>Profit or loss</th><th>Stop loss</th><th>Target</th><th>Today</th></tr></thead><tbody>${own.map((o) => `<tr><td><a href="#/stock/${o.stock}"><b>${esc(o.name)}</b></a></td><td data-label="Shares">${o.held}</td><td data-label="You paid">${rs(o.bought_at, 2)}</td><td data-label="Price now">${rs(o.price, 2)}</td><td data-label="Profit or loss" class="${tone(o.profit)}">${rs(o.profit)}<small>${pct(o.profit_share)}</small></td><td data-label="Stop loss">${o.stop ? rs(o.stop, 2) : "Already hit"}</td><td data-label="Target">${o.target ? rs(o.target, 2) : "–"}</td><td data-label="Today"><span class="tag ${o.action}">${o.action}</span>${o.shares ? `<small>${many(o.shares)}</small>` : ""}</td></tr>`).join("")}</tbody></table></div>`
+    ${own.length ? `<dl class="sums five"><div><dt><label for="capital">Total capital</label></dt><dd class="edit">₹<input id="capital" inputmode="numeric" autocomplete="off" value="${me.money.toLocaleString("en-IN")}"></dd></div><div><dt>Value now</dt><dd>${rs(now)}</dd></div><div><dt>Profit or loss</dt><dd class="${tone(now - paid)}">${rs(now - paid)} <span class="small">${pct(now / paid - 1)}</span></dd></div><div><dt>Lost if all stop losses hit</dt><dd class="down">${rs(-risk)}</dd></div><div><dt>Not invested</dt><dd>${rs(Math.max(0, me.money - paid))}</dd></div></dl>
+    <div class="scroller"><table class="own"><thead><tr><th>Stock</th><th>Shares</th><th>You paid</th><th>Price now</th><th>Profit or loss</th><th>Stop loss</th><th>Target</th><th>Hold till</th><th>Today</th></tr></thead><tbody>${own.map((o) => `<tr><td><a href="#/stock/${o.stock}"><b>${esc(o.name)}</b></a></td><td data-label="Shares">${o.held}</td><td data-label="You paid">${rs(o.bought_at, 2)}</td><td data-label="Price now">${rs(o.price, 2)}</td><td data-label="Profit or loss" class="${tone(o.profit)}">${rs(o.profit)}<small>${pct(o.profit_share)}</small></td><td data-label="Stop loss">${o.stop ? rs(o.stop, 2) : "Already hit"}</td><td data-label="Target">${o.target ? rs(o.target, 2) : "–"}</td><td data-label="Hold till">${o.hold_till ? when(o.hold_till) : "–"}</td><td data-label="Today"><span class="tag ${o.action}">${o.action}</span>${o.shares ? `<small>${many(o.shares)}</small>` : ""}</td></tr>`).join("")}</tbody></table></div>`
     : `<div class="empty" style="margin-top:20px"><h2>You have not added any shares yet</h2><p class="soft">Buy something from Today and press “I bought this”, or add shares you already own.</p><a class="main-button" style="text-decoration:none" href="#/">See today's orders</a></div>`}</div>`;
 }
 
@@ -163,13 +235,15 @@ function askShares(o, kind) {
 
 document.addEventListener("click", (e) => {
   const at = (name) => e.target.closest(`[data-${name}]`)?.dataset[name];
-  if (at("stock")) { chosen = at("stock"); deskPage(chosen); if (innerWidth <= 860) scrollTo(0, 0); }
+  if (at("open") && !e.target.closest("a")) location.hash = `#/stock/${at("open")}`;
   if (at("range")) { range = Number(at("range")); document.querySelectorAll("[data-range]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.range === String(range))); shown?.(); }
+  if (e.target.closest("[data-dev]")) { developer = !developer; localStorage.setItem("developer", developer ? "on" : "off"); stockPage(chosen).then(() => developer && $("developer")?.scrollIntoView({ behavior: "smooth" })); }
   if (at("do")) askShares(at("do") === "add" ? null : day.orders.find((o) => o.stock === chosen), at("do"));
 });
 $("money").addEventListener("submit", (e) => { e.preventDefault(); $("amount").blur(); });
-$("amount").addEventListener("change", async () => {
-  const amount = Number($("amount").value.replace(/\D/g, ""));
+document.addEventListener("change", async (e) => {
+  if (!["amount", "capital"].includes(e.target.id)) return;
+  const amount = Number(e.target.value.replace(/\D/g, ""));
   if (amount >= 1000 && amount <= 1e9) { me.money = amount; save(); }
   await loadDay(); show();
 });
@@ -177,8 +251,8 @@ $("amount").addEventListener("change", async () => {
 async function show() {
   const [page = "", code] = location.hash.replace(/^#\/?/, "").split("/");
   document.querySelectorAll("nav a").forEach((a) => (a.getAttribute("href") === `#/${page === "stock" ? "" : page}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
-  shown = null;
-  try { await ({ mine: minePage, telegram: telegramPage, how: howPage }[page] ?? (() => deskPage(code)))(); }
+  shown = null; scrollTo(0, 0); main.scrollTop = 0;
+  try { await ({ mine: minePage, telegram: telegramPage, how: howPage, stock: () => stockPage(code) }[page] ?? todayPage)(); }
   catch (problem) { main.innerHTML = `<p class="problem">${esc(problem.message)}</p>`; }
 }
 addEventListener("hashchange", show);

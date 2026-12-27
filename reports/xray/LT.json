@@ -105,7 +105,7 @@
   },
   "5_company_today": {
     "source": "Yahoo Finance",
-    "fetched_at": "2026-12-28T02:25:13+05:30",
+    "fetched_at": "2026-12-28T02:38:40+05:30",
     "used_in_the_decision": false,
     "numbers": {
       "market value in rupees": 5806365868032.0,
@@ -814,6 +814,15 @@
     ]
   },
   "7_honest_line": "Worse than usual, but only a weak sign. After similar weeks the average was -0.8%, against +1.5% after an ordinary week. Luck could explain it. The V4 rules made less than simply holding the ten stocks in every period we tested, but fell less.",
+  "agents": {
+    "decided_on": "2026-12-24",
+    "dip": false,
+    "trend": 1,
+    "delivery_vote": 0,
+    "delivery_ratio": 1.05,
+    "volatility_rank": 0.31,
+    "volatility_high": false
+  },
   "chart": {
     "dates": [
       "2025-12-18",

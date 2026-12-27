@@ -20,6 +20,8 @@ opens the website at http://localhost:8700. It fetches newer prices in the backg
 
 prints today's orders.
 
+Open a stock to see its chart, the order, the reasons and the company numbers. The **Developer mode** button on that page shows the five agents behind the order and the backtest.
+
 ### Telegram
 
 1. In Telegram, open **@BotFather**, write `/newbot`, and choose a name. You get a secret token. Never put it in a file here.
@@ -30,7 +32,7 @@ prints today's orders.
 .venv\Scripts\python run.py bot
 ```
 
-4. Open your bot in Telegram and write `start`. It sends the orders at 7:30 PM on market days, and answers `today`, `SBI`, `money 200000` and `bought SBI 8 1092`.
+4. Open your bot in Telegram and write `start`. It sends the orders at 7:30 PM on market days, and answers `today`, `SBI`, `capital 200000` and `bought SBI 8 1092`.
 
 ## New: V4 and the X-ray
 

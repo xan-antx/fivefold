@@ -12,9 +12,18 @@ For a 15-minute live interview. Read it aloud once. Every number comes from a fi
 | --- | --- |
 | Stop loss | The price at which you sell half, to limit the loss |
 | Target | A suggestion for taking profit, twice as far away as the stop loss |
+| Hold till | The middle time it took in the past to reach the target or the stop loss. It is a guide, not a rule |
 | Wait | The stock fell through its stop loss. Buy only when a week ends above it |
 
-**Functions to know:** `one_order` and `daily_message` in `orders.py`, `reply_to` in `telegram.py`, `today` in `website/server.py`.
+| Agent in Developer mode | Its rule |
+| --- | --- |
+| Portfolio | 9% of the capital for each of the ten stocks |
+| Trend | +2% when the price is below EMA 50 in a rising trend |
+| Delivery | +2% or -2% when delivery is at least 1.10 times normal |
+| Volatility | +1% when India VIX is in its highest 20% |
+| Risk | Half of the place when the stop loss is broken |
+
+**Functions to know:** `agents` and `reasons` in `details.py`, `one_order` and `daily_message` in `orders.py`, `reply_to` in `telegram.py`, `today` in `website/server.py`.
 
 The answers for judges are in `DEMO_SCRIPT.md`. The rest of this guide explains the rules and tests behind the orders.
 

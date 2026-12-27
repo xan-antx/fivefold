@@ -22,7 +22,7 @@ SHORT = {"SBI": "SBIN", "STATE BANK": "SBIN", "HDFC": "HDFCBANK", "ICICI": "ICIC
 HELP = ("I send simple orders for ten large Indian stocks every evening.\n\n"
         "today - all orders for the next market day\n"
         "SBI, Reliance, TCS... - the order for one stock\n"
-        "money 200000 - set how much money you use\n"
+        "capital 200000 - set your total capital\n"
         "bought SBI 8 1092 - tell me what you own: shares and price\n"
         "sold SBI - remove it\n"
         "my stocks - what you own\n"
@@ -68,13 +68,13 @@ def reply_to(text, person):
     if lower in ("my stocks", "mystocks", "portfolio"):
         own = [order_text(order) for order in todays_orders(person["money"], holdings)["orders"] if order["held"]]
         return "\n\n".join(own) if own else "You have not told me about any shares yet. Write for example: bought SBI 8 1092"
-    match = re.fullmatch(r"money\s+(?:rs\.?\s*|₹\s*)?([\d,]+)", lower)
+    match = re.fullmatch(r"(?:capital|money)\s+(?:rs\.?\s*|₹\s*)?([\d,]+)", lower)
     if match:
         amount = int(match[1].replace(",", ""))
         if not 1_000 <= amount <= 1_000_000_000:
             return "Please choose an amount from ₹1,000 to ₹100,00,00,000."
         person["money"] = amount
-        return f"I now plan with {rupees(amount)}. Write today to see your orders."
+        return f"Your total capital is now {rupees(amount)}. Write today to see your orders."
     match = re.fullmatch(r"bought\s+(.+?)\s+(\d{1,7})\s+(?:at\s+)?(\d+(?:\.\d+)?)", lower)
     if match:
         stock = find_stock(match[1])

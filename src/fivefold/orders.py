@@ -2,7 +2,7 @@
 
 The website and the Telegram bot both use this file, so they always say the same thing.
 """
-from datetime import date
+from datetime import date, timedelta
 from functools import lru_cache
 
 import yaml
@@ -46,8 +46,12 @@ def past_tries(made_at):
                           SETTINGS["target_times_risk"])
 
 
-def one_order(row, money, held, bought_at, past):
-    """What one person should do with one stock. `held` is the number of shares they own now."""
+def one_order(row, money, held, bought_at, past, until="2000-01-01"):
+    """What one person should do with one stock. `held` is the number of shares they own now.
+
+    `hold_till` is the date by which the target or the stop loss was usually reached in the past. It is a guide:
+    the rules never sell only because time has passed.
+    """
     price, stop, stopped = row["close"], row["what_proves_it_wrong"], row["level_broken"]
     share = row["place_if_whole"] / 2 if stopped else row["place_if_whole"]
     wanted, enough = int(money * share / price), money * SETTINGS["smallest_order"]
@@ -59,12 +63,12 @@ def one_order(row, money, held, bought_at, past):
     if stopped and not held:
         order.update(action="WAIT", buy_above=stop, why=f"It fell through its stop loss. Buy only if it ends a week above {rupees(stop, 2)}.")
     elif not held and not wanted:
-        order.update(action="WAIT", why=f"One share costs {rupees(price)}, which is too much for this amount of money. "
+        order.update(action="WAIT", why=f"One share costs {rupees(price)}, which is too much for this capital. "
                                         f"You need about {rupees(price / share)} in total.")
     elif not held:
         order.update(action="BUY", shares=wanted, why="It is above its stop loss, and you do not own it yet.")
     elif held > wanted and (held - wanted) * price >= enough and held - wanted > 0:
-        reason = "It fell through its stop loss. Sell part of it to limit the loss." if stopped else "It has become too large a part of your money."
+        reason = "It fell through its stop loss. Sell part of it to limit the loss." if stopped else "It has become too large a part of your capital."
         order.update(action="SELL", shares=held - wanted, why=reason)
     elif not stopped and (wanted - held) * price >= enough:
         order.update(action="BUY", shares=wanted - held, why="You own less than planned, and it is above its stop loss.")
@@ -73,6 +77,10 @@ def one_order(row, money, held, bought_at, past):
     else:
         order.update(action="HOLD", why="Nothing to do. Keep the stop loss in place.")
 
+    if past and past["sessions"] and order["stop"]:
+        quick, middle, slow = past["sessions"]
+        order["hold_weeks"] = [max(1, round(quick / 5)), max(1, round(slow / 5))]
+        order["hold_till"] = str(date.fromisoformat(until) + timedelta(days=round(middle * 7 / 5)))
     after = held + order["shares"] * {"BUY": 1, "SELL": -1}.get(order["action"], 0)
     order["shares_after"] = after
     order["cost"] = round(order["shares"] * price)
@@ -89,9 +97,15 @@ def todays_orders(money=None, holdings=None):
     money, holdings = float(money or SETTINGS["money"]), holdings or {}
     index = load_json(XRAY / "index.json")
     past = past_tries(index["made_at"])
-    orders = [one_order(row, money, *holdings.get(row["stock"], (0, None)), past.get(row["stock"])) for row in index["stocks"]]
+    orders = [one_order(row, money, *holdings.get(row["stock"], (0, None)), past.get(row["stock"]), index["uses_data_until"])
+              for row in index["stocks"]]
     orders.sort(key=lambda order: (ORDER.index(order["action"]), -order["cost"], order["stock"]))
     return {"until": index["uses_data_until"], "money": money, "orders": orders}
+
+
+def day_text(day):
+    day = date.fromisoformat(day)
+    return f"{day.day} {day:%b %Y}"
 
 
 # The message -----------------------------------------------------------------------------------
@@ -112,6 +126,8 @@ def order_text(order):
         lines += [f"Stop loss {rupees(order['stop'], 2)}", f"Target {rupees(order['target'], 2)}"]
         if order.get("could_lose") is not None:
             lines.append(f"You could lose {rupees(order['could_lose'])} or make {rupees(order['could_make'])}")
+        if "hold_till" in order:
+            lines.append(f"Hold till about {day_text(order['hold_till'])}, or until the stop loss or target is reached")
     return "\n".join(lines)
 
 
@@ -122,7 +138,7 @@ def daily_message(money=None, holdings=None):
     hold = [order for order in day["orders"] if order["action"] == "HOLD"]
     wait = [order["name"] for order in day["orders"] if order["action"] == "WAIT"]
     closed = date.fromisoformat(day["until"])
-    parts = [f"Fivefold: orders for the next market day\nPrices of {closed.day} {closed:%B %Y}. Money: {rupees(day['money'])}"]
+    parts = [f"Fivefold: orders for the next market day\nPrices of {closed.day} {closed:%B %Y}. Total capital: {rupees(day['money'])}"]
     parts += [order_text(order) for order in act] or ["Nothing to buy or sell today."]
     parts += [order_text(order) for order in hold]
     if wait:
