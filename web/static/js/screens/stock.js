@@ -1,6 +1,6 @@
 // One stock: candles with our trades and stop, the five factors explained, and the risk numbers.
 import { ohlc, prices } from "../charts.js";
-import { chip, day, gainMoney, gainPercent, get, html, money, number, onSegment, percent, plural, put, segments, share, tag, term, voteBar, voteText } from "../ui.js";
+import { chip, day, gainMoney, gainPercent, get, html, icon, money, number, onSegment, percent, plural, put, segments, share, tag, term, voteBar, voteText } from "../ui.js";
 import { openTrade, REASONS } from "../trade.js";
 import { ladder, levels } from "./today.js";
 
@@ -37,7 +37,7 @@ export async function render(main, { site, version, info, go, still }) {
   const trades = [...d.trades].reverse();
   put(main, html`<div>
     <header class="stock-head">
-      <div><label class="field stock-pick"><span>Stock</span><select id="pick">${info.groups.map((g) => html`<optgroup label="${g.name}">${g.stocks.map((s) =>
+      <div class="stock-pick"><label class="field"><span>Show another stock</span><select id="pick">${info.groups.map((g) => html`<optgroup label="${g.name}">${g.stocks.map((s) =>
         html`<option value="${s}" ${s === stock ? "selected" : ""}>${site.names[s]}</option>`)}</optgroup>`)}</select></label></div>
       <div class="stock-title"><h1>${d.company}</h1>${chip(card.action)}</div>
       <p class="stock-price"><span class="big">${money(card.close, 2)}</span> ${gainPercent(card.day_change)} <span class="note">close of ${day(d.date)}, saved data</span></p>
@@ -46,7 +46,7 @@ export async function render(main, { site, version, info, go, still }) {
     <section class="chart section" aria-label="Price chart">
       <div class="chart-top">${segments("Time range", RANGES, "250")}<p class="legend" id="legend"></p></div>
       <div class="chart-box" style="--h:clamp(300px,52vh,480px)" aria-label="Candles for ${d.company}. Use the arrow keys to read each day."></div>
-      <p class="legend chart-key"><span><i class="key"></i>Buy arrow</span><span><i class="key grey"></i>${term("Stop", "Our stop")}</span><span>Hollow candle: closed higher. Filled: closed lower.</span></p>
+      <p class="legend chart-key"><span class="buy-key">${icon("arrow-up")}Bought</span><span>${icon("arrow-down")}Sold, with the result</span><span><i class="key grey"></i>${term("Stop", "Our stop")}</span><span>Hollow candle: closed higher. Filled: closed lower.</span></p>
     </section>
     <div class="split section">
       <section aria-labelledby="factors-title"><div class="section-head"><h2 id="factors-title">Why: the five votes</h2><p class="note">After the close of ${day(d.date)}</p></div>
@@ -63,7 +63,7 @@ export async function render(main, { site, version, info, go, still }) {
   document.getElementById("pick").addEventListener("change", (event) => go(`/stock/${event.target.value}`));
   const legend = document.getElementById("legend");
   const chart = prices(main.querySelector(".chart-box"), { candles: d.candles, trades: d.trades, move: true, onMove(row, stop) {
-    put(legend, row ? html`<span><b>${day(row[0])}</b></span>${ohlc(row).map(([name, value]) => html`<span>${name} <b>${value}</b></span>`)}${stop ? html`<span>Stop <b>${money(stop, 2)}</b></span>` : ""}` : "");
+    put(legend, row ? html`<span><b>${day(row[0])}</b></span>${ohlc(row).map(([name, value]) => html`<span>${name} <b>${value}</b></span>`)}${stop ? html`<span>Stop that day <b>${money(stop, 2)}</b></span>` : ""}` : "");
   } });
   chart.range(250);
   onSegment(main.querySelector(".segments"), (id) => chart.range(Number(id)));

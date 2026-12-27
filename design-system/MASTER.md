@@ -6,7 +6,7 @@ A stock research dashboard that is honest first and premium second. The structur
 | --- | --- | --- |
 | Green accent `#22C55E` | One blue accent | Green and red are reserved for gain and loss |
 | Text glow, "OLED" black | Flat graphite surfaces, hairline borders | No neon, and pure black makes text shimmer |
-| Fira Code and Fira Sans from Google | Schibsted Grotesk, stored locally | Must work offline. It has ₹ and equal-width digits |
+| Fira Code and Fira Sans from Google | Schibsted Grotesk for headings and Geist for text and numbers, stored locally | Must work offline. Both have ₹. Geist keeps commas narrow when digits are equal width; Schibsted does not |
 | Dark only | Dark by default, plus a light theme designed separately | Both are required |
 | Sales landing page pattern | Six work screens | This is a tool, not a brochure |
 
@@ -43,7 +43,7 @@ Pass, fail, "helped" and "did not help" use an icon and a word, not colour. In c
 
 ## Type
 
-Schibsted Grotesk only, 400 to 700. Sizes: 12, 13, 15, 17, 22, 30, 42. Numbers in rows and tables use equal-width digits and sit on the right. Large single numbers use normal digits. Text blocks stay under 68 characters per line.
+Schibsted Grotesk for headings, Geist for everything else, 400 to 700. Sizes: 12, 13, 15, 17, 22, 30, 42. Numbers in rows and tables use equal-width digits and sit on the right. Large single numbers use normal digits. Text blocks stay under 68 characters per line.
 
 ## Space, shape and motion
 

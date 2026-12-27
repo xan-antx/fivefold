@@ -16,8 +16,8 @@ export async function render(main, { site, version, info, query, still }) {
   let view = null, chart = null, timer = null, busy = false, speed = 900, revealed = false, request = 0, drawing = null;
 
   put(main, html`<div>
-    <header class="head"><h1>Time Machine</h1>
-      <p class="lede">Go back to any day since 2016. Python loads nothing after it, so you see only what the rules could see. Then reveal what happened.</p></header>
+    <header class="head tool"><h1>Time Machine</h1>
+      <p class="lede">Pick a past day. Nothing after it is loaded, so you see only what the rules could see.</p></header>
     <section class="deck panel" aria-label="Choose a day">
       <label class="field"><span>After the close of</span><input type="date" id="date"></label>
       <div class="transport" role="group" aria-label="Move through time">
@@ -34,17 +34,22 @@ export async function render(main, { site, version, info, query, still }) {
     <div id="stage"></div></div>`);
   const stage = document.getElementById("stage"), input = document.getElementById("date"), play = document.getElementById("play");
 
-  const drawShortcuts = () => put(document.getElementById("shortcuts"), shortcuts[group.id].map((s) =>
-    html`<button type="button" class="link" data-date="${s.date}" data-stock="${s.stock}">${s.name}</button>`));
+  const drawShortcuts = () => put(document.getElementById("shortcuts"), [...info.groups].reverse().flatMap((g) => shortcuts[g.id].map((s) =>
+    html`<button type="button" class="link" data-date="${s.date}" data-stock="${s.stock}" data-group="${g.id}">${s.name}</button>`)));
   const drawPlay = () => put(play, timer ? html`${icon("pause")}Pause` : html`${icon("play")}Play`);
-  const stop = () => { clearInterval(timer); timer = null; drawPlay(); };
+  const stop = () => {   // also drops a step that is still on its way
+    clearInterval(timer);
+    if (timer) { request++; busy = false; }
+    timer = null;
+    drawPlay();
+  };
 
   function drawStage() {   // the frame is drawn once; later steps only change its parts
     put(stage, html`<div class="machine">
       <section class="chart" aria-label="Price until this day">
         <div class="chart-top"><h2 id="machine-stock"></h2><p class="legend" id="legend"></p></div>
         <div class="machine-chart"><div class="chart-box" style="--h:clamp(300px,50vh,440px)" aria-label="Candles up to the chosen day. Use the arrow keys to read each day."></div>
-          <div class="future" id="future"><p>${icon("lock")}<span>The future is hidden.<br>It has not been loaded.</span></p></div></div>
+          <div class="future" id="future"><p>${icon("lock")}<span>The future is hidden.<br>It has not been loaded.</span></p><button type="button" class="button main" data-reveal>${icon("eye")}Reveal</button></div></div>
         <div id="after"></div>
       </section>
       <section class="panel verdict" id="verdict" aria-label="Decision"></section>
@@ -55,7 +60,9 @@ export async function render(main, { site, version, info, query, still }) {
 
   const cover = () => {
     const x = chart?.edge(), future = document.getElementById("future");
-    if (future && x != null) future.style.left = `${x + 6}px`;
+    if (!future || x == null) return;
+    future.style.left = `${x + 6}px`;
+    future.style.right = `${chart.axis()}px`;
   };
 
   function draw() {
@@ -82,8 +89,7 @@ export async function render(main, { site, version, info, query, still }) {
     put(document.getElementById("verdict"), html`<div class="verdict-top">${chip(card.action)}<p class="note">${longDay(view.date)}</p></div>
       ${card.entry == null ? html`<p class="verdict-close num">${money(card.close, 2)} <small>last close</small></p>` : html`${levels(card)}${ladder(card)}`}
       ${votes(card.votes)}<p>${card.why}</p>
-      ${view.can_reveal ? html`<button type="button" class="button main" id="reveal">${icon("eye")}Reveal what happened</button>` : html`<p class="note">This is the last day of its test period, so there is no future to show.</p>`}`);
-    document.getElementById("reveal")?.addEventListener("click", reveal);
+      ${view.can_reveal ? html`<button type="button" class="button main" id="reveal" data-reveal>${icon("eye")}Reveal what happened</button>` : html`<p class="note">This is the last day of its test period, so there is no future to show.</p>`}`);
     put(document.getElementById("account"), html`Model account ${money(a.equity)}, ${gainPercent(a.return)} since ${day(a.start)}. ${share(a.invested)} invested.`);
     put(document.getElementById("picks"), view.cards.map((c) => html`<li><button type="button" class="pick" data-stock="${c.stock}" aria-pressed="${c.stock === stock}">
       <span class="pick-name">${c.company}</span>${chip(c.action)}<span class="num">${money(c.close, 2)}</span>${votesSmall(c.votes)}</button></li>`));
@@ -121,8 +127,8 @@ export async function render(main, { site, version, info, query, still }) {
     if (revealed) return;
     stop();
     revealed = true;
-    const button = document.getElementById("reveal"), mine = request;
-    button.disabled = true;
+    const buttons = [...stage.querySelectorAll("[data-reveal]")], mine = request;
+    buttons.forEach((button) => { button.disabled = true; });
     try {
       const next = await get("reveal", { version, date, stock });
       if (mine !== request || !still()) return;
@@ -131,7 +137,7 @@ export async function render(main, { site, version, info, query, still }) {
       document.getElementById("future").hidden = true;
       const finish = () => {
         chart.draw([...past, ...later], all);
-        chart.chart.timeScale().fitContent();
+        chart.fit();
         const company = site.names[stock];
         put(document.getElementById("after"), html`<div class="after fade" tabindex="-1">${trade ? html`<h2>${trade.profit > 0 ? "It made money" : "It lost money"}: ${gainMoney(trade.profit)}</h2>
           <p>${plural(trade.shares, "share")} of ${company}, held ${plural(trade.sessions_held, "session")}. ${REASONS[trade.exit_reason]}.</p>${tradeFacts(trade)}${wentWrong(next.story)}`
@@ -139,7 +145,7 @@ export async function render(main, { site, version, info, query, still }) {
         const after = document.querySelector(".after");
         after.focus({ preventScroll: true });
         after.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
-        button.hidden = true;
+        document.getElementById("reveal").hidden = true;
       };
       if (calm()) return finish();
       const started = performance.now(), length = Math.min(1400, 300 + later.length * 14);
@@ -148,13 +154,13 @@ export async function render(main, { site, version, info, query, still }) {
         const part = Math.min(1, (now - started) / length);
         if (part === 1) return finish();
         chart.draw([...past, ...later.slice(0, Math.ceil(part * later.length))], earlier);
-        chart.chart.timeScale().fitContent();
+        chart.fit();
         drawing = requestAnimationFrame(grow);
       };
       drawing = requestAnimationFrame(grow);
     } catch (error) {
       revealed = false;
-      button.disabled = false;
+      buttons.forEach((button) => { button.disabled = false; });
       put(document.getElementById("after"), problem(error.message, html`<span></span>`));
     }
   }
@@ -162,9 +168,10 @@ export async function render(main, { site, version, info, query, still }) {
   main.addEventListener("click", onClick);
   function onClick(event) {
     const button = event.target.closest("button");
-    if (!button || button.closest("[data-gone]")) return;
-    if (button.dataset.step) { stop(); load(Number(button.dataset.step)); }
-    else if (button.dataset.date) { stop(); ({ date, stock } = button.dataset); load(); }
+    if (!button) return;
+    if ("reveal" in button.dataset) reveal();
+    else if (button.dataset.step) { stop(); load(Number(button.dataset.step)); }
+    else if (button.dataset.date) { stop(); ({ date, stock } = button.dataset); group = info.groups.find((g) => g.id === button.dataset.group); const picker = document.getElementById("group"); if (picker) picker.value = group.id; load(); }
     else if (button.classList.contains("pick")) { stop(); stock = button.dataset.stock; load(); document.getElementById("machine-stock")?.scrollIntoView({ block: "nearest" }); }
     else if (button === play) {
       if (timer) return stop();
@@ -185,7 +192,6 @@ export async function render(main, { site, version, info, query, still }) {
     stop();
     group = info.groups.find((g) => g.id === event.target.value);
     ({ date, stock } = shortcuts[group.id][0]);
-    drawShortcuts();
     load();
   });
   onSegment(main.querySelector(".deck .segments"), (id) => {

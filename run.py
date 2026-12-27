@@ -12,7 +12,7 @@ proofs    run the six proofs on 2016 to 2023
 final     run the unseen test. It works only once
 report    write BACKTEST_REPORT.md and reports/ from the saved results
 today     download fresh data to data/live and print the latest cards (needs the internet)
-app       open the dashboard
+app       open the website at http://localhost:8600
 all       check, test, both versions' backtests and proofs, and report. Offline; never repeats a final test
 """
 import hashlib
@@ -49,7 +49,7 @@ def check():
 
 
 def test():
-    """Runs the dashboard tests and all other tests at the same time, to save time."""
+    """Runs the website tests and all other tests at the same time, to save time."""
     groups = (["--ignore=tests/test_app.py"], ["tests/test_app.py"])
     running = [subprocess.Popen([sys.executable, "-m", "pytest", "-q", *group], cwd=ROOT, text=True,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT) for group in groups]

@@ -105,6 +105,17 @@ def leak(proof):
                         ("No earlier decision changed." if proof["passed"] else f"Earlier decisions changed on {len(changed)} dates.")}
 
 
+def trade_log_rows(parts):
+    """One line per check. A failure in any test is named."""
+    failed = {}
+    for part in parts:
+        for row in part["trade_log"]:
+            failed.setdefault(row["check"], []).extend([part["name"]] if row["status"] != "pass" else [])
+    where = f"in all {len(parts)} tests" if len(parts) > 1 else parts[0]["name"]
+    return [{"check": name, "status": "fail" if bad else "pass", "where": f"failed in {join(bad)}" if bad else where}
+            for name, bad in failed.items()]
+
+
 def checks(proof, final):
     """The trade log checks and data checks, on 2016-2023 and on the final tests."""
     parts = [{"name": "2016-2023", **proof}] + [{"name": name, **final[key]} for key, name in
@@ -114,7 +125,7 @@ def checks(proof, final):
     seen = {(row["check"], row.get("detail")): row for row in remarks}
     gap = max(part["equity_gap_rupees"] for part in parts)
     return {"passed": passed, "gap": gap, "remarks": list(seen.values()), "data_checks": sum(len(part["data"]) for part in parts),
-            "rows": [{**row, "where": part["name"]} for part in parts for row in part["trade_log"]],
+            "rows": trade_log_rows(parts),
             "sentence": f"The trade log rebuilds the final account to within ₹{gap:.2f}, and every trade was checked against the prices."
                         if passed else "At least one trade log check failed."}
 

@@ -22,8 +22,8 @@ versions:
     headline_run: v1_unseen
 
 groups:
-  original: {name: Original ten stocks, folder: raw, universe: universe, periods: [development, validation, unseen]}
-  fresh: {name: Ten new stocks, folder: fresh, universe: fresh_universe, periods: [unseen], versions: [v2]}
+  original: {name: Original ten stocks, short: original ten, folder: raw, universe: universe, periods: [development, validation, unseen]}
+  fresh: {name: Ten new stocks, short: new stocks, folder: fresh, universe: fresh_universe, periods: [unseen], versions: [v2]}
 
 # `tag` says how much a result can prove. It is always shown next to the numbers.
 runs:

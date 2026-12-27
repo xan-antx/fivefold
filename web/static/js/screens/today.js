@@ -1,5 +1,5 @@
 // Today: what to do at the next open, the market mood, and one card per stock.
-import { chip, colored, day, gainPercent, get, html, icon, longDay, money, number, percent, put, share, term, voteBar, votes, votesSmall, voteText } from "../ui.js";
+import { chip, colored, day, gainPercent, get, html, icon, longDay, money, number, percent, put, share, tag, term, voteBar, votes, votesSmall, voteText } from "../ui.js";
 
 export const ladder = (card) => html`<div class="ladder" aria-hidden="true">
   <span class="ladder-risk" style="left:${card.levels[0].place * 100}%;width:${(card.levels[1].place - card.levels[0].place) * 100}%"></span>
@@ -9,12 +9,13 @@ export const levels = (card) => html`<dl class="levels">
   <div><dt>${term("Entry", card.action === "BUY" ? "Entry, about" : "Entry")}</dt><dd>${money(card.entry, 2)}</dd></div>
   <div><dt>${term("Stop")}</dt><dd>${money(card.stop, 2)}</dd></div>
   <div><dt>${term("Target")}</dt><dd>${money(card.target, 2)}</dd></div>
-  <div><dt>Size</dt><dd>${number(card.shares)} <small>shares</small></dd></div>
+  <div><dt>Shares</dt><dd>${number(card.shares)}</dd></div>
 </dl>`;
 
 const position = (card) => html`<li class="card panel">
-  <div class="card-name"><h3><a href="/stock/${card.stock}" data-link>${card.company}</a></h3>${chip(card.action)}</div>
-  <p class="card-price"><span class="num">${money(card.close, 2)}</span> ${gainPercent(card.day_change)} <small>on the day</small>
+  <div class="card-action">${chip(card.action)}</div>
+  <h3 class="card-name"><a href="/stock/${card.stock}" data-link>${card.company}</a></h3>
+  <p class="card-price"><span class="num">${money(card.close, 2)}</span> ${gainPercent(card.day_change)} <small>day</small>
     ${card.open_return == null ? "" : html`<br>${gainPercent(card.open_return)} <small>since entry</small>`}</p>
   <div class="card-levels">${levels(card)}${ladder(card)}</div>
   <div class="card-votes">${votes(card.votes)}</div>
@@ -53,10 +54,10 @@ export async function render(main, { version, info, still }) {
     </header>
     ${mood(d.mood)}
     ${active.length ? html`<section class="section"><div class="section-head"><h2>${d.count.BUY || d.count.SELL ? "Orders and positions" : "Positions we keep"}</h2>
-      <p class="note">Model account ${money(a.equity)}, ${gainPercent(a.return)} since ${day(a.start)}. ${share(a.invested)} invested in ${a.positions} of ${a.most} places.</p></div>
+      <p class="note account">${tag(info.runs.find((r) => r.id === d.run).tag)}Model account ${money(a.equity)}, ${gainPercent(a.return)} since ${day(a.start)}. ${share(a.invested)} invested, ${a.positions} of ${a.most} places used.</p></div>
       <ul class="cards">${active.map(position)}</ul></section>` : ""}
     ${out.length ? html`<section class="section"><div class="section-head"><h2>Staying out</h2><p class="note">${out.length} of ${d.cards.length} stocks. No order.</p></div>
       <ul class="watches">${out.map(watching)}</ul></section>` : ""}
-    <p class="note section">Entry, stop and target use prices adjusted for splits and dividends. ${info.name} on these stocks and years: see <a href="/performance?run=${d.run}" data-link>how it really did</a>.</p>
+    <p class="note section">Entry, stop and target use prices adjusted for splits and dividends. The model account shows ${info.name} on these stocks since ${day(a.start)}. <a href="/trust" data-link>The test that counts</a> is in the Trust Centre.</p>
   </div>`);
 }

@@ -29,9 +29,9 @@ export const colored = (value, text) => html`<span class="num ${side(value, text
 export const gainPercent = (value, digits = 1) => value == null ? "n/a" : colored(value, percent(value, digits));
 export const gainMoney = (value) => value == null ? "n/a" : colored(value, money(value, 0, true));
 
-const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const LONG = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-export const day = (text) => DAY.format(new Date(`${text}T00:00Z`));
+export const day = (text) => { const [year, month, date] = text.split("-").map(Number); return `${date} ${MONTHS[month - 1]} ${year}`; };
 export const longDay = (text) => LONG.format(new Date(`${text}T00:00Z`));
 export const plural = (count, word) => `${number(count)} ${word}${count === 1 ? "" : "s"}`;
 

@@ -98,9 +98,9 @@ function markers(trades, detailed) {
   const list = [];
   for (const trade of trades) {
     const won = trade.profit > 0;
-    list.push({ time: trade.entry_date, position: "belowBar", shape: "arrowUp", color: css("--accent"), text: detailed ? "Buy" : "", size: detailed ? 1 : 0.6 });
+    list.push({ time: trade.entry_date, position: "belowBar", shape: "arrowUp", color: css("--accent"), size: detailed ? 1 : 0.6 });
     if (trade.exit_reason !== "open at end") {
-      list.push({ time: trade.exit_date, position: "aboveBar", shape: "arrowDown", size: detailed ? 1 : 0.6, text: detailed ? `Sold ${percent(trade.return)}` : "",
+      list.push({ time: trade.exit_date, position: "belowBar", shape: "arrowDown", size: detailed ? 1 : 0.6, text: detailed ? percent(trade.return) : "",
         color: detailed ? css(won ? "--gain" : "--loss") : css("--ink") });   // colour only together with the signed number
     }
   }
@@ -110,19 +110,31 @@ function markers(trades, detailed) {
 export function prices(box, { candles, trades, onMove, futureBars = 0, move = false }) {
   const { chart, style, remove } = create(box, (v) => number(v, v < 100 ? 1 : 0), { move, timeScale: futureBars ? { fixRightEdge: false } : {} });
   const candle = chart.addSeries(LC.CandlestickSeries, { priceLineVisible: false, lastValueVisible: true });
-  const stop = chart.addSeries(LC.LineSeries, { lineWidth: 2, lineStyle: 2, lineType: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+  let rows = [], stops = new Map(), stopLines = [], stopKey = "", shown = trades, detailed = true, levels = [];
   // Hollow means the day closed higher, filled means lower, so the candles also work without colour.
   style(() => candle.applyOptions({ upColor: css("--surface"), downColor: css("--loss"), borderUpColor: css("--gain"), borderDownColor: css("--loss"), wickUpColor: css("--gain"), wickDownColor: css("--loss") }));
-  style(() => stop.applyOptions({ color: css("--soft") }));
+  style(() => stopLines.forEach((line) => line.applyOptions({ color: css("--soft") })));
   const pins = LC.createSeriesMarkers(candle, []);
-  let rows = [], stops = new Map(), shown = trades, detailed = true, levels = [];
+
+  // Each trade gets its own stop line, so that no line joins two trades.
+  function drawStops(list) {
+    const key = list.map((trade) => trade.entry_date + trade.stops.length).join();
+    if (key === stopKey) return;
+    stopKey = key;
+    stopLines.forEach((line) => chart.removeSeries(line));
+    stopLines = list.map((trade) => {
+      const line = chart.addSeries(LC.LineSeries, { color: css("--soft"), lineWidth: 1, lineStyle: 2, lineType: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+      line.setData(trade.stops.filter(([time]) => time >= rows[0][0]).map(([time, value]) => ({ time, value })));
+      return line;
+    });
+  }
 
   function draw(nextRows, nextTrades) {
     rows = nextRows;
     shown = nextTrades;
     stops = new Map(shown.flatMap((trade) => trade.stops));
     candle.setData(bars(rows));
-    stop.setData(rows.map(([time]) => stops.has(time) ? { time, value: stops.get(time) } : { time }));
+    drawStops(shown.filter((trade) => trade.exit_date >= rows[0][0]));
     pins.setMarkers(markers(shown.filter((t) => t.entry_date >= rows[0][0]), detailed));
   }
   draw(candles, trades);
@@ -142,12 +154,14 @@ export function prices(box, { candles, trades, onMove, futureBars = 0, move = fa
       const from = count ? Math.max(0, rows.length - count) : 0;
       detailed = rows.length - from <= 260 && box.clientWidth > 520 || rows.length - from <= 130;
       pins.setMarkers(markers(shown.filter((t) => t.entry_date >= rows[0][0]), detailed));
-      chart.timeScale().setVisibleLogicalRange({ from: from - 0.5, to: rows.length - 0.5 + futureBars });
+      chart.timeScale().setVisibleLogicalRange({ from: from - 0.5, to: rows.length - 0.5 + (futureBars || 1) });
     },
+    fit: () => chart.timeScale().setVisibleLogicalRange({ from: -0.5, to: rows.length + 3 }),
     lines(items) {   // horizontal levels, such as a planned entry and stop
       levels.forEach((line) => candle.removePriceLine(line));
       levels = items.map(({ name, price }) => candle.createPriceLine({ price, title: name, color: css("--soft"), lineWidth: 1, lineStyle: 2, axisLabelVisible: true }));
     },
+    axis: () => chart.priceScale("right").width(),
     edge: () => chart.timeScale().timeToCoordinate(rows.at(-1)[0]),   // where the known past ends
   };
 }

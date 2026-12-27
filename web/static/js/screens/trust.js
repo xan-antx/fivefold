@@ -24,7 +24,7 @@ const refusedTable = (r) => html`<p class="note">The limits blocked a buy on ${n
   ${r.rows.map((row, n) => html`<tr class="${n ? n > 1 ? "inside" : "" : "ours"}"><th scope="row">${row.name}${row.better ? html`<small>did better than our own trades</small>` : ""}</th><td data-label="Trades">${number(row.trades)}</td><td data-label="Average return">${gainPercent(row.average_return, 2)}</td><td data-label="Win rate">${share(row.win_rate)}</td></tr>`)}</tbody></table>`;
 
 const checkList = (c) => html`<ul class="ticks">${c.rows.map((r) => html`<li>${icon(r.status === "pass" ? "check" : "circle-alert")}<span>${r.check} <small>${r.where}${r.status === "pass" ? "" : `: ${r.detail || "failed"}`}</small></span></li>`)}</ul>
-  <h3>${plural(c.remarks.length, "remark")} from ${number(c.data_checks)} data checks</h3><p class="note">Nothing here is hidden or fixed by hand. Proven errors are listed in corrections.csv.</p>
+  <h3>${plural(c.remarks.length, "remark")} from ${number(c.data_checks)} data checks</h3><p class="note">A remark is something to look at, not a failure. Proven price errors are repaired only through corrections.csv.</p>
   <ul class="ticks remarks">${c.remarks.map((r) => html`<li>${icon("info")}<span>${r.check} <small>${r.detail}</small></span></li>`)}</ul>`;
 
 export async function render(main, { version, info, still }) {
@@ -32,7 +32,7 @@ export async function render(main, { version, info, still }) {
   if (!still()) return;
   const r = d.result;
   put(main, html`<div>
-    <header class="head"><h1>Trust Centre</h1><p class="lede">Two questions, kept apart. Is the test honest? And is the strategy any good?</p></header>
+    <header class="head tool"><h1>Trust Centre</h1><p class="lede">Two questions, kept apart. Is the test honest? And is the strategy any good?</p></header>
     <section class="verdict-main panel" aria-labelledby="honest"><div><p class="period-tag">${tag(r.tag)}<span class="note">${r.short}</span></p>
       <h2 id="honest" class="answer">${r.sentence}</h2><p>${r.second}</p></div>
       <dl class="versus"><div><dt>${info.name}</dt><dd>${gainPercent(r.ours.total_return)}</dd></div><div><dt>Same stocks, held</dt><dd>${gainPercent(r.held.total_return)}</dd></div><div><dt>Nifty 50</dt><dd>${gainPercent(r.nifty.total_return)}</dd></div></dl></section>

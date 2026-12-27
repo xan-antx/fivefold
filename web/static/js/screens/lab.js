@@ -12,7 +12,7 @@ export async function render(main, { version, info, still }) {
   const start = { active: setup.factors.map((f) => f.id), ...Object.fromEntries(setup.sliders.map((s) => [s.id, s.value])) };
   let chart = null, wait = null, turn = 0;
   put(main, html`<div>
-    <header class="head"><h1>Factor Lab</h1><p class="lede">Switch factors off or move a limit, and see what would have happened.</p></header>
+    <header class="head tool"><h1>Factor Lab</h1><p class="lede">Switch factors off or move a limit, and see what would have happened.</p></header>
     <p class="banner">${icon("flask-conical")}<span><b>Experiment, 2016 to 2023 only.</b> It never changes the frozen rules and never touches 2024 or later. Choosing the best-looking setting here would only fit the past.</span></p>
     <div class="lab">
       <form class="panel lab-form" id="form" aria-label="Rules to try">
@@ -44,8 +44,8 @@ export async function render(main, { version, info, still }) {
           <tbody>${d.rows.map((r) => html`<tr><th scope="row">${r.id === "calmar" ? term("Calmar") : r.id === "max_drawdown" ? term("Maximum drawdown") : r.name}</th><td>${SHOW[r.kind](r.before)}</td><td><b>${SHOW[r.kind](r.after)}</b></td><td>${r.change == null || !d.changed ? "none" : CHANGE[r.kind](r.change)}</td></tr>`)}</tbody></table>
         <div class="chart section"><div class="chart-top"><h2>Growth of the same starting money</h2><p class="legend" id="lab-legend"></p></div>
           <div class="chart-box" style="--h:300px" aria-label="Growth with the frozen rules and with the experiment. Use the arrow keys to read values."></div></div>
-        <table class="table lab-years"><thead><tr><th scope="col">Year</th>${d.years.map((y) => html`<th scope="col">${y.year}</th>`)}</tr></thead><tbody>
-          <tr><th scope="row">Before</th>${d.years.map((y) => html`<td>${gainPercent(y.before)}</td>`)}</tr><tr><th scope="row">After</th>${d.years.map((y) => html`<td>${gainPercent(y.after)}</td>`)}</tr></tbody></table></div>`);
+        <div class="scroll" tabindex="0" role="region" aria-label="Return in each year"><table class="table lab-years"><thead><tr><th scope="col">Year</th>${d.years.map((y) => html`<th scope="col">${y.year}</th>`)}</tr></thead><tbody>
+          <tr><th scope="row">Before</th>${d.years.map((y) => html`<td>${gainPercent(y.before)}</td>`)}</tr><tr><th scope="row">After</th>${d.years.map((y) => html`<td>${gainPercent(y.after)}</td>`)}</tr></tbody></table></div></div>`);
       const series = d.changed ? d.series : d.series.slice(0, 1);
       chart = lines(result.querySelector(".chart-box"), series, "growth", (time, v) => put(document.getElementById("lab-legend"), html`<span><b>${time ? day(time) : "Last day"}</b></span>${series.map((s) =>
         html`<span><i class="key ${KEYS[s.id]}"></i>${s.name} <b>${v[s.id] == null ? "n/a" : money(v[s.id])}</b></span>`)}`));

@@ -6,7 +6,7 @@ import { openTrade, REASONS } from "../trade.js";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const ratio = (v) => number(v, 2);
 
-const results = (rows, first) => html`<table class="table stack"><thead><tr><th scope="col">${first}</th><th scope="col">Total return</th><th scope="col">${term("Yearly return")}</th><th scope="col">${term("Maximum drawdown")}</th><th scope="col">${term("Calmar")}</th></tr></thead>
+const results = (rows, first) => html`<table class="table narrow"><thead><tr><th scope="col">${first}</th><th scope="col">Total return</th><th scope="col">${term("Yearly return")}</th><th scope="col">${term("Maximum drawdown")}</th><th scope="col">${term("Calmar")}</th></tr></thead>
   <tbody>${rows.map((r, n) => html`<tr class="${n ? "" : "ours"}"><th scope="row">${r.name === "Same stocks, same cash share" ? term("Same cash share", r.name) : r.name}</th><td data-label="Total return">${gainPercent(r.total_return)}</td>
     <td data-label="Yearly return">${gainPercent(r.yearly_return)}</td><td data-label="Maximum drawdown">${fall(r.max_drawdown)}</td><td data-label="Calmar">${ratio(r.calmar)}</td></tr>`)}</tbody></table>`;
 
@@ -31,7 +31,7 @@ function yearTable(d) {
 const stat = (name, value, note) => html`<div><dt>${name}</dt><dd>${value}</dd><dd class="note">${note}</dd></div>`;
 
 function tradeLog(section, run, trades) {
-  const state = { text: "", result: "all", reason: "all", key: "entry_date", down: true, shown: 20 };
+  const state = { text: "", result: "all", reason: "all", key: "entry_date", down: true, shown: innerWidth < 760 ? 8 : 20 };
   const columns = [["company", "Stock", "text"], ["entry_date", "Bought"], ["exit_date", "Sold"], ["exit_reason", "Why it ended", "text"], ["sessions_held", "Sessions"], ["return", "Return"], ["profit", "Profit after costs"]];
   put(section, html`<div class="section-head"><h2>Trade log</h2><p class="note" id="log-count" role="status"></p></div>
     <div class="filters"><label class="search"><span class="sr">Search by stock or date</span>${icon("search")}<input type="search" id="log-search" placeholder="Search a stock or a date, such as 2025-03"></label>
@@ -40,9 +40,9 @@ function tradeLog(section, run, trades) {
     <div id="log-body"></div>`);
   const body = section.querySelector("#log-body");
   function draw() {
-    const words = state.text.toLowerCase().trim();
+    const words = state.text.toLowerCase().split(/\s+/).filter(Boolean);
     const found = trades.filter((t) => (state.result === "all" || (t.profit > 0) === (state.result === "won")) && (state.reason === "all" || t.exit_reason === state.reason)
-      && (!words || `${t.stock} ${t.company} ${t.entry_date} ${t.exit_date} ${day(t.entry_date)} ${day(t.exit_date)}`.toLowerCase().includes(words)));
+      && words.every((w) => `${t.stock} ${t.company} ${t.entry_date} ${t.exit_date} ${day(t.entry_date)} ${day(t.exit_date)}`.toLowerCase().includes(w)));
     found.sort((a, b) => (a[state.key] < b[state.key] ? -1 : a[state.key] > b[state.key] ? 1 : a.number - b.number) * (state.down ? -1 : 1));
     section.querySelector("#log-count").textContent = `${number(found.length)} of ${plural(trades.length, "trade")}`;
     if (!found.length) { put(body, empty("No trade matches", "Try another stock, another date, or “Any ending”.")); return; }
@@ -109,24 +109,24 @@ async function bothVersions(box, still) {
   const d = await get("compare");
   if (!still()) return null;
   const main = d.rows.at(-1).v2;
-  const block = (title, name, key, format) => html`<section class="section"><h2>${title}</h2><table class="table stack pair"><thead><tr><th scope="col">Test</th><th scope="col">V1</th><th scope="col">V2</th><th scope="col">Same stocks, held</th></tr></thead>
+  const block = (title, name, key, format) => html`<section class="section"><h2>${title}</h2><table class="table narrow"><thead><tr><th scope="col">Test</th><th scope="col">V1</th><th scope="col">V2</th><th scope="col">Held</th></tr></thead>
     <tbody>${d.rows.map((r) => html`<tr><th scope="row">${r.name}<small>${r.note}</small></th>${pair(r, key, format)}<td data-label="Same stocks, held">${name ? format(r.v2[name]) : ""}</td></tr>`)}</tbody></table></section>`;
   put(box, html`<div class="fade">
     <p class="answer">V2 beat V1 on the older years, so it was accepted. Then it ${main.total_return < 0 ? "lost" : "made"} ${share(Math.abs(main.total_return), 1)} on ten new stocks.</p>
     <p class="lede">The rule for accepting V2 was written down first. Passing it was not enough: holding those ten new stocks made ${share(main.held_return, 1)}.</p>
-    ${block("Total return", "held_return", "total_return", (v) => gainPercent(v))}
-    ${block(term("Calmar", "Calmar ratio"), "held_calmar", "calmar", ratio)}
-    <section class="section"><h2>What V2 changed</h2><table class="table stack pair"><thead><tr><th scope="col">Original ten, 2024-2026</th><th scope="col">V1</th><th scope="col">V2</th></tr></thead><tbody>
+    <div class="pairs">${block("Total return", "held_return", "total_return", (v) => gainPercent(v))}
+    ${block(term("Calmar", "Calmar ratio"), "held_calmar", "calmar", ratio)}</div><div class="pairs">
+    <section class="section"><h2>What V2 changed</h2><table class="table narrow"><thead><tr><th scope="col">Original ten, 2024-2026</th><th scope="col">V1</th><th scope="col">V2</th></tr></thead><tbody>
       ${[["Trades", "trades", number], ["Costs", "costs", money], ["Maximum drawdown", "max_drawdown", fall], ["Win rate", "win_rate", (v) => share(v)], ["Money invested, average", "average_invested", (v) => share(v)]].map(([name, key, format]) => html`<tr><th scope="row">${name}</th>${pair(d.rows[2], key, (v) => format(v))}</tr>`)}</tbody></table></section>
-    <section class="section"><h2>The four checks that accepted V2</h2><table class="table stack pair"><thead><tr><th scope="col">V2 must be higher</th><th scope="col">V1</th><th scope="col">V2</th><th scope="col">Check</th></tr></thead><tbody>
-      ${d.checks.map((c) => html`<tr><th scope="row">${c.name.replace("total_return", "Total return").replace("calmar", "Calmar")}</th><td data-label="V1">${c.percent ? gainPercent(c.v1) : ratio(c.v1)}</td><td data-label="V2">${c.percent ? gainPercent(c.v2) : ratio(c.v2)}</td><td data-label="Check">${c.better ? "Pass" : "Fail"}</td></tr>`)}</tbody></table></section></div>`);
+    <section class="section"><h2>The four checks that accepted V2</h2><table class="table narrow"><thead><tr><th scope="col">V2 must be higher</th><th scope="col">V1</th><th scope="col">V2</th><th scope="col">Check</th></tr></thead><tbody>
+      ${d.checks.map((c) => html`<tr><th scope="row">${c.name.replace("total_return", "Total return").replace("calmar", "Calmar")}</th><td data-label="V1">${c.percent ? gainPercent(c.v1) : ratio(c.v1)}</td><td data-label="V2">${c.percent ? gainPercent(c.v2) : ratio(c.v2)}</td><td data-label="Check">${c.better ? "Pass" : "Fail"}</td></tr>`)}</tbody></table></section></div></div>`);
   return null;
 }
 
 export async function render(main, { site, info, query, still }) {
   const both = site.versions.length > 1, items = [...info.runs.map((r) => [r.id, r.short]), ...(both ? [["compare", "V1 and V2"]] : [])];
   let active = items.some(([id]) => id === query.get("run")) ? query.get("run") : info.headline_run, clean = null, turn = 0;
-  put(main, html`<div><header class="head"><h1>Performance</h1><p class="lede">Each test starts again with a new account. The tests are kept apart, because they do not prove the same thing.</p></header>
+  put(main, html`<div><header class="head tool"><h1>Performance</h1><p class="lede">Each test starts again with a new account. The tests are kept apart, because they do not prove the same thing.</p></header>
     ${segments("Test", items, active)}<div id="period" class="period-box"></div></div>`);
   const box = document.getElementById("period");
   async function load(id) {
@@ -137,6 +137,8 @@ export async function render(main, { site, info, query, still }) {
     clean = next;
     box.classList.remove("busy");
     history.replaceState(null, "", `/performance?run=${id}`);
+    const tabs = main.querySelector(".segments"), tab = tabs.querySelector("[aria-pressed=true]");
+    tabs.scrollLeft = tab.offsetLeft - tabs.offsetLeft - 40;   // on a phone the row of tests scrolls
   }
   onSegment(main.querySelector(".segments"), (id) => load(id).catch((error) => { box.classList.remove("busy"); put(box, empty("This test could not be shown", error.message)); }));
   await load(active);

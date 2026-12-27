@@ -7,6 +7,7 @@
   <meta name="description" content="Five votes on ten large NSE stocks. A learning project, not investment advice.">
   <meta name="color-scheme" content="dark light">
   <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/screens.css">
@@ -25,7 +26,7 @@
       <nav class="nav" aria-label="Screens" id="nav"></nav>
     </header>
     <div class="page">
-      <div class="topbar">
+      <div class="topbar" role="region" aria-label="Rules and theme">
         <div class="versions" role="group" aria-label="Version of the rules" id="versions"></div>
         <p class="topbar-note" id="version-note"></p>
         <button class="icon-button" type="button" id="theme" aria-label="Switch theme"></button>
@@ -34,7 +35,7 @@
       <footer class="foot">
         <p>A learning project, not investment advice. It places no orders.</p>
         <p>Prices: Yahoo Finance. Delivery: NSE. Page views: Wikipedia. Charts: TradingView Lightweight Charts™, © 2025 <a href="https://www.tradingview.com/" rel="noopener">TradingView, Inc.</a>
-          Licences: <a href="/static/vendor/LICENSE-lightweight-charts.txt">charts</a>, <a href="/static/vendor/LICENSE-lucide.txt">icons</a>, <a href="/static/fonts/LICENSE-Schibsted-Grotesk.txt">font</a>.</p>
+          Licences: <a href="/static/vendor/LICENSE-lightweight-charts.txt">charts</a>, <a href="/static/vendor/LICENSE-lucide.txt">icons</a>, <a href="/static/fonts/LICENSE-Schibsted-Grotesk.txt">heading font</a>, <a href="/static/fonts/LICENSE-Geist.txt">text font</a>.</p>
       </footer>
     </div>
   </div>

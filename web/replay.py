@@ -1,12 +1,15 @@
 """Replays the frozen rules up to one day and describes that day. Nothing after the day is ever loaded."""
+from collections import namedtuple
 from functools import lru_cache
 
 import pandas as pd
 
 from fivefold import indicators as ind
 from fivefold.data import load_dataset
+from fivefold.decision import build_signals
+from fivefold.engine import run_backtest
 from fivefold.explain import make_card, what_went_wrong
-from fivefold.pipeline import load_json, run_period
+from fivefold.pipeline import load_json
 from fivefold.risk import raise_stop
 
 from .saved import read_run
@@ -14,6 +17,7 @@ from .settings import DATA, SITE, NotFound, config_for, group_of, run_id
 
 ORDER = ["BUY", "SELL", "HOLD", "STAY OUT"]
 OWN = ("trend", "strength", "delivery")
+Replay = namedtuple("Replay", "data signals result")
 
 
 @lru_cache(4)
@@ -31,7 +35,11 @@ def run_until(version, group, period, day):
     """The strategy from the start of its period to `day`, using only data up to `day`."""
     config = config_for(version, group)
     folder = DATA / SITE["groups"][group]["folder"]
-    return run_period(config, config["periods"][period][0], day, load_dataset(day, folder, config))
+    data = load_dataset(day, folder, config)
+    signals = build_signals(data, config)
+    result = run_backtest(data, signals, config, config["periods"][period][0], day)
+    result.events["date"] = pd.to_datetime(result.events["date"])  # an empty table has no date type yet
+    return Replay(data, signals, result)
 
 
 def find_period(version, group, day):
@@ -56,19 +64,22 @@ def move_to(version, group, date, step=0):
 
 
 # One day --------------------------------------------------------------------------------------
-def short_why(card):
+def short_why(card, config, own):
     """Who voted which way, and the rule that decided."""
     sides = {side: [row["factor"] for row in card["votes"] if row["vote"] == side] for side in (1, -1)}
     parts = [f"{' and '.join(filter(None, [', '.join(names[:-1]), names[-1]]))} {word}."
              for names, word in ((sides[1], "in favour"), (sides[-1], "against")) if names]
     last = [line for line in card["why"].split(". ") if not line.startswith("New decisions")][-1].rstrip(".")
+    if last.startswith("We need"):  # say what the number is
+        last = f"The first three votes add up to {f'{own:+d}'.replace('-', chr(0x2212)) if own else 0}; a buy needs {config['decision']['min_own_votes']:+d}"
+    last = last.replace("That is", "The score is", 1)
     return " ".join((parts or ["No factor has a strong view."]) + [last + "."])
 
 
 def day_card(run, config, day, stock):
     card = make_card(run.data, run.signals, run.result, config, day, stock)
     closes = run.data.close[stock].ffill()
-    card.update(company=SITE["stock_names"][stock], short=short_why(card), day_change=closes.pct_change().at[day],
+    card.update(company=SITE["stock_names"][stock], short=short_why(card, config, int(run.signals.own.at[day, stock])), day_change=closes.pct_change().at[day],
                 decided_today=run.signals.decide is None or bool(run.signals.decide.at[day]))
     if card["entry"] is not None:
         held = card["action"] != "BUY"
@@ -143,15 +154,16 @@ def candles(data, stock, first=None, last=None):
 
 def stop_path(trade, data, signals, events, risk):
     """The stop for each day of one trade, rebuilt from the rules. A test checks that it ends at the saved stop."""
-    stock, days = trade["stock"], data.days
-    days = days[(days >= trade["entry_date"]) & (days <= trade["exit_date"])]
-    hits = events.loc[events["event"] == "month target hit", "date"]
+    stock, held = trade["stock"], slice(trade["entry_date"], trade["exit_date"])
+    closes, ranges = data.close[stock].ffill().loc[held], signals.atr[stock].loc[held]
+    hits = {(day.year, day.month): day for day in events.loc[events["event"] == "month target hit", "date"]}
     stop, highest, path = trade["first_stop"], 0.0, []
-    for day in days:
+    for day, close, atr in zip(closes.index, closes, ranges):
         path.append([day, stop])  # the stop that was active during this day
-        highest = max(highest, data.close[stock].ffill().at[day])
-        tight = ((hits <= day) & (hits.dt.to_period("M") == day.to_period("M"))).any()
-        stop = raise_stop(stop, highest, signals.atr.at[day, stock], risk["tight_stop_atr" if tight else "stop_atr"])
+        highest = max(highest, close)
+        hit = hits.get((day.year, day.month))
+        tight = hit is not None and hit <= day
+        stop = raise_stop(stop, highest, atr, risk["tight_stop_atr" if tight else "stop_atr"])
     return path
 
 
@@ -202,6 +214,7 @@ def risk_panel(run, config, day, stock, card):
             "binding": min(limits, key=limits.get)}
 
 
+@lru_cache(64)
 def stock_page(version, stock):
     group = group_of(stock, version)
     period = SITE["groups"][group]["periods"][-1]
@@ -295,5 +308,5 @@ def moments(version, group):
     closed = trades[trades["exit_reason"] != "open at end"]
     worst, best = closed.loc[closed["profit"].idxmin()], closed.loc[closed["profit"].idxmax()]
     return ([{"name": name, "date": trade["signal_date"], "stock": trade["stock"]} for name, trade in
-             (("The worst trade, 2024-26", worst), ("The best trade, 2024-26", best))]
+             ((f"Worst trade, {SITE['groups'][group]['short']}", worst), (f"Best trade, {SITE['groups'][group]['short']}", best))]
             + [{key: item[key] for key in ("name", "date", "stock")} for item in SITE["moments"] if item["group"] == group])
