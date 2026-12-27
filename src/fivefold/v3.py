@@ -1,9 +1,17 @@
 """V3: four candidates for a steadier rule, judged by the rule in V3_PLAN.md."""
+from concurrent.futures import ProcessPoolExecutor
+
+import numpy as np
+import pandas as pd
+
+from . import proofs
 from .config import RESULTS, ROOT, changed, load_config
-from .pipeline import save_json
+from .pipeline import run_period, save_json, save_run
 from .robust import sweep
+from .v2 import compare_run
 
 FOLDER = RESULTS / "v3"
+FROZEN_V3 = ROOT / "config_v3_frozen.yaml"
 PERIODS = ("development", "validation")
 MEASURES = {"middle return": ("total_return", "median"), "middle Calmar": ("calmar", "median"),
             "worst weekday's return": ("total_return", "min"), "worst weekday's Calmar": ("calmar", "min")}
@@ -51,3 +59,49 @@ def compare():
     table.to_csv(FOLDER / "sweep.csv", index=False, lineterminator="\n")
     save_json({"summary": rows, "decision": decision}, FOLDER / "comparison.json")
     return rows, decision
+
+
+def run_frozen(period):
+    """The frozen V3 on one period, with every comparison, saved in results/v3/."""
+    config = load_config(FROZEN_V3)
+    run = run_period(config, *config["periods"][period])
+    table, curves = compare_run(run, config)
+    run.metrics["comparisons"] = table
+    save_run(run, f"v3/{period}")
+    save_json(run.metrics, FOLDER / period / "metrics.json")
+    curves.rename_axis("date").to_csv(FOLDER / period / "curves.csv", lineterminator="\n")
+    return run.metrics
+
+
+def prove():
+    """All six proofs on 2016-2023, and the luck test for each period, 2024-2026 included."""
+    results = proofs.run_all_proofs("v3", "original", "proofs")
+    save_json(results, FOLDER / "proofs.json")
+    with ProcessPoolExecutor(8) as pool:
+        luck = {period: proofs.luck_test(pool, 8, "v3", "original", period) for period in (*PERIODS, "unseen")}
+    save_json(luck, FOLDER / "luck.json")
+    return results, luck
+
+
+def next_year_range(simulations=5000, block=20, sessions=250):
+    """A rough range for the next 12 months: past days are redrawn in blocks of 20, many times over.
+
+    It assumes the future behaves like 2016-2026. That is a guess, not a forecast.
+    """
+    curves = [pd.read_csv(FOLDER / period / "curves.csv")[["strategy", "buy_and_hold", "nifty"]].pct_change().dropna()
+              for period in (*PERIODS, "unseen")]
+    days = pd.concat(curves).to_numpy()
+    rng = np.random.default_rng(2026)
+    starts = rng.integers(0, len(days) - block, size=(simulations, sessions // block + 1))
+    rows = (starts[:, :, None] + np.arange(block)).reshape(simulations, -1)[:, :sessions]
+    growth = np.cumprod(1 + days[rows], axis=1)
+    peak = np.maximum(np.maximum.accumulate(growth, axis=1), 1)
+    fall = (1 - growth / peak).max(axis=1)
+    answer = {}
+    for n, name in enumerate(("strategy", "buy_and_hold", "nifty")):
+        result = growth[:, -1, n] - 1
+        answer[name] = {"bad year (1 in 10)": float(np.percentile(result, 10)), "middle year": float(np.median(result)),
+                        "good year (1 in 10)": float(np.percentile(result, 90)), "chance of a loss": float((result < 0).mean()),
+                        "middle largest fall": float(np.median(fall[:, n])), "bad largest fall (1 in 10)": float(np.percentile(fall[:, n], 90))}
+    save_json(answer, FOLDER / "next_year_range.json")
+    return answer

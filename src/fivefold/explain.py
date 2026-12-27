@@ -79,7 +79,8 @@ def why_v2(row, signals, config, day, stock):
     own, size = int(signals.own.at[day, stock]), signals.size.at[day]
     votes = {name: int(signals.factors[name].vote.at[day, stock]) for name in active}
     reasons = [signals.factors[name].reason(day, stock) for name in config["factors"]["stock_factors"] if votes.get(name)]
-    reasons.append(f"The stock's own three votes add up to {f'{own:+d}' if own else '0'}.")
+    counted = sum(name in active for name in config["factors"]["stock_factors"])
+    reasons.append(f"The stock's own {'three' if counted == 3 else 'two'} votes add up to {f'{own:+d}' if own else '0'}.")
     may_decide = signals.decide is None or signals.decide.at[day]
     market = {1.0: "The market looks calm enough for a full-size buy.",
               0.5: "One of the two market votes is negative, so we buy half the normal size."}

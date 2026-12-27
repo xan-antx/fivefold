@@ -20,7 +20,7 @@ SHORT = ["total_return", "yearly_return", "max_drawdown", "calmar", "trades", "w
 
 def study_config(version="v1", group="original", period="proofs"):
     """The settings of one study, for example ("v2", "fresh", "unseen"). periods.proofs is set to its dates."""
-    config = load_config() if version == "v1" else load_config(ROOT / "config_v2_frozen.yaml")
+    config = load_config() if version == "v1" else load_config(ROOT / f"config_{version}_frozen.yaml")
     if group == "fresh":
         config["universe"] = config["fresh_universe"]
     config["periods"]["proofs"] = config["periods"][period]

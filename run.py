@@ -8,6 +8,9 @@ v2        compare V1 with the three V2 versions on 2016-2023 and apply the accep
 v2-proofs run the six proofs for V2 on 2016 to 2023
 v2-pull   download the ten new stocks for the fresh V2 test (needs the internet)
 v2-final  run the fresh V2 test. It works only once
+v3        compare V2 with the four V3 candidates on 2016-2023 and apply the choice rule
+v3-check  run the frozen V3 on every past period, and its proofs
+forward   write dated predictions for the next open and score the forward test (needs the internet)
 proofs    run the six proofs on 2016 to 2023
 final     run the unseen test. It works only once
 report    write BACKTEST_REPORT.md and reports/ from the saved results
@@ -31,6 +34,8 @@ FROZEN = ROOT / "config_frozen.yaml"
 FROZEN_HASH = ROOT / "config_frozen.sha256"
 FROZEN_V2 = ROOT / "config_v2_frozen.yaml"
 FROZEN_V2_HASH = ROOT / "config_v2_frozen.sha256"
+FROZEN_V3 = ROOT / "config_v3_frozen.yaml"
+FROZEN_V3_HASH = ROOT / "config_v3_frozen.sha256"
 
 
 def pull():
@@ -201,6 +206,44 @@ def v2_final():
         show(label, metrics)
 
 
+def v3():
+    from fivefold.v3 import PERIODS, compare
+    rows, decision = compare()
+    for period in PERIODS:
+        for name, row in rows.items():
+            r, worst = row[period], row[period]["worst weekday's return"]
+            print(f"{period:12} {name:3} middle return {r['middle return']:+7.1%}  middle Calmar {r['middle Calmar']:5.2f}  "
+                  f"worst weekday {worst:+7.1%}  swing {r['swing between weekdays']:.1%}")
+    print(f"Pick: {decision['pick']}. Accepted: {decision['accepted']}")
+
+
+def frozen_v3_hash():
+    digest = hashlib.sha256(FROZEN_V3.read_bytes()).hexdigest()
+    if digest != FROZEN_V3_HASH.read_text(encoding="utf-8").strip():
+        sys.exit("The V3 config is not the frozen one.")
+    return digest
+
+
+def v3_check():
+    """The frozen V3 on every period, its proofs, and a rough range for the next year."""
+    from fivefold.v3 import next_year_range, prove, run_frozen
+    frozen_v3_hash()
+    for period in ("development", "validation", "unseen"):
+        show("already seen: " + period, run_frozen(period))
+    results, luck = prove()
+    print("\nleak test passed:", results["leak_test"]["passed"], "| trade log checks passed:", results["checks"]["passed"])
+    for row in results["factor_removal"] + results["cost_stress"]:
+        print(f"{row.get('case') or 'without ' + row['removed']:30} return {row['total_return']:+.1%}  Calmar {row['calmar']:.2f}")
+    for name, item in {"2016-2023": results["luck_test"], **luck}.items():
+        print("luck", name, item["percentile"], "trades", item["our_trades"], round(item["average_random_trades"]))
+    print(next_year_range())
+
+
+def forward():
+    from fivefold.live import forward as run_forward
+    run_forward({"V3": frozen_v3_hash(), "V2": hashlib.sha256(FROZEN_V2.read_bytes()).hexdigest()})
+
+
 def report():
     from fivefold.export import export_all
     from fivefold.report import write_report
@@ -212,7 +255,7 @@ def report():
 
 def today():
     from fivefold.live import print_today
-    print_today(load_config(FROZEN_V2))
+    print_today(load_config(FROZEN_V3))
 
 
 def app():
@@ -226,7 +269,8 @@ def everything():
 
 
 COMMANDS = {"pull": pull, "check": check, "test": test, "backtest": backtest, "proofs": proofs,
-            "final": final, "v2": v2, "v2-proofs": v2_proofs, "v2-pull": v2_pull, "v2-final": v2_final, "report": report, "today": today, "app": app, "all": everything}
+            "final": final, "v2": v2, "v2-proofs": v2_proofs, "v2-pull": v2_pull, "v2-final": v2_final,
+            "v3": v3, "v3-check": v3_check, "forward": forward, "report": report, "today": today, "app": app, "all": everything}
 
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):

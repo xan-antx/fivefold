@@ -2,8 +2,8 @@ import pandas as pd
 import pytest
 from helpers import flat_market
 
-from fivefold import factors, v3
-from fivefold.config import load_config
+from fivefold import explain, factors, proofs, v3
+from fivefold.config import ROOT, load_config
 from fivefold.robust import weekday_decisions
 
 
@@ -43,3 +43,17 @@ def test_candidates_change_one_thing_at_a_time():
     assert c["S3"]["factors"]["trend"]["steady"] and "strength" in c["S3"]["factors"]["active"]
     assert "strength" not in c["S4"]["factors"]["active"]
     assert all(x["risk"]["risk_per_trade"] == 0.01 and x["risk"]["drawdown_limit"] == 0.12 for x in c.values())
+
+
+def test_frozen_v3_is_candidate_s4():
+    expected = v3.candidates()["S4"]
+    expected.pop("fresh_universe")
+    assert load_config(ROOT / "config_v3_frozen.yaml") == expected
+
+
+def test_v3_has_no_leak_and_follows_its_rules():
+    for day in ("2019-05-22", "2019-05-24"):
+        row = proofs.leak_check_one_day((pd.Timestamp(day), 1, "v3", "original", "proofs"))
+        assert row["cut"] == [] and row["scrambled"] == []
+    config, data, signals, result = proofs.baseline("v3", "original", "proofs")
+    assert all(explain.broken_rules(t, signals, data, config) == [] for _, t in result.trades.iterrows())
