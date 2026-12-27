@@ -1,10 +1,36 @@
 # Fivefold
 
-Fivefold gives one clear card for each of ten large NSE stocks: buy, hold, sell or stay out, with the entry, the stop, the size and the reason in plain words. Five simple factors vote +1, 0 or -1.
+Fivefold gives simple daily orders for ten large Indian stocks:
 
-It also tests that exact rule on ten years of old prices. **The honest result: the rule is not good enough to trade.** This is a learning project, not investment advice.
+> **BUY State Bank of India.** 8 shares at about ₹1,092. Stop loss ₹1,016. Target ₹1,244. You could lose ₹607 or make ₹1,213.
 
-There are four versions. V4 is described below. **V1** decided every day. **V2** decides once a week, lets three factors choose the stock, and lets the other two set the size. **V3** is a steadier V2 for the original ten stocks: a place for each stock, a simpler trend vote, and stops that do not tighten. V2 and V3 were designed using 2016-2023 only, but earlier 2024-2026 results were already known at that time.
+The orders depend on how much money you have and what you already own. You can read them on the website or get them on Telegram every evening. This is a student project for practice, not investment advice. **No one can promise a profit, and these rules earned less than just keeping the ten stocks. They also fell less.**
+
+## Use it
+
+```powershell
+.venv\Scripts\python run.py app
+```
+
+opens the website at http://localhost:8700. It fetches newer prices in the background.
+
+```powershell
+.venv\Scripts\python run.py today
+```
+
+prints today's orders.
+
+### Telegram
+
+1. In Telegram, open **@BotFather**, write `/newbot`, and choose a name. You get a secret token. Never put it in a file here.
+2. In PowerShell, write `$env:TELEGRAM_BOT_TOKEN = "your token"`.
+3. In the same window, start the bot:
+
+```powershell
+.venv\Scripts\python run.py bot
+```
+
+4. Open your bot in Telegram and write `start`. It sends the orders at 7:30 PM on market days, and answers `today`, `SBI`, `money 200000` and `bought SBI 8 1092`.
 
 ## New: V4 and the X-ray
 
@@ -90,7 +116,8 @@ python3 -m venv .venv
 | `python run.py xray` | Fresh X-ray files for the ten stocks, and a dated V4 prediction |
 | `python run.py forward` | Writes dated predictions for the next open and scores the forward test |
 | `python run.py report` | Writes `BACKTEST_REPORT.md` and `reports/` |
-| `python run.py today` | Downloads fresh data to `data/live` and prints the latest V3 cards |
+| `python run.py today` | Downloads fresh data to `data/live` and prints today's orders |
+| `python run.py bot` | Runs the Telegram bot. Without a token it only shows the message |
 | `python run.py app` | Opens the website at http://localhost:8700 |
 | `python run.py all` | check, test, both versions' backtests and proofs, report |
 
@@ -117,10 +144,6 @@ The V1 settings are in `config.yaml`, with a frozen copy in `config_frozen.yaml`
 | `website/` | The website: a small server in plain Python, one page, one style sheet and one script. It has a light and a dark theme |
 | `reports/` | All V1 and V2 results as plain CSV and JSON files |
 | `tools/` | The three stop settings we tried, the V1 diagnosis, and the real examples used in the guides |
-
-## Telegram (optional, off by default)
-
-`python run.py today` can also send the cards. Set `FIVEFOLD_TELEGRAM` to `dry-run` to see how many messages would be sent, or to `send` to really send them. The token and chat id come from `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. Never put them in a file here.
 
 ## Limits
 

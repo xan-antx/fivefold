@@ -18,7 +18,8 @@ forward   write dated predictions for the next open and score the forward test (
 proofs    run the six proofs on 2016 to 2023
 final     run the unseen test. It works only once
 report    write BACKTEST_REPORT.md and reports/ from the saved results
-today     download fresh data to data/live and print the latest cards (needs the internet)
+today     download fresh prices and print today's orders (needs the internet)
+bot       run the Telegram bot. Without a token it only shows the message
 app       open the Fivefold website at http://localhost:8700
 all       check, test, both versions' backtests and proofs, and report. Offline; never repeats a final test
 """
@@ -323,13 +324,19 @@ def report():
 
 
 def today():
-    from fivefold.live import print_today
-    print_today(load_config(FROZEN_V3))
+    from fivefold.orders import daily_message
+    xray()
+    print("\n" + daily_message())
+
+
+def bot():
+    from fivefold.telegram import run
+    run(xray)
 
 
 def app():
     from website.server import run
-    run()
+    run(xray)
 
 
 def everything():
@@ -340,7 +347,7 @@ def everything():
 
 COMMANDS = {"pull": pull, "check": check, "test": test, "backtest": backtest, "proofs": proofs,
             "final": final, "v2": v2, "v2-proofs": v2_proofs, "v2-pull": v2_pull, "v2-final": v2_final,
-            "v3": v3, "v3-check": v3_check, "old-pull": old_pull, "old-final": old_final, "v4": v4, "xray": xray, "forward": forward, "report": report, "today": today, "app": app, "all": everything}
+            "v3": v3, "v3-check": v3_check, "old-pull": old_pull, "old-final": old_final, "v4": v4, "xray": xray, "forward": forward, "report": report, "today": today, "bot": bot, "app": app, "all": everything}
 
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):

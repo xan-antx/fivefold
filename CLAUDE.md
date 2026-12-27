@@ -9,7 +9,8 @@ Read `BUILD_PROMPT.md` (exact rules), `FIVEFOLD_PLAN.md` (idea) and `PROGRESS.md
 - `python run.py v2-final` has run once, like `final`. Never delete `results/v2/fresh_stocks/` to run it again.
 - `python run.py old-final` has run once. Never delete `results/v3/old/` to run it again.
 - V4 lives in `v4.py` with `config_v4_frozen.yaml`. `xray.py` writes `reports/xray/`.
-- The only website is `website/`. Formal words, one product, no version names. Every number comes from a file or a calculation.
+- The only website is `website/`, a simple trading screen for normal people. Plain words only: buy, sell, hold, wait, shares, stop loss, target. No factors, weights or version names.
+- `orders.py` makes every order. The website and `telegram.py` both use it, so they never disagree. Never send a real Telegram message from a test.
 - Files in `forward/` are dated predictions. Never edit or delete them.
 - `reports/` is written by `python run.py report`. Do not edit it by hand.
 - `python run.py final` may run once. Never delete `results/unseen/` to run it again.

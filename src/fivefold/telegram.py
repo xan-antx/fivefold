@@ -1,18 +1,37 @@
-"""Sends the cards to Telegram. Off by default, and secrets come only from environment variables.
+"""The Telegram bot: one message with the day's orders each evening, and an answer when a person writes to it.
 
-FIVEFOLD_TELEGRAM   not set = off, "dry-run" = show what would be sent, "send" = really send
-TELEGRAM_BOT_TOKEN  the bot's secret token
-TELEGRAM_CHAT_ID    who receives the message
+It is off until you give it a token from Telegram's @BotFather, in the environment variable TELEGRAM_BOT_TOKEN.
+The token is a secret. It is never written to a file or shown in a message.
 """
 import os
+import re
+import time
+from datetime import datetime, timedelta, timezone
 
 import requests
 
+from .config import ROOT
+from .orders import NAMES, SETTINGS, daily_message, order_text, rupees, todays_orders
+from .pipeline import load_json, save_json
+
 LIMIT = 4000  # Telegram refuses messages above 4,096 characters
+INDIA = timezone(timedelta(hours=5, minutes=30))
+PEOPLE = ROOT / "data" / "live" / "telegram_people.json"  # stays on this computer and is not in git
+SHORT = {"SBI": "SBIN", "STATE BANK": "SBIN", "HDFC": "HDFCBANK", "ICICI": "ICICIBANK", "HUL": "HINDUNILVR", "AIRTEL": "BHARTIARTL",
+         "BHARTI": "BHARTIARTL", "L&T": "LT", "LARSEN": "LT", "INFOSYS": "INFY", "TATA CONSULTANCY": "TCS"}
+HELP = ("I send simple orders for ten large Indian stocks every evening.\n\n"
+        "today - all orders for the next market day\n"
+        "SBI, Reliance, TCS... - the order for one stock\n"
+        "money 200000 - set how much money you use\n"
+        "bought SBI 8 1092 - tell me what you own: shares and price\n"
+        "sold SBI - remove it\n"
+        "my stocks - what you own\n"
+        "stop - no more daily messages\n\n"
+        "A student project for practice. Not investment advice. You can lose money.")
 
 
 def split_message(text):
-    """Splits a long text at blank lines, so no card is cut in half."""
+    """Splits a long text at blank lines, so no order is cut in half."""
     parts, current = [], ""
     for block in text.split("\n\n"):
         if current and len(current) + len(block) + 2 > LIMIT:
@@ -22,17 +41,119 @@ def split_message(text):
     return parts + [current]
 
 
-def offer_to_send(text):
-    mode = os.environ.get("FIVEFOLD_TELEGRAM", "off")
-    if mode == "off":
-        return "off"
-    parts = split_message(text)
-    if mode != "send":
-        print(f"\n[Telegram dry run: {len(parts)} message(s) would be sent. Nothing was sent.]")
-        return "dry-run"
-    url = f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendMessage"
-    for part in parts:
-        reply = requests.post(url, json={"chat_id": os.environ["TELEGRAM_CHAT_ID"], "text": part}, timeout=30)
-        if not reply.ok:  # do not raise the usual error: its text would show the token
-            raise SystemExit(f"Telegram refused the message (code {reply.status_code}).")
-    return "sent"
+def find_stock(text):
+    """The stock a person means: "sbi", "HDFC Bank" or "reliance". None if it is not one of the ten."""
+    words = re.sub(r"\s+", " ", text.strip().upper())
+    if words in NAMES:
+        return words
+    if words in SHORT:
+        return SHORT[words]
+    found = [code for code, name in NAMES.items() if len(words) >= 3 and words in name.upper()]
+    return found[0] if len(found) == 1 else None
+
+
+def reply_to(text, person):
+    """The answer to one message. `person` keeps their money and shares, and is changed here."""
+    words = text.strip().lstrip("/")
+    lower = words.lower()
+    holdings = {stock: tuple(value) for stock, value in person["holdings"].items()}
+    if lower in ("start", "help", "hi", "hello"):
+        person["daily"] = True
+        return HELP
+    if lower == "stop":
+        person["daily"] = False
+        return "You will get no more daily messages. Write start to switch them on again."
+    if lower == "today":
+        return daily_message(person["money"], holdings)
+    if lower in ("my stocks", "mystocks", "portfolio"):
+        own = [order_text(order) for order in todays_orders(person["money"], holdings)["orders"] if order["held"]]
+        return "\n\n".join(own) if own else "You have not told me about any shares yet. Write for example: bought SBI 8 1092"
+    match = re.fullmatch(r"money\s+(?:rs\.?\s*|₹\s*)?([\d,]+)", lower)
+    if match:
+        amount = int(match[1].replace(",", ""))
+        if not 1_000 <= amount <= 1_000_000_000:
+            return "Please choose an amount from ₹1,000 to ₹100,00,00,000."
+        person["money"] = amount
+        return f"I now plan with {rupees(amount)}. Write today to see your orders."
+    match = re.fullmatch(r"bought\s+(.+?)\s+(\d{1,7})\s+(?:at\s+)?(\d+(?:\.\d+)?)", lower)
+    if match:
+        stock = find_stock(match[1])
+        if not stock or not int(match[2]) or not float(match[3]):
+            return "I did not understand that. Write for example: bought SBI 8 1092"
+        person["holdings"][stock] = [int(match[2]), float(match[3])]
+        return f"Noted: {int(match[2])} shares of {NAMES[stock]} at {rupees(float(match[3]), 2)}."
+    if lower.startswith("sold "):
+        stock = find_stock(words[5:])
+        if stock and person["holdings"].pop(stock, None):
+            return f"Removed {NAMES[stock]} from your stocks."
+        return "I have no shares of that stock for you."
+    stock = find_stock(words)
+    if stock:
+        return order_text(next(order for order in todays_orders(person["money"], holdings)["orders"] if order["stock"] == stock))
+    return "I only know ten stocks: " + ", ".join(NAMES.values()) + ".\n\nWrite help to see what I can do."
+
+
+class Bot:
+    def __init__(self, token, post=requests.post):
+        self.address, self.post = f"https://api.telegram.org/bot{token}/", post
+        self.people, self.offset = load_json(PEOPLE) or {}, 0
+
+    def call(self, method, **values):
+        try:
+            reply = self.post(self.address + method, json=values, timeout=40)
+        except requests.RequestException as error:  # the full error would show the address, and so the token
+            print(f"Telegram did not answer ({type(error).__name__}). I will try again.")
+            return None
+        if not reply.ok:
+            print(f"Telegram refused {method} (code {reply.status_code}).")
+            return None
+        return reply.json()["result"]
+
+    def send(self, chat, text):
+        for part in split_message(text):
+            self.call("sendMessage", chat_id=int(chat), text=part)
+
+    def person(self, chat):
+        return self.people.setdefault(str(chat), {"money": SETTINGS["money"], "holdings": {}, "daily": True, "last_day": None})
+
+    def listen(self):
+        """Waits up to 25 seconds for new messages and answers them. Only private chats, only text."""
+        updates = self.call("getUpdates", offset=self.offset, timeout=25)
+        if updates is None:
+            time.sleep(5)
+        for update in updates or []:
+            self.offset = update["update_id"] + 1
+            message = update.get("message") or {}
+            if message.get("text") and message["chat"]["type"] == "private":
+                chat = message["chat"]["id"]
+                self.send(chat, reply_to(message["text"], self.person(chat)))
+                save_json(self.people, PEOPLE)
+
+    def send_daily(self, now):
+        """One message for each person who wrote to the bot first and did not stop it."""
+        today = str(now.date())
+        for chat, person in self.people.items():
+            if person["daily"] and person["last_day"] != today:
+                self.send(chat, daily_message(person["money"], {s: tuple(v) for s, v in person["holdings"].items()}))
+                person["last_day"] = today
+        save_json(self.people, PEOPLE)
+
+
+def run(refresh):
+    """Runs until you stop it. `refresh` downloads the day's prices before the evening message."""
+    token = os.environ.get("TELEGRAM_BOT_TOKEN")
+    if not token:
+        print("The bot is off, because there is no token. Nothing is sent. This is today's message:\n\n" + daily_message())
+        return
+    bot, refreshed = Bot(token), None
+    print("The bot is running. Open your bot in Telegram and write: start  (Ctrl+C stops it)")
+    while True:
+        now = datetime.now(INDIA)
+        if now.weekday() < 5 and f"{now:%H:%M}" >= SETTINGS["send_at"] and refreshed != now.date():
+            try:
+                refresh()
+            except Exception as error:
+                print(f"The new prices could not be downloaded ({type(error).__name__}). The last ones are used.")
+            refreshed = now.date()
+            bot.send_daily(now)
+        bot.listen()

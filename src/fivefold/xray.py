@@ -96,6 +96,30 @@ def track_record(cases, stock, look):
 
 
 # Today -----------------------------------------------------------------------------------------
+def target_or_stop(folder, end, config, distances, times):
+    """In the past, which came first: the target or the stop loss? One try for every week since 2010.
+
+    `distances` says how far each stock's stop loss is today, in usual daily moves. The target is `times` as far.
+    If both were touched on one day, it counts as the stop loss. Tries that are still open are left out.
+    """
+    wins, tries = {stock: 0 for stock in distances}, {stock: 0 for stock in distances}
+    for source, first, last in ((OLD, "2010-01-01", "2015-12-31"), (folder, "2016-01-01", end)):
+        data = load_dataset(last, source, config)
+        signals = build_v4_signals(data, config)
+        weeks = np.flatnonzero(signals.decide.to_numpy() & (data.days >= first))
+        for stock, distance in distances.items():
+            opens, highs, lows = (table[stock].to_numpy() for table in (data.open, data.high, data.low))
+            atr = signals.atr[stock].to_numpy()
+            for i in weeks[weeks + 1 < len(opens)]:
+                risk = distance * atr[i]
+                stopped = np.flatnonzero(lows[i + 1:] <= opens[i + 1] - risk)
+                reached = np.flatnonzero(highs[i + 1:] >= opens[i + 1] + times * risk)
+                if len(stopped) or len(reached):
+                    tries[stock] += 1
+                    wins[stock] += bool(len(reached)) and (not len(stopped) or reached[0] < stopped[0])
+    return {stock: {"tries": tries[stock], "target_first": number(wins[stock] / tries[stock]) if tries[stock] else None} for stock in distances}
+
+
 def levels(data, stock, atr):
     close, day = data.close[stock], data.days[-1]
     price, recent, year = close.iloc[-1], slice(-60, None), slice(-252, None)
@@ -215,6 +239,7 @@ def make_pages(folder=RAW, end=None, with_company=True):
     for stock in config["universe"]:
         row = model.decisions[(model.decisions["date"] == decided) & (model.decisions["stock"] == stock)].iloc[0].copy()
         holding = model.holdings[stock]
+        whole = row["target"] / config["places"]["broken_share"] if row["broken"] else row["target"]
         row["level"], row["broken"] = holding.level, holding.broken  # the level can change after the weekly decision
         look = (trend[stock].iloc[-1], fast[stock].iloc[-1], fear[stock].iloc[-1])
         record = track_record(cases, stock, look)
@@ -231,7 +256,8 @@ def make_pages(folder=RAW, end=None, with_company=True):
                           "average_200": ind.ema(data.close[stock], 200).iloc[-250:].round(2).tolist()}}
         pages[stock] = page
         index["stocks"].append({"stock": stock, "file": f"{stock}.json", "action": row["action"], "close": page["2_levels"]["close"],
-                                "place_now": number(row["now"]), "place_wanted": number(row["target"]),
+                                "place_now": number(row["now"]), "place_wanted": number(row["target"]), "place_if_whole": number(whole),
+                                "usual_daily_move": number(signals.atr[stock].iloc[-1], 2),
                                 "what_proves_it_wrong": number(row["level"], 2), "level_broken": bool(row["broken"]),
                                 "confidence": record["periods"]["one month"]["confidence"], "in_one_line": page["1_answer"]["in_one_line"]})
     return pages, index

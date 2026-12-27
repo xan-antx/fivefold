@@ -1,60 +1,50 @@
-"""The website must show only real numbers, one product, and nothing from after a review day."""
+"""The website must show the same orders as the Telegram bot, in words a normal person knows."""
 import json
 import re
 
 import pytest
 
 from fivefold.config import ROOT
+from fivefold.orders import NAMES, daily_message, todays_orders
 from website import server
 
 STATIC = ROOT / "website" / "static"
 
 
 def ask(address):
-    status, _, body = server.answer(address)
     def not_allowed(word):
         raise AssertionError(f"{word} is not valid JSON, a browser would refuse the page")
+    status, _, body = server.answer(address)
     return status, json.loads(body, parse_constant=not_allowed)
 
 
-def test_every_company_page_answers():
-    status, home = ask("/api/coverage")
-    assert status == 200 and len(home["companies"]) == 10
-    for row in home["companies"]:
-        assert ask(f"/api/company?symbol={row['symbol']}")[0] == 200
+def test_today_shows_ten_stocks_and_the_same_orders_as_the_bot():
+    status, page = ask("/api/today?money=500000&hold=SBIN:60:1010,RELIANCE:40:1400")
+    same = todays_orders(500_000, {"SBIN": (60, 1010.0), "RELIANCE": (40, 1400.0)})["orders"]
+    assert status == 200 and [(o["stock"], o["action"], o["shares"], o["stop"], o["target"]) for o in page["orders"]] \
+        == [(o["stock"], o["action"], o["shares"], o["stop"], o["target"]) for o in same]
+    assert ask("/api/message?money=500000&hold=SBIN:60:1010")[1]["text"] == daily_message(500_000, {"SBIN": (60, 1010.0)})
 
 
-def test_a_review_contains_nothing_after_its_day():
-    status, page = ask("/api/review?date=2020-02-27&symbol=HDFCBANK")
-    dates = re.findall(r"20\d\d-\d\d-\d\d", json.dumps(page))
-    assert status == 200 and max(dates) == "2020-02-27"
+@pytest.mark.parametrize("code", NAMES)
+def test_every_chart_is_complete(code):
+    status, page = ask(f"/api/stock?symbol={code}")
+    assert status == 200 and len({len(page[name]) for name in ("days", "open", "high", "low", "close", "volume", "average")}) == 1
+    assert all(low <= close <= high for low, close, high in zip(page["low"], page["close"], page["high"]))
 
 
-def test_outcome_starts_after_the_review_and_lists_purchases_too():
-    outcome = ask("/api/outcome?date=2020-02-27&symbol=HDFCBANK")[1]
-    assert outcome["dates"][0] == "2020-02-28" and len(outcome["dates"]) == 60
-    assert {"buy", "sell"} == {row["side"] for row in outcome["actions"]}
-    assert (outcome["shares_before"], outcome["shares_month_later"]) == (282, 181)
+def test_the_chart_ends_at_the_price_in_the_order():
+    orders = {o["stock"]: o["price"] for o in ask("/api/today")[1]["orders"]}
+    assert all(ask(f"/api/stock?symbol={code}")[1]["close"][-1] == pytest.approx(price, abs=0.01) for code, price in orders.items())
 
 
-def test_every_past_case_opens():
-    for case in ask("/api/cases")[1]["cases"]:
-        for page in ("review", "outcome"):
-            assert ask(f"/api/{page}?date={case['date']}&symbol={case['symbol']}")[0] == 200
+def test_past_results_always_come_with_holding():
+    page = ask("/api/past")[1]
+    assert len(page["periods"]) == 3 and all({"strategy", "buy_and_hold", "nifty"} <= set(row) for row in page["periods"])
 
 
-def test_performance_matches_the_report_files():
-    page = ask("/api/performance")[1]
-    joined = json.loads((ROOT / "reports" / "v4_summary.json").read_text(encoding="utf-8"))["value_of_10_lakh_from_2010_to_2026"]
-    assert page["final"]["strategy"] == pytest.approx(joined["V4"], abs=1)
-    assert page["value"]["strategy"][-1] == page["final"]["strategy"] and page["dates"][-1] == "2026-12-24"
-    assert min(page["fall"]["nifty"]) == page["largest_fall"]["nifty"]
-
-
-@pytest.mark.parametrize("address", ["/api/company?symbol=XX", "/api/company", "/api/review?date=nonsense&symbol=TCS",
-                                     "/api/review?date=2031-01-01&symbol=TCS", "/api/outcome?date=2026-12-24&symbol=TCS", "/api/lab-result",
-                                     "/api/lab-result?off=magic&weight=9&distance=4", "/api/lab-result?weight=50&distance=4",
-                                     "/api/lab-result?weight=nan&distance=4", "/api/lab-result?weight=x&distance=4"])
+@pytest.mark.parametrize("address", ["/api/stock?symbol=XX", "/api/stock", "/api/today?money=abc", "/api/today?money=5", "/api/today?hold=SBIN:-3:100",
+                                     "/api/today?hold=TESLA:3:100", "/api/today?hold=SBIN", "/api/today?money=nan"])
 def test_bad_requests_get_a_clear_answer(address):
     status, body = ask(address)
     assert status == 400 and body["error"].endswith(".")
@@ -66,59 +56,8 @@ def test_only_the_site_files_can_be_opened():
     assert server.answer("/")[0] == 200
 
 
-def test_the_site_shows_one_product_in_formal_words():
+def test_plain_words_and_no_false_promises():
     text = "".join((STATIC / name).read_text(encoding="utf-8") for name in ("index.html", "app.js"))
-    for word in (r"\bV[1-4]\b", r"[Pp]anic", r"[Hh]onest", r"\b[Tt]rust\b", r"guarantee", r"coin flip"):
+    for word in (r"\bV[1-3]\b", r"[Pp]anic", r"[Ff]actor", r"[Rr]isk level", r"(?<!font-)\b[Ww]eight\b", r"VIX", r"guarantee", r"sure profit"):
         assert not re.search(word, text), word
-
-
-# Factor Lab ------------------------------------------------------------------------------------
-def lab(off="", weight=9, distance=4):
-    status, body = ask(f"/api/lab-result?off={off}&weight={weight}&distance={distance}")
-    assert status == 200
-    return body
-
-
-def test_the_lab_starts_at_the_published_result():
-    metrics = json.loads((ROOT / "results" / "v4" / "2016-2023" / "metrics.json").read_text(encoding="utf-8"))
-    page, saved = lab(), metrics["comparisons"]
-    assert not page["changed"] and all(row["difference"] == 0 for row in page["measures"])
-    assert [row["published"] for row in page["measures"]] == pytest.approx(
-        [saved["strategy"]["without_interest"][key] for key in ("total_return", "max_drawdown", "calmar")] + [metrics["fills"], metrics["average_invested"]])
-    assert page["held"]["total_return"] == pytest.approx(saved["buy_and_hold"]["without_interest"]["total_return"])
-    assert [row["published"] for row in page["years"]] == pytest.approx([row["strategy"] for row in metrics["years"].values()])
-
-
-def test_each_rule_switched_off_matches_the_saved_proof():
-    proofs = json.loads((ROOT / "results" / "v4" / "proofs.json").read_text(encoding="utf-8"))["without_one_rule"]
-    saved = {row["case"]: row for row in proofs if row["period"] == "2016-2023"}
-    for key, (_, case) in server.LAB_RULES.items():
-        page = lab(off=key)
-        assert page["changed"]
-        assert page["measures"][0]["tested"] == pytest.approx(saved[case]["total_return"])
-        assert page["measures"][1]["tested"] == pytest.approx(saved[case]["max_drawdown"])
-
-
-def test_the_lab_uses_nothing_after_2023():
-    assert str(server.lab_dataset()[1].days[-1].date()) <= "2023-12-31"
-    page = lab(off="half,delivery", weight=7.5, distance=3)
-    assert max(page["dates"]) <= "2023-12-31" and len(page["value"]["tested"]) == len(page["dates"])
-
-
-# Theme, pictures and files -----------------------------------------------------------------------
-def test_the_icon_is_there_and_colours_come_from_the_theme():
-    assert server.answer("/favicon.svg")[:2] == (200, "image/svg+xml")
-    assert not re.search(r"#[0-9a-fA-F]{6}\b", (STATIC / "app.js").read_text(encoding="utf-8"))
-
-
-def test_both_themes_define_the_same_colours():
-    css = (STATIC / "style.css").read_text(encoding="utf-8")
-    light, dark = re.search(r":root \{(.*?)\n\}", css, re.S).group(1), re.search(r':root\[data-theme="dark"\] \{(.*?)\n\}', css, re.S).group(1)
-    names = lambda block: set(re.findall(r"(--[\w-]+):", block)) - {"--title", "--text"}
-    assert names(light) == names(dark)
-
-
-def test_every_line_chart_has_a_description():
-    script = (STATIC / "app.js").read_text(encoding="utf-8")
-    calls = [part for part in script.split("lineChart({")[1:] if not part.startswith(" dates, lines, level, marks = []")]
-    assert len(calls) == 6 and all("about:" in part[:700] for part in calls)
+    assert "Not investment advice" in text

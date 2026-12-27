@@ -4,6 +4,20 @@ For a 15-minute live interview. Read it aloud once. Every number comes from a fi
 
 **V1** is the first version. **V2** is V1 with two changes: decide once a week, and let three factors choose the stock while the other two only set the size.
 
+## Start here: the product in 30 seconds
+
+> "Fivefold tells you every day what to do with ten large Indian stocks: buy, sell, hold or wait. It says how many shares for your money, the stop loss, the target, and how much you could lose or make. You see it on a website, and it comes to you on Telegram every evening."
+
+| Word | Meaning |
+| --- | --- |
+| Stop loss | The price at which you sell half, to limit the loss |
+| Target | A suggestion for taking profit, twice as far away as the stop loss |
+| Wait | The stock fell through its stop loss. Buy only when a week ends above it |
+
+**Functions to know:** `one_order` and `daily_message` in `orders.py`, `reply_to` in `telegram.py`, `today` in `website/server.py`.
+
+The answers for judges are in `DEMO_SCRIPT.md`. The rest of this guide explains the rules and tests behind the orders.
+
 ## 0. V4 and the X-ray in one minute (learn this first)
 
 > "Fivefold is an X-ray for ten well known Indian stocks. For each one you see what to do, the important price levels, what would prove the plan wrong, why it moved, and how similar weeks ended in the past.

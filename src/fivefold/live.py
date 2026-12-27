@@ -1,4 +1,4 @@
-"""Fresh cards for the next open. Uses data/live only; the saved history in data/raw is never changed."""
+"""Fresh prices and dated predictions. Uses data/live only; the saved history in data/raw is never changed."""
 from datetime import datetime, timedelta, timezone
 
 import pandas as pd
@@ -8,9 +8,8 @@ from .data import load_dataset
 from .download import pull
 from .decision import build_signals
 from .engine import buy_and_hold, nifty_growth, run_backtest
-from .explain import card_text, make_card
+from .explain import make_card
 from .pipeline import load_json, run_period, save_json
-from .telegram import offer_to_send
 
 INDIA = timezone(timedelta(hours=5, minutes=30))
 EVENING = 19  # by 7 PM the day's prices and NSE delivery file are complete
@@ -27,22 +26,6 @@ def fresh_data(config):
     saved = pd.read_csv(RAW / "delivery.csv", parse_dates=["date"])
     pull(config, LIVE, end=end, saved_delivery=saved)
     return end
-
-
-def latest_cards(config):
-    end = fresh_data(config)
-    run = run_period(config, config["periods"]["unseen"][0], end, load_dataset(end, LIVE))
-    day = run.data.days[-1]
-    return day, [make_card(run.data, run.signals, run.result, config, day, stock) for stock in config["universe"]]
-
-
-def print_today(config):
-    day, cards = latest_cards(config)
-    order = ["BUY", "SELL", "HOLD", "STAY OUT"]
-    cards.sort(key=lambda card: order.index(card["action"]))
-    text = f"Fivefold after the close of {day:%d %b %Y}, for the next open\n\n" + "\n\n".join(map(card_text, cards))
-    print("\n" + text)
-    offer_to_send(text)
 
 
 # The forward test ------------------------------------------------------------------------------

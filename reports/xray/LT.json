@@ -105,7 +105,7 @@
   },
   "5_company_today": {
     "source": "Yahoo Finance",
-    "fetched_at": "2026-12-28T01:52:08+05:30",
+    "fetched_at": "2026-12-28T02:25:13+05:30",
     "used_in_the_decision": false,
     "numbers": {
       "market value in rupees": 5806365868032.0,

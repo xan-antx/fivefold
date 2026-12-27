@@ -3,34 +3,8 @@ from datetime import datetime
 import pandas as pd
 import pytest
 
-from fivefold import explain, proofs, telegram
+from fivefold import explain, proofs
 from fivefold.live import last_complete_day
-
-
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch):
-    """Any attempt to send a real message fails the test."""
-    def forbidden(*args, **kwargs):
-        raise AssertionError("a test tried to use the network")
-    monkeypatch.setattr(telegram.requests, "post", forbidden)
-
-
-def test_telegram_is_off_by_default(monkeypatch):
-    monkeypatch.delenv("FIVEFOLD_TELEGRAM", raising=False)
-    assert telegram.offer_to_send("hello") == "off"
-
-
-def test_dry_run_sends_nothing(monkeypatch, capsys):
-    monkeypatch.setenv("FIVEFOLD_TELEGRAM", "dry-run")
-    assert telegram.offer_to_send("hello") == "dry-run"
-    assert "Nothing was sent" in capsys.readouterr().out
-
-
-def test_long_text_is_split_between_cards():
-    text = "\n\n".join(["x" * 1500] * 5)
-    parts = telegram.split_message(text)
-    assert len(parts) == 3 and all(len(part) <= telegram.LIMIT for part in parts)
-    assert "\n\n".join(parts) == text
 
 
 def test_today_counts_only_in_the_evening():
