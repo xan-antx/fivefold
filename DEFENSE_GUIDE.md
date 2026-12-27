@@ -163,10 +163,11 @@ All are in `src/fivefold/`.
 | `explain.py` | The cards and the "why" text, from templates. | `make_card`, `why_v2`, `broken_rules`, `what_went_wrong` |
 | `pipeline.py` | Joins all steps for one period. Saves the results. | `run_period`, `save_run` |
 | `report.py`, `report_v2.py`, `export.py` | Write `BACKTEST_REPORT.md` and the files in `reports/`. | `write_report`, `v2_sections`, `export_all` |
-| `charts.py` | The dashboard charts. | `lines`, `return_bars` |
+| `v4.py`, `xray.py` | The current rules, and the data of each company page. | `place`, `run_v4`, `track_record` |
+| `website/server.py` | The website. It uses only Python's own web server. | `answer`, `review`, `outcome` |
 | `live.py`, `telegram.py` | Fresh cards, and an optional sender that is off by default. | `latest_cards`, `offer_to_send` |
 
-**If you learn only one file, learn `engine.py`. The second is `decision.py`.**
+**Learn `v4.py` first. It holds the rules that the website shows.**
 
 ## 6. 25 likely questions
 

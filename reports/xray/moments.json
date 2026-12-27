@@ -1,9 +1,10 @@
 {
-  "about": "Hand-picked by size: the 6 sales that helped most and the 6 that hurt most. Always show the totals with them.",
+  "about": "Hand-picked by net effect: the 6 cases that helped most and the 6 that hurt most. Always show the totals with them.",
   "all_sales": 566,
-  "stock_was_lower_later": 0.4382,
+  "helped": 0.3004,
+  "stock_was_lower_later": 0.4364,
   "average_move_after": 0.0162,
-  "sum_saved_rupees": -556603,
+  "sum_net_rupees": -588028,
   "helped_most": [
     {
       "stock": "HDFCBANK",
@@ -13,17 +14,9 @@
       "sold_at": 545.11,
       "price_20_sessions_later": 387.45,
       "move_after": -0.2892,
-      "saved_rupees": 22229
-    },
-    {
-      "stock": "ICICIBANK",
-      "date": "2020-02-28",
-      "xray_date": "2020-02-27",
-      "period": "2016-2023",
-      "sold_at": 480.84,
-      "price_20_sessions_later": 300.58,
-      "move_after": -0.3749,
-      "saved_rupees": 21992
+      "shares_before": 282,
+      "shares_20_sessions_later": 181,
+      "net_rupees": 21837
     },
     {
       "stock": "INFY",
@@ -33,27 +26,21 @@
       "sold_at": 1504.84,
       "price_20_sessions_later": 1292.3,
       "move_after": -0.1412,
-      "saved_rupees": 16791
-    },
-    {
-      "stock": "LT",
-      "date": "2020-02-26",
-      "xray_date": "2020-02-25",
-      "period": "2016-2023",
-      "sold_at": 1086.79,
-      "price_20_sessions_later": 765.88,
-      "move_after": -0.2953,
-      "saved_rupees": 15083
+      "shares_before": 158,
+      "shares_20_sessions_later": 80,
+      "net_rupees": 16676
     },
     {
       "stock": "INFY",
-      "date": "2019-09-23",
-      "xray_date": "2019-09-20",
+      "date": "2020-02-28",
+      "xray_date": "2020-02-27",
       "period": "2016-2023",
-      "sold_at": 635.22,
-      "price_20_sessions_later": 522.41,
-      "move_after": -0.1776,
-      "saved_rupees": 11733
+      "sold_at": 615.01,
+      "price_20_sessions_later": 515.29,
+      "move_after": -0.1621,
+      "shares_before": 216,
+      "shares_20_sessions_later": 150,
+      "net_rupees": 13616
     },
     {
       "stock": "BHARTIARTL",
@@ -63,39 +50,47 @@
       "sold_at": 338.61,
       "price_20_sessions_later": 293.18,
       "move_after": -0.1342,
-      "saved_rupees": 10858
+      "shares_before": 478,
+      "shares_20_sessions_later": 239,
+      "net_rupees": 10751
+    },
+    {
+      "stock": "LT",
+      "date": "2011-01-07",
+      "xray_date": "2011-01-06",
+      "period": "2010-2015",
+      "sold_at": 660.45,
+      "price_20_sessions_later": 548.0,
+      "move_after": -0.1703,
+      "shares_before": 179,
+      "shares_20_sessions_later": 89,
+      "net_rupees": 10035
+    },
+    {
+      "stock": "ICICIBANK",
+      "date": "2020-02-28",
+      "xray_date": "2020-02-27",
+      "period": "2016-2023",
+      "sold_at": 480.84,
+      "price_20_sessions_later": 300.58,
+      "move_after": -0.3749,
+      "shares_before": 244,
+      "shares_20_sessions_later": 194,
+      "net_rupees": 9656
     }
   ],
   "hurt_most": [
     {
-      "stock": "RELIANCE",
-      "date": "2022-03-07",
-      "xray_date": "2022-03-04",
-      "period": "2016-2023",
-      "sold_at": 1014.5,
-      "price_20_sessions_later": 1189.39,
-      "move_after": 0.1724,
-      "saved_rupees": -18363
-    },
-    {
-      "stock": "TCS",
-      "date": "2013-06-25",
-      "xray_date": "2013-06-24",
+      "stock": "ICICIBANK",
+      "date": "2012-09-05",
+      "xray_date": "2012-09-04",
       "period": "2010-2015",
-      "sold_at": 509.73,
-      "price_20_sessions_later": 640.64,
-      "move_after": 0.2568,
-      "saved_rupees": -17935
-    },
-    {
-      "stock": "HDFCBANK",
-      "date": "2020-09-24",
-      "xray_date": "2020-09-23",
-      "period": "2016-2023",
-      "sold_at": 479.13,
-      "price_20_sessions_later": 575.74,
-      "move_after": 0.2016,
-      "saved_rupees": -13429
+      "sold_at": 140.28,
+      "price_20_sessions_later": 168.24,
+      "move_after": 0.1994,
+      "shares_before": 839,
+      "shares_20_sessions_later": 328,
+      "net_rupees": -13505
     },
     {
       "stock": "BHARTIARTL",
@@ -105,27 +100,57 @@
       "sold_at": 671.83,
       "price_20_sessions_later": 764.55,
       "move_after": 0.138,
-      "saved_rupees": -13351
+      "shares_before": 288,
+      "shares_20_sessions_later": 254,
+      "net_rupees": -13389
     },
     {
-      "stock": "RELIANCE",
-      "date": "2019-09-19",
-      "xray_date": "2019-09-18",
+      "stock": "TCS",
+      "date": "2013-06-25",
+      "xray_date": "2013-06-24",
+      "period": "2010-2015",
+      "sold_at": 509.73,
+      "price_20_sessions_later": 640.64,
+      "move_after": 0.2568,
+      "shares_before": 274,
+      "shares_20_sessions_later": 218,
+      "net_rupees": -11319
+    },
+    {
+      "stock": "LT",
+      "date": "2019-05-13",
+      "xray_date": "2019-05-10",
       "period": "2016-2023",
-      "sold_at": 523.17,
-      "price_20_sessions_later": 629.71,
-      "move_after": 0.2036,
-      "saved_rupees": -12785
+      "sold_at": 1172.03,
+      "price_20_sessions_later": 1356.33,
+      "move_after": 0.1572,
+      "shares_before": 129,
+      "shares_20_sessions_later": 97,
+      "net_rupees": -10085
     },
     {
       "stock": "SBIN",
-      "date": "2021-04-12",
-      "xray_date": "2021-04-09",
+      "date": "2021-03-18",
+      "xray_date": "2021-03-17",
       "period": "2016-2023",
-      "sold_at": 293.22,
-      "price_20_sessions_later": 333.28,
-      "move_after": 0.1366,
-      "saved_rupees": -12779
+      "sold_at": 327.51,
+      "price_20_sessions_later": 298.65,
+      "move_after": -0.0881,
+      "shares_before": 361,
+      "shares_20_sessions_later": 454,
+      "net_rupees": -9536
+    },
+    {
+      "stock": "HDFCBANK",
+      "date": "2023-01-10",
+      "xray_date": "2023-01-09",
+      "period": "2016-2023",
+      "sold_at": 745.47,
+      "price_20_sessions_later": 782.9,
+      "move_after": 0.0502,
+      "shares_before": 279,
+      "shares_20_sessions_later": 185,
+      "net_rupees": -9436
     }
   ]
 }

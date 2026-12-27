@@ -247,28 +247,33 @@ def build_all(folder=RAW, end=None, with_company=True):
 
 
 def broken_levels():
-    """Every time V4 sold half since 2010, and what the stock did in the next 20 sessions.
+    """Every time V4 sold half since 2010, and what that was worth 20 sessions later.
 
-    `saved_rupees` is what the sold half would have lost (or made, if negative) in those 20 sessions.
+    `net_rupees` counts the sale and every later purchase or sale of the same stock in those 20 sessions, against
+    simply keeping the shares. Counting only the sale would flatter the rule, because it often buys back soon.
     """
     config, rows = load_config(FROZEN_V4), []
     for period, (start, end, folder) in PERIODS.items():
         data = load_dataset(end, folder, config)
         fills = run_v4(data, build_v4_signals(data, config), config, start, end).fills
+        fills["signed"] = fills["shares"].where(fills["side"] == "buy", -fills["shares"])
         for sale in fills[fills["reason"] == "level broken, half sold"].itertuples():
             i = data.days.get_loc(sale.date)
-            if i + 20 < len(data.days):
-                later = data.close[sale.stock].iloc[i + 20]
-                before = data.days[i - 1]
-                rows.append({"stock": sale.stock, "date": str(sale.date.date()), "xray_date": str(before.date()), "period": period,
-                             "sold_at": number(sale.price, 2), "price_20_sessions_later": number(later, 2),
-                             "move_after": number(later / sale.price - 1), "saved_rupees": round(sale.shares * (sale.price - later))})
+            if i + 20 >= len(data.days):
+                continue
+            later, last = data.close[sale.stock].iloc[i + 20], data.days[i + 20]
+            own = fills[fills["stock"] == sale.stock]
+            window = own[(own["date"] >= sale.date) & (own["date"] <= last)]
+            before = own.loc[own["date"] < sale.date, "signed"].sum()
+            rows.append({"stock": sale.stock, "date": str(sale.date.date()), "xray_date": str(data.days[i - 1].date()), "period": period,
+                         "sold_at": number(sale.price, 2), "price_20_sessions_later": number(later, 2), "move_after": number(later / sale.price - 1),
+                         "shares_before": int(before), "shares_20_sessions_later": int(before + window["signed"].sum()),
+                         "net_rupees": round(float((window["signed"] * (later - window["price"]) - window["fees"]).sum()))})
     table = pd.DataFrame(rows)
-    best, worst = table.nlargest(6, "saved_rupees"), table.nsmallest(6, "saved_rupees")
-    return {"about": "Hand-picked by size: the 6 sales that helped most and the 6 that hurt most. Always show the totals with them.",
-            "all_sales": len(table), "stock_was_lower_later": number((table["saved_rupees"] > 0).mean()),
-            "average_move_after": number(table["move_after"].mean()), "sum_saved_rupees": int(table["saved_rupees"].sum()),
-            "helped_most": best.to_dict("records"), "hurt_most": worst.to_dict("records")}
+    return {"about": "Hand-picked by net effect: the 6 cases that helped most and the 6 that hurt most. Always show the totals with them.",
+            "all_sales": len(table), "helped": number((table["net_rupees"] > 0).mean()), "stock_was_lower_later": number((table["move_after"] < 0).mean()),
+            "average_move_after": number(table["move_after"].mean()), "sum_net_rupees": int(table["net_rupees"].sum()),
+            "helped_most": table.nlargest(6, "net_rupees").to_dict("records"), "hurt_most": table.nsmallest(6, "net_rupees").to_dict("records")}
 
 
 def score_forward(data, config, start, end):

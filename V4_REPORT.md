@@ -55,7 +55,7 @@ It has no limit for the whole account any more. Its worst month was -9.1%, and 1
 
 ## 6. The X-ray
 
-Each file has seven parts: the answer in one line, levels, the plan with "what proves it wrong", why it moved, company numbers and news of today, the track record, and an honest line. The guide for the dashboard is `reports/xray/README.md`.
+Each file has seven parts: the answer in one line, levels, the plan with "what proves it wrong", why it moved, company numbers and news of today, the track record, and an honest line. The website shows them: run `python run.py app`.
 
 What I found today, with data until 24 December 2026:
 
@@ -72,6 +72,6 @@ Update the files, and write the next dated prediction, each evening after 7 PM:
 ## 7. What you must do
 
 1. **Submit before 7:00 PM IST today.** Nothing was pushed. The work is on the branch `v4`.
-2. **Connect the dashboard** to `reports/xray/`. Start with `index.json`.
+2. **Open the website** with `python run.py app` and click through every page.
 3. **Check the loss-limit question** in section 5.
 4. **Learn `DEFENSE_GUIDE.md`, section 0,** and record the video with `DEMO_SCRIPT.md`.

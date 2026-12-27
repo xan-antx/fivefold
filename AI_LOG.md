@@ -31,4 +31,7 @@ An AI assistant (Claude, in Claude Code) wrote the code, tests and documents fro
 | V4 | It misses 5 of 9 checks written down first. | Reported, not tuned. |
 | X-ray news | Yahoo gave news about Japan's SBI for State Bank of India. | A headline is shown only if it names the company. |
 | X-ray wording | The text said "about as well" for 0.0% against +1.5%. | The sentence now shows both numbers. |
+| Demo example | The AI proposed ICICI Bank before the 2020 crash: half was sold, and the price fell 37%. It had missed that part was bought back three days later. | Every case is now counted with all later transactions. The helpful share fell from 44% to 30%. The website lists each transaction. |
+| Website | The first design looked like a standard dark dashboard. The student rejected it, together with the version names and the words "honest" and "trust". | A formal site with one product, one volatility measure, and Methodology and Disclosures. |
+| Website data | One missing Nifty value broke two pages, and the first test did not notice. | Fixed, and the test now reads the data as strictly as a browser. |
 | Dashboard | A new V1 against V2 screen was drafted. | Dropped at the student's request. The dashboard is being rebuilt separately. |

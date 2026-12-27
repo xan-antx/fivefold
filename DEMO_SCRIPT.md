@@ -1,31 +1,24 @@
 # Demo script, 2 minutes
 
-It is built around the X-ray. Check the "Show" lines against your new dashboard before recording. The spoken numbers are from data until 24 December 2026. Run `xray` again and check them if you record later.
+**Before recording:** run `.venv\Scripts\python run.py app`, open http://localhost:8700, and use a window about 1360 pixels wide. Click **Historical review** once, so that it is loaded, then go back to **Coverage**. The numbers are from data until 24 December 2026. If you update the data, check them again.
 
-**0:00 Show: the list of ten stocks**
+| Time | Click | Say |
+| --- | --- | --- |
+| 0:00 | Coverage | "Fivefold covers ten leading Indian companies. Every week it publishes three things for each one: a position, the price at which that position is cut, and what happened in comparable weeks since 2010." |
+| 0:15 | Historical review. HDFC Bank, 27 February 2020 is already chosen | "Let me show you why the second one matters. This is HDFC Bank on 27 February 2020. The price is 559 rupees. The page has loaded nothing after this day. Fivefold keeps the position, but it has already written down its risk level: 545 rupees." |
+| 0:35 | **Show the outcome** | *Stay silent while the line is drawn.* |
+| 0:42 | Point at the transactions | "The next day the level was reached and half was sold. One month later the price was 25 percent lower. Every transaction is listed here, also the purchases that went wrong. In the end the holding was 36 percent smaller. Fivefold did not predict the crash. It had already decided what to do." |
+| 1:02 | Scroll to "Selected cases" | "This case is one of the best. Across 566 such sales, the sale improved the result in only 30 percent. So we publish the cases where it hurt, next to the ones where it helped." |
+| 1:15 | Coverage, State Bank of India. Scroll to "Portfolio value" | "Now today. State Bank of India: increase. For a portfolio of 10 lakh that is 82 shares, and if the risk level is reached the loss is about 6,200 rupees. You know that before you buy." |
+| 1:32 | Scroll to "Comparable weeks" | "Each mark is a real week when State Bank was in this position. There are 154. The difference from other weeks is not statistically significant, and the page says so." |
+| 1:45 | Performance | "Over 17 years the largest decline was 20 percent, against 34 for holding the same companies. The return was also lower. And from today, every view is registered before the market opens, so anyone can check it. Thank you." |
 
-> "This is Fivefold: an X-ray for ten of India's best known stocks. Pick one, and in a few seconds you see what to do, why, and how often that has worked before."
+## If a judge asks
 
-**0:15 Show: SBIN, the answer and the levels**
-
-> "State Bank of India. The answer is: add, from 6 percent of the account towards 9. Below it are the levels: support, resistance, and how much the stock usually moves in a day."
-
-**0:35 Show: the plan, "What proves it wrong"**
-
-> "Every plan says what would prove it wrong. If SBIN touches 1,016 rupees, we sell half. Not everything, because our tests showed that selling everything in a dip and buying back higher was the most expensive mistake."
-
-**0:55 Show: why it moved**
-
-> "It also explains the big moves. On 16 December the stock fell 4 percent while the Nifty fell less than 1. So that was about the bank, not the market."
-
-**1:10 Show: the track record**
-
-> "This is the part I am most proud of. It looked like this in 154 weeks since 2010. After those weeks the average month was flat, against plus 1.5 percent normally. So the tool says: no clear edge. It does not pretend to know."
-
-**1:30 Show: the results of V4 against holding**
-
-> "We tested the rules on 17 years, with all costs. They fall less than simply holding: 20 percent instead of 34 in our longest test. They also earn less. You see both on the same screen."
-
-**1:50 Close**
-
-> "And from today, every prediction is saved before the market opens. So you never have to trust us. You can check. Thank you."
+| Question | Answer |
+| --- | --- |
+| Does it beat holding the shares? | "No. It gives smaller declines and a lower return. Both are on the Performance page." |
+| Can you guarantee a profit? | "No. Nobody can. We show the loss before you buy." |
+| Was this tested on data you had never seen? | "The rules were completed after studying 2010 to 2026. So the independent evidence starts with the views we publish from 28 December 2026." |
+| Why does it buy again after a sale? | "The weekly rule restores the holding when the price closes back above the level. In a fast crash that cost money. You can see it in the list." |
+| Is there AI in it? | "No AI model decides. Five written rules do. An AI assistant helped to write the code, see `AI_LOG.md`." |

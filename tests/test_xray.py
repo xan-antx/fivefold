@@ -69,5 +69,14 @@ def test_xray_of_a_past_day_never_contains_the_future():
 
 def test_broken_levels_show_help_and_harm():
     moments = xray.broken_levels()
-    assert moments["helped_most"][0]["saved_rupees"] > 0 > moments["hurt_most"][0]["saved_rupees"]
-    assert moments["all_sales"] > 500 and 0 < moments["stock_was_lower_later"] < 1
+    assert moments["helped_most"][0]["net_rupees"] > 0 > moments["hurt_most"][0]["net_rupees"]
+    assert moments["all_sales"] > 500 and 0 < moments["helped"] < 1
+
+
+def test_buying_back_is_counted_against_the_rule():
+    """ICICI Bank was half sold on 28 February 2020, but some was bought back before the crash."""
+    rows = [row for name in ("helped_most", "hurt_most") for row in xray.broken_levels()[name]]
+    for row in rows:
+        simple = (row["shares_before"] - row["shares_20_sessions_later"]) * (row["sold_at"] - row["price_20_sessions_later"])
+        if row["shares_20_sessions_later"] >= row["shares_before"]:
+            assert simple <= 0 or row["net_rupees"] < simple + 1

@@ -19,7 +19,7 @@ proofs    run the six proofs on 2016 to 2023
 final     run the unseen test. It works only once
 report    write BACKTEST_REPORT.md and reports/ from the saved results
 today     download fresh data to data/live and print the latest cards (needs the internet)
-app       open the dashboard
+app       open the Fivefold website at http://localhost:8700
 all       check, test, both versions' backtests and proofs, and report. Offline; never repeats a final test
 """
 import hashlib
@@ -58,8 +58,9 @@ def check():
 
 
 def test():
-    """Runs the dashboard tests and all other tests at the same time, to save time."""
-    groups = (["--ignore=tests/test_app.py"], ["tests/test_app.py"])
+    """Runs two groups of tests at the same time, to save time."""
+    slow = ["tests/test_xray.py", "tests/test_website.py", "tests/test_v4.py", "tests/test_proofs.py"]
+    groups = ([f"--ignore={path}" for path in slow], slow)
     running = [subprocess.Popen([sys.executable, "-m", "pytest", "-q", *group], cwd=ROOT, text=True,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT) for group in groups]
     outputs = [process.communicate()[0] for process in running]
@@ -327,7 +328,8 @@ def today():
 
 
 def app():
-    subprocess.run([sys.executable, "-m", "streamlit", "run", str(ROOT / "app.py")], cwd=ROOT)
+    from website.server import run
+    run()
 
 
 def everything():

@@ -1,4 +1,4 @@
-# X-ray files for the dashboard
+# X-ray files for the website
 
 Made by `python run.py xray`. One file per stock, plus `index.json` with the short list for the home screen. Run it each evening after 7 PM. Money is in rupees. Shares and returns are parts of one: 0.09 means 9%. `null` means "not known", so show "not available".
 
@@ -18,4 +18,4 @@ Made by `python run.py xray`. One file per stock, plus `index.json` with the sho
 
 Please keep: the date `uses_data_until`, the honest line, and "A learning project, not investment advice".
 
-`moments.json` lists the 6 half-sales that helped most and the 6 that hurt most, with the totals of all of them. For the X-ray of any past day from 2016 on, call `make_pages(end="2020-02-27", with_company=False)` in `src/fivefold/xray.py`. It loads nothing after that day. The plan for the screens is `FRONTEND_BRIEF.md`.
+`moments.json` lists the 6 half-sales that helped most and the 6 that hurt most, with the totals of all of them. `net_rupees` also counts every later purchase and sale in the next 20 sessions. For the X-ray of any past day from 2016 on, call `make_pages(end="2020-02-27", with_company=False)` in `src/fivefold/xray.py`. It loads nothing after that day.

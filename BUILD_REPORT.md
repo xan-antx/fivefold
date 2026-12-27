@@ -69,7 +69,7 @@ The 4 × ATR stop was chosen from four cases on 2016-2021 only, by the highest C
 | Changes A, B and C | Done as planned | 22 new tests, most with hand-worked numbers |
 | Choice | Done as planned | Rules committed first, then applied by code |
 | Freeze and fresh test | Done, one data fix in between | See section 6 |
-| Dashboard | Skipped, at your request | `app.py` is unchanged and shows V1 |
+| Dashboard | Replaced later | The website is in `website/`, see `V4_REPORT.md` |
 | Results as files | Done | `reports/`, start with `results.csv` |
 
 ## 6. What was improvised, and what went wrong

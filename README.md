@@ -66,7 +66,7 @@ python3 -m venv .venv
 .venv/bin/python run.py app
 ```
 
-`all` works offline from the saved data. The dashboard opens at http://localhost:8501. It still shows V1 only.
+`all` works offline from the saved data. `app` opens the website at http://localhost:8700.
 
 ## Commands
 
@@ -91,7 +91,7 @@ python3 -m venv .venv
 | `python run.py forward` | Writes dated predictions for the next open and scores the forward test |
 | `python run.py report` | Writes `BACKTEST_REPORT.md` and `reports/` |
 | `python run.py today` | Downloads fresh data to `data/live` and prints the latest V3 cards |
-| `python run.py app` | Opens the dashboard |
+| `python run.py app` | Opens the website at http://localhost:8700 |
 | `python run.py all` | check, test, both versions' backtests and proofs, report |
 
 ## How it works
@@ -114,6 +114,7 @@ The V1 settings are in `config.yaml`, with a frozen copy in `config_frozen.yaml`
 | `data/fresh/`, `data/old/` | The same for the ten new stocks, and for 2008-2015 |
 | `data/rates/`, `data/calendar/` | RBI repo rate history with its source, and the last trading day of each week |
 | `results/` | Every number used in the reports. V2 is in `results/v2/` |
+| `website/` | The website: a small server in plain Python, one page, one style sheet and one script |
 | `reports/` | All V1 and V2 results as plain CSV and JSON files |
 | `tools/` | The three stop settings we tried, the V1 diagnosis, and the real examples used in the guides |
 
