@@ -8,7 +8,8 @@ Read `BUILD_PROMPT.md` (exact rules), `FIVEFOLD_PLAN.md` (idea) and `PROGRESS.md
 - V1 is frozen in `config_frozen.yaml` (tag `v1-final`), V2 (tag `v2-final`) in `config_v2_frozen.yaml`, V3 in `config_v3_frozen.yaml`. Do not change rules because of a 2024-2026 result.
 - `python run.py v2-final` has run once, like `final`. Never delete `results/v2/fresh_stocks/` to run it again.
 - `python run.py old-final` has run once. Never delete `results/v3/old/` to run it again.
-- V4 lives in `v4.py` with `config_v4_frozen.yaml`. `xray.py` writes `reports/xray/`.
+- **The app uses the final rules:** `FINAL_RULES.md`, `config_final.yaml` (frozen) and `final.py`. V4 (`v4.py`, `config_v4_frozen.yaml`) holds the shared engine. `xray.py` writes `reports/xray/`.
+- `python run.py unseen-test` has run once. Never delete `results/final/unseen/` to run it again, and never change a rule because of it.
 - The only website is `website/`, a simple trading screen for normal people. Plain words only: buy, sell, hold, wait, shares, stop loss, target. No factors, weights or version names. The five agents and the backtest are only shown in Developer mode (`details.py`). They are fixed rules, never call them AI.
 - `orders.py` makes every order. The website and `telegram.py` both use it, so they never disagree. Never send a real Telegram message from a test.
 - Files in `forward/` are dated predictions. Never edit or delete them.

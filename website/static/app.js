@@ -8,9 +8,9 @@ const when = (day) => new Date(`${day}T00:00:00`).toLocaleDateString("en-GB", { 
 const many = (n) => `${n.toLocaleString("en-IN")} share${n === 1 ? "" : "s"}`;
 
 // What the person told us. It stays in this browser.
-const me = Object.assign({ money: 100000, holdings: {} }, JSON.parse(localStorage.getItem("fivefold") ?? "{}"));
+const me = Object.assign({ money: 100000, holdings: {}, booked: {} }, JSON.parse(localStorage.getItem("fivefold") ?? "{}"));
 const save = () => localStorage.setItem("fivefold", JSON.stringify(me));
-const mine = () => `money=${me.money}&hold=${Object.entries(me.holdings).map(([s, h]) => `${s}:${h.shares}:${h.paid}`).join(",")}`;
+const mine = () => `money=${me.money}&hold=${Object.entries(me.holdings).map(([s, h]) => `${s}:${h.shares}:${h.paid}:${h.since ?? ""}`).join(",")}&booked=${Object.entries(me.booked).map((x) => x.join(":")).join(",")}`;  // booked: profit or loss of sold shares, by month
 let day, chosen, range = 125;
 
 async function get(path) {
@@ -107,7 +107,7 @@ function spark(values, up) {
 function todayPage() {
   const count = (a) => day.orders.filter((o) => o.action === a).length, say = [["BUY", "to buy"], ["SELL", "to sell"], ["HOLD", "to hold"], ["WAIT", "to wait for"]].filter(([a]) => count(a)).map(([a, t]) => `${count(a)} ${t}`);
   main.className = "scroll";
-  main.innerHTML = `<div class="page wide"><h1>Today: ${say.join(", ")}</h1><p class="soft">Orders for the next market day. Open a stock to see why.</p>
+  main.innerHTML = `<div class="page wide">${day.limits.stop_buying ? `<p class="problem alarm"><b>Stop buying.</b> ${esc(day.limits.stop_buying)}</p>` : ""}<h1>Today: ${say.join(", ")}</h1><p class="soft">Orders for the next market day. Open a stock to see why.</p>
     <div class="scroller"><table class="orders"><thead><tr><th>Stock</th><th>Order</th><th>Price</th><th>Last 30 days</th><th>Stop loss</th><th>Target</th><th>Hold till</th><th>You could lose</th><th>You could make</th></tr></thead><tbody>
     ${day.orders.map((o) => `<tr data-open="${o.stock}"><td><a href="#/stock/${o.stock}"><b>${esc(o.name)}</b></a></td>
       <td data-label="Order"><span class="tag ${o.action}">${o.action}</span><small>${o.shares ? many(o.shares) : o.held ? `you own ${o.held}` : "&nbsp;"}</small></td>
@@ -164,29 +164,42 @@ function growthChart(box, d) {
 }
 
 function developerPanel(o, d) {
-  const a = d.agents, w = d.all, lakh = (n) => `₹${(n / 100000).toFixed(1)} lakh`, parts = a.steps.filter((x) => x.add).map((x, i) => (i ? `${x.add > 0 ? "+" : "−"} ${Math.abs(x.add)}%` : `${x.add}%`)), half = a.steps.at(-1).times < 1;
-  const effect = (x) => (x.times !== undefined ? `× ${x.times}` : x.add ? `${x.add > 0 ? "+" : "−"}${Math.abs(x.add)}%` : "0%");
-  const result = a.action === "WAIT" && a.held === 0 ? "You own none, and it is below its stop loss. So the order is: wait." : a.held ? `You own ${a.held}. So the order is: ${a.action.toLowerCase()}${a.order_shares ? ` ${many(a.order_shares)}` : ""}.` : `You own none. So the order is: buy ${many(a.order_shares)}.`;
-  const box = $("developer");
-  box.innerHTML = `<section class="lab"><h2>How this order was made: 5 agents</h2><p class="soft">Each agent is one fixed rule in the code. None of them is an AI, so the same prices always give the same order. Decided on ${when(a.decided_on)}.</p>
-    <ol class="agents">${a.steps.map((x) => `<li class="${x.add || (x.times !== undefined && x.times < 1) ? "on" : ""}"><h3>${x.name}</h3><p class="soft small">${esc(x.looks_at)}</p><p>${esc(x.sees)}</p><p class="says"><b>${effect(x)}</b> ${esc(x.says)}</p></li>`).join("")}</ol>
-    <p class="sum"><span>${!half && parts.length === 1 ? "" : `${half && parts.length > 1 ? `(${parts.join(" ")})` : parts.join(" ")}${half ? ` × ${a.steps.at(-1).times}` : ""} = `}<b>${a.share}% of your capital</b></span><span>${a.share}% of ${rs(me.money)} = <b>${rs(a.rupees)}</b></span><span>${rs(a.rupees)} ÷ ${rs(a.price, 2)} = <b>${many(a.shares)}</b></span></p><p>${result}</p>
-    <h2>Backtest: ₹10 lakh since January 2010</h2><p class="soft">The same rules on past prices, with all taxes and costs (${lakh(w.costs)} in total).</p>
+  const a = d.agents, w = d.all, u = w.unseen, lakh = (n) => `₹${(n / 100000).toFixed(1)} lakh`, sign = (n) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}%`, votes = a.steps.filter((x) => x.add);
+  const added = `${a.start}%${votes.map((x) => ` ${x.add > 0 ? "+" : "−"} ${Math.abs(x.add)}%`).join("")}`, sum = votes.length || a.halved ? `${a.halved && votes.length ? `(${added})` : added}${a.halved ? ` × ${a.half}` : ""} = ` : "";
+  const result = a.action === "WAIT" ? `You own none. ${esc(a.why)} So the order is: wait.` : a.held ? `You own ${a.held}. So the order is: ${a.action.toLowerCase()}${a.order_shares ? ` ${many(a.order_shares)}` : ""}.` : `You own none. So the order is: buy ${many(a.order_shares)}.${a.order_shares < a.shares ? " That is fewer, because one trade may not risk more than 1% of your capital." : ""}`;
+  const row = (name, x) => `<tr><td>${name}</td><td>${pct(x.total_return, 1)}</td><td>${pct(-x.max_drawdown, 1)}</td></tr>`, effects = (rows) => rows.map((x) => `<tr><td>${x.agent}</td>${w.periods.map((p) => `<td class="${tone(x[p.period])}">${pct(x[p.period], 1).replace("%", "")}</td>`).join("")}</tr>`).join("");
+  $("developer").innerHTML = `<section class="lab"><h2>How this order was made: 5 agents, one vote each</h2><p class="soft">Every stock starts with ${a.start}% of the capital. Each vote adds or takes away 1%. The agents are fixed rules, not AI, so the same prices always give the same order. Decided on ${when(a.decided_on)}.</p>
+    <ol class="agents">${a.steps.map((x) => `<li class="${x.add ? "on" : ""}"><h3>${x.name}</h3><p class="soft small">${esc(x.looks_at)}</p><p>${esc(x.sees)}</p><p class="says"><b>${sign(x.add)}</b> ${esc(x.says)}</p></li>`).join("")}</ol>
+    <p>Then the stop loss is checked: the price is ${a.stopped ? "below" : "above"} ${rs(a.stop, 2)}, so ${a.stopped ? "only half is allowed" : "the full amount is allowed"}.${a.safety ? ` A safety limit is reached${a.stopped ? " too" : ", so only half is allowed"}.` : ""}</p>
+    <p class="sum"><span>${sum}<b>${a.share}% of your capital</b></span><span>${a.share}% of ${rs(me.money)} = <b>${rs(a.rupees)}</b></span><span>${rs(a.rupees)} ÷ ${rs(a.price, 2)} = <b>${many(a.shares)}</b></span></p><p>${result}</p>
+    <h2>Unseen test: ten other stocks, run once</h2><p class="soft">The rules were frozen first. Then they ran one time on ten stocks that these rules had never seen, from January 2024 to December 2026.</p>
+    <div class="pair"><div class="scroller"><table><thead><tr><th></th><th>Return</th><th>Largest fall</th></tr></thead><tbody>${row("Fivefold", u.strategy)}${row("Keeping the ten stocks", u.buy_and_hold)}${row("Nifty 50", u.nifty)}</tbody></table></div>
+      <div><ul class="checks">${Object.entries(u.checks).map(([name, ok]) => `<li><b class="${ok ? "up" : "down"}">${ok ? "Yes" : "No"}</b> ${esc(name[0].toUpperCase() + name.slice(1))}</li>`).join("")}</ul><p class="small soft">These four checks were written down before the test. Run on ${when(u.run_at.slice(0, 10))}, version ${esc(u.commit)}.</p></div></div>
+    <h2>Backtest: ₹10 lakh since January 2010</h2><p class="soft">Your ten stocks, with all taxes and costs (${lakh(w.costs)} in total).</p>
     <dl class="sums"><div><dt>Fivefold</dt><dd>${lakh(w.final.strategy)}</dd></div><div><dt>Keeping the ten stocks</dt><dd>${lakh(w.final.buy_and_hold)}</dd></div><div><dt>Largest fall, Fivefold</dt><dd>${pct(w.largest_fall.strategy, 0)}</dd></div><div><dt>Largest fall, keeping</dt><dd>${pct(w.largest_fall.buy_and_hold, 0)}</dd></div></dl><div id="growth"></div>
-    <div class="pair"><div><h3>All ten stocks</h3><div class="scroller"><table><thead><tr><th>Years</th><th>Fivefold</th><th>Keeping</th><th>Fall</th><th>Fall, keeping</th></tr></thead><tbody>${w.periods.map((p) => `<tr><td>${p.period}</td><td>${pct(p.strategy.total_return, 0)}</td><td>${pct(p.buy_and_hold.total_return, 0)}</td><td>${pct(-p.strategy.max_drawdown, 0)}</td><td>${pct(-p.buy_and_hold.max_drawdown, 0)}</td></tr>`).join("")}</tbody></table></div></div>
-      <div><h3>Only ${esc(o.name)}</h3><div class="scroller"><table><thead><tr><th>Years</th><th>Buys</th><th>Sales</th><th>Profit, Fivefold</th><th>Keeping ₹1 lakh of it</th></tr></thead><tbody>${d.stock.periods.map((p) => `<tr><td>${p.period}</td><td>${p.buys}</td><td>${p.sales}</td><td class="${tone(p.profit)}">${rs(p.profit)}</td><td class="${tone(p.keeping)}">${rs(p.keeping)}</td></tr>`).join("")}</tbody></table></div></div></div>
-    <div class="pair"><div><h3>What each agent added to the return, in points</h3><div class="scroller"><table><thead><tr><th>Agent</th>${w.periods.map((p) => `<th>${p.period}</th>`).join("")}</tr></thead><tbody>${w.added.map((x) => `<tr><td>${x.agent}</td>${w.periods.map((p) => `<td class="${tone(x[p.period])}">${pct(x[p.period], 1).replace("%", "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="small soft">Measured by switching one agent off. The Risk agent costs return, because it sells in dips. In exchange, the largest fall is smaller.</p></div>
+    <div class="pair"><div><h3>All ten stocks</h3><div class="scroller"><table><thead><tr><th>Years</th><th>Fivefold</th><th>Keeping</th><th>Fall</th><th>Fall, keeping</th><th>Won</th></tr></thead><tbody>${w.periods.map((p) => `<tr><td>${p.period}</td><td>${pct(p.strategy.total_return, 0)}</td><td>${pct(p.buy_and_hold.total_return, 0)}</td><td>${pct(-p.strategy.max_drawdown, 0)}</td><td>${pct(-p.buy_and_hold.max_drawdown, 0)}</td><td>${Math.round(p.win_rate * 100)}%</td></tr>`).join("")}</tbody></table></div></div>
+      <div><h3>Targets and limits</h3><div class="scroller"><table><thead><tr><th>Years</th><th>Months at +1.5%</th><th>Overall limit hit</th><th>Largest planned loss</th></tr></thead><tbody>${w.periods.map((p) => `<tr><td>${p.period}</td><td>${p.target_months} of ${p.months}</td><td>${p.safety === 1 ? "once" : `${p.safety} times`}</td><td>${(p.planned_loss * 100).toFixed(1)}%</td></tr>`).join("")}</tbody></table></div></div></div>
+    <div class="pair"><div><h3>Did each agent help? Points of return</h3><div class="scroller"><table><thead><tr><th>Agent</th>${w.periods.map((p) => `<th>${p.period}</th>`).join("")}</tr></thead><tbody>${effects(w.added)}</tbody></table></div><p class="small soft">Measured by switching one agent off. Plus means it helped.</p></div>
+      <div><h3>Did the safety rules help? Points</h3><div class="scroller"><table><thead><tr><th>Rule</th>${w.periods.map((p) => `<th>${p.period}</th>`).join("")}</tr></thead><tbody>${effects(w.limits_cost)}</tbody></table></div><p class="small soft">Plus means more return, or a smaller fall. The overall limit did not make the falls smaller. It sold after the fall and missed a part of the recovery.</p></div></div>
+    <div class="pair"><div><h3>Only ${esc(o.name)}</h3><div class="scroller"><table><thead><tr><th>Years</th><th>Buys</th><th>Sales</th><th>Profit, Fivefold</th><th>Keeping ₹1 lakh of it</th></tr></thead><tbody>${d.stock.periods.map((p) => `<tr><td>${p.period}</td><td>${p.buys}</td><td>${p.sales}</td><td class="${tone(p.profit)}">${rs(p.profit)}</td><td class="${tone(p.keeping)}">${rs(p.keeping)}</td></tr>`).join("")}</tbody></table></div></div>
       <div><h3>Last trades in ${esc(o.name)}</h3><div class="scroller"><table><thead><tr><th>Date</th><th>Trade</th><th>Shares</th><th>Price</th></tr></thead><tbody>${d.stock.trades.slice(-6).reverse().map((t) => `<tr><td>${when(t.date)}</td><td class="${t.side === "buy" ? "up" : "down"}">${t.side === "buy" ? "Buy" : t.stopped ? "Sell half, stop loss" : "Sell some"}</td><td>${t.shares}</td><td>${rs(t.price, 2)}</td></tr>`).join("")}</tbody></table></div><p class="small soft">For a test account of ₹10 lakh. The arrows on the chart are these trades.</p></div></div>
-    <p class="small soft">Checked: hiding all later prices on ${w.future_check.dates} random days changed ${w.future_check.passed ? "no earlier order" : "some orders"}. The rules were finished after studying these same years, and the ten stocks were chosen today, so real results can be worse.</p></section>`;
+    <p class="small soft">Checked: hiding all later prices on ${w.future_check.dates} random days changed ${w.future_check.passed ? "no earlier order" : "some orders"}. The rules were finished after studying your ten stocks since 2010, so that backtest is not proof. The unseen test used other stocks, but an older version had already run on them, and the years are the same.</p></section>`;
   growthChart($("growth"), w);
 }
 addEventListener("resize", () => shown?.());
+
+// The safety limit and the profit target of this person
+function limitsBox() {
+  const sold = Math.round(Object.values(me.booked).reduce((a, b) => a + b, 0)), l = day.limits, lost = Math.max(0, -l.profit_share), full = Math.min(1, lost / l.largest_loss), done = Math.max(0, Math.min(1, l.month_profit / l.month_target_rupees));
+  return `${l.stop_buying ? `<p class="problem alarm"><b>Stop buying.</b> ${esc(l.stop_buying)}</p>` : ""}<div class="limits"><div><h2>Safety limit</h2><p>${l.profit < 0 ? `You are down ${rs(-l.profit)}.` : "You are not losing money now."} At a total loss of <b>${rs(l.largest_loss_rupees)}</b> (${Math.round(l.largest_loss * 100)}% of your capital), stop buying. Each holding is then cut to half of its normal size.${sold ? ` Sold shares: ${rs(sold)}. <button type="button" class="link" data-again>Start counting again</button>` : ""}</p><div class="bar down-bar"><i style="width:${full * 100}%"></i></div></div>
+    <div><h2>Target for this month</h2><p>${l.month_profit >= l.month_target_rupees ? "Reached!" : `You are at <b>${rs(l.month_profit)}</b> of ${rs(l.month_target_rupees)}`} (${(l.month_target * 100).toFixed(1)}% of your capital). A target is a goal, not a promise.</p><div class="bar up-bar"><i style="width:${done * 100}%"></i></div></div></div>`;
+}
 
 function minePage() {
   const own = day.orders.filter((o) => o.held), sum = (f) => own.reduce((t, o) => t + f(o), 0), paid = sum((o) => o.held * o.bought_at), now = sum((o) => o.held * o.price), risk = sum((o) => (o.stop ? o.held * (o.price - o.stop) : 0));
   main.className = "scroll";
   main.innerHTML = `<div class="page"><div class="top"><h1>My stocks</h1><button class="main-button" style="width:auto" data-do="add">Add shares I own</button></div>
-    ${own.length ? `<dl class="sums five"><div><dt><label for="capital">Total capital</label></dt><dd class="edit">₹<input id="capital" inputmode="numeric" autocomplete="off" value="${me.money.toLocaleString("en-IN")}"></dd></div><div><dt>Value now</dt><dd>${rs(now)}</dd></div><div><dt>Profit or loss</dt><dd class="${tone(now - paid)}">${rs(now - paid)} <span class="small">${pct(now / paid - 1)}</span></dd></div><div><dt>Lost if all stop losses hit</dt><dd class="down">${rs(-risk)}</dd></div><div><dt>Not invested</dt><dd>${rs(Math.max(0, me.money - paid))}</dd></div></dl>
+    ${own.length || Object.keys(me.booked).length ? limitsBox() : ""}${own.length ? `<dl class="sums five"><div><dt><label for="capital">Total capital</label></dt><dd class="edit">₹<input id="capital" inputmode="numeric" autocomplete="off" value="${me.money.toLocaleString("en-IN")}"></dd></div><div><dt>Value now</dt><dd>${rs(now)}</dd></div><div><dt>Profit or loss</dt><dd class="${tone(now - paid)}">${rs(now - paid)} <span class="small">${pct(now / paid - 1)}</span></dd></div><div><dt>Lost if all stop losses hit</dt><dd class="down">${rs(-risk)}</dd></div><div><dt>Not invested</dt><dd>${rs(Math.max(0, me.money - paid))}</dd></div></dl>
     <div class="scroller"><table class="own"><thead><tr><th>Stock</th><th>Shares</th><th>You paid</th><th>Price now</th><th>Profit or loss</th><th>Stop loss</th><th>Target</th><th>Hold till</th><th>Today</th></tr></thead><tbody>${own.map((o) => `<tr><td><a href="#/stock/${o.stock}"><b>${esc(o.name)}</b></a></td><td data-label="Shares">${o.held}</td><td data-label="You paid">${rs(o.bought_at, 2)}</td><td data-label="Price now">${rs(o.price, 2)}</td><td data-label="Profit or loss" class="${tone(o.profit)}">${rs(o.profit)}<small>${pct(o.profit_share)}</small></td><td data-label="Stop loss">${o.stop ? rs(o.stop, 2) : "Already hit"}</td><td data-label="Target">${o.target ? rs(o.target, 2) : "–"}</td><td data-label="Hold till">${o.hold_till ? when(o.hold_till) : "–"}</td><td data-label="Today"><span class="tag ${o.action}">${o.action}</span>${o.shares ? `<small>${many(o.shares)}</small>` : ""}</td></tr>`).join("")}</tbody></table></div>`
     : `<div class="empty" style="margin-top:20px"><h2>You have not added any shares yet</h2><p class="soft">Buy something from Today and press “I bought this”, or add shares you already own.</p><a class="main-button" style="text-decoration:none" href="#/">See today's orders</a></div>`}</div>`;
 }
@@ -201,33 +214,39 @@ async function telegramPage() {
 }
 
 async function howPage() {
-  const d = await get("past"), lakh = (n) => `₹${(n / 100000).toFixed(1)} lakh`;
+  const d = await get("past"), lakh = (n) => `₹${(n / 100000).toFixed(1)} lakh`, u = d.unseen;
   main.className = "scroll";
   main.innerHTML = `<div class="page text"><h1>How it works</h1>
-    <h2>The rules</h2><p>Fivefold follows ten large Indian stocks. Your money is split between them, about 9% in each. You get a buy order when a stock is above its stop loss and you own too little of it.</p>
-    <p>The stop loss is about four normal days of movement below the highest price since buying. It only moves up. If the price touches it, you sell half. You buy again when a week ends above it.</p>
+    <h2>How an order is made</h2><p>Fivefold follows ten large Indian stocks. Each one starts with 9% of your capital. Five agents then vote: Trend, Dip, Strength, Delivery and Volatility. Each vote adds or takes away 1%. Open a stock and press Developer mode to see every vote.</p>
+    <h2>How you get out</h2><p>The stop loss is about four normal days of movement below the highest price since buying. It only moves up. If the price touches it, you sell half. You buy again when a week ends above it.</p>
     <p>The target is twice as far away as the stop loss. It is a suggestion for taking profit. The results below do not sell at the target.</p>
-    <h2>What it did in the past</h2><div class="scroller"><table><thead><tr><th>Years</th><th>Fivefold</th><th>Largest fall</th><th>Just keeping the ten stocks</th><th>Largest fall</th></tr></thead><tbody>${d.periods.map((p) => `<tr><td>${p.period}</td><td>${pct(p.strategy.total_return, 0)}</td><td>${pct(-p.strategy.max_drawdown, 0)}</td><td>${pct(p.buy_and_hold.total_return, 0)}</td><td>${pct(-p.buy_and_hold.max_drawdown, 0)}</td></tr>`).join("")}</tbody></table></div>
-    <p>₹10 lakh in 2010 became ${lakh(d.value.V4)} with these rules, and ${lakh(d.value["Same ten stocks, held"])} by just keeping the same ten stocks. The rules fell less, but also earned less. All costs are included.</p>
-    <h2>Please know</h2><p>We finished the rules after looking at these same years, and we chose the ten stocks today. So the future can be worse. No one can promise a profit. A price can also open below your stop loss, and then you lose more than shown.</p>
-    <p>Prices are from the last market close, not live. Check the price with your broker before you order. Your money and shares are saved only in this browser.</p></div>`;
+    <h2>Your safety limits</h2><p>One trade never plans to lose more than 1% of your capital. If your total loss reaches 12% of your capital, stop buying. Each holding is then cut to half of its normal size. Shares you sold still count. The goal for a month is +1.5%.</p>
+    <h2>What it did in the past</h2><div class="scroller"><table><thead><tr><th>Test</th><th>Fivefold</th><th>Largest fall</th><th>Just keeping the stocks</th><th>Largest fall</th></tr></thead><tbody>${[...d.periods.map((p) => [`Your ten stocks, ${p.period}`, p]), ["Unseen: ten other stocks, 2024-2026", u]].map(([name, p]) => `<tr><td>${name}</td><td>${pct(p.strategy.total_return, 0)}</td><td>${pct(-p.strategy.max_drawdown, 0)}</td><td>${pct(p.buy_and_hold.total_return, 0)}</td><td>${pct(-p.buy_and_hold.max_drawdown, 0)}</td></tr>`).join("")}</tbody></table></div>
+    <p>₹10 lakh in 2010 became ${lakh(d.final.strategy)} with these rules, and ${lakh(d.final.buy_and_hold)} by just keeping the same ten stocks. The rules earned less. The largest fall was ${Math.round(-d.largest_fall.strategy * 100)}%, against ${Math.round(-d.largest_fall.buy_and_hold * 100)}%. All costs are included.</p>
+    <h2>Please know</h2><p>We finished the rules after looking at your ten stocks since 2010, and we chose these stocks today. So the future can be worse. No one can promise a profit. A price can also open below your stop loss, and then you lose more than shown.</p>
+    <p>Prices are from the last market close, not live. Check the price with your broker before you order. Your capital and shares are saved only in this browser.</p></div>`;
 }
 
 // Adding and changing shares ------------------------------------------------------------------------
+const today = () => new Date().toLocaleDateString("en-CA");  // like 2026-12-28
 function askShares(o, kind) {
   const held = me.holdings[o?.stock], title = { bought: "I bought", sold: "I sold", edit: "What I own", add: "Shares I own" }[kind];
   const shares = kind === "edit" ? held?.shares ?? "" : kind === "add" ? "" : o.shares, paid = kind === "edit" ? held?.paid ?? "" : kind === "add" ? "" : o.price;
   ask.innerHTML = `<form><h2>${title}${o ? `: ${esc(o.name)}` : ""}</h2>${o ? "" : `<label>Stock<select name="stock">${[...day.orders].sort((a, b) => a.name.localeCompare(b.name)).map((x) => `<option value="${x.stock}">${esc(x.name)}</option>`).join("")}</select></label>`}
-    <div class="two"><label>Shares<input name="shares" type="number" min="${kind === "edit" ? 0 : 1}" step="1" required value="${shares}"></label>${kind === "sold" ? "" : `<label>Price for one share<input name="paid" type="number" min="0.05" step="0.05" required value="${paid}"></label>`}</div>
+    <div class="two"><label>Shares<input name="shares" type="number" min="${kind === "edit" ? 0 : 1}" step="1" ${kind === "sold" ? `max="${held.shares}"` : ""} required value="${shares}"></label>${`<label>Price for one share<input name="paid" type="number" min="0.05" step="0.05" required value="${paid}"></label>`}</div>${kind === "sold" ? "" : `<label>Bought on<input name="since" type="date" required max="${today()}" value="${(kind === "edit" && held?.since) || today()}"></label>`}
     <button class="main-button ${kind === "bought" ? "buy" : kind === "sold" ? "sell" : ""}">Save</button><button type="button" class="link" data-close>Cancel</button></form>`;
   ask.showModal();
   ask.querySelector("[data-close]").onclick = () => ask.close();
   ask.querySelector("form").onsubmit = async (e) => {
     e.preventDefault();
     const code = o?.stock ?? e.target.stock.value, n = Number(e.target.shares.value), at = Number(e.target.paid?.value), old = me.holdings[code] ?? { shares: 0, paid: 0 };
-    if (kind === "bought" || kind === "add") me.holdings[code] = { shares: old.shares + n, paid: Number(((old.shares * old.paid + n * at) / (old.shares + n)).toFixed(2)) };
-    else if (kind === "sold") me.holdings[code] = { ...old, shares: old.shares - n };
-    else me.holdings[code] = { shares: n, paid: at };
+    if (kind === "bought" || kind === "add") me.holdings[code] = { shares: old.shares + n, paid: Number(((old.shares * old.paid + n * at) / (old.shares + n)).toFixed(2)), since: old.shares ? old.since : e.target.since.value };
+    else if (kind === "sold") {
+      const month = today().slice(0, 7);
+      me.booked[month] = Number(((me.booked[month] ?? 0) + n * (at - old.paid)).toFixed(2));
+      me.holdings[code] = { ...old, shares: old.shares - n };
+    }
+    else me.holdings[code] = { shares: n, paid: at, since: e.target.since.value };
     if (me.holdings[code].shares <= 0) delete me.holdings[code];
     save(); ask.close(); await loadDay(); show();
   };
@@ -238,6 +257,7 @@ document.addEventListener("click", (e) => {
   if (at("open") && !e.target.closest("a")) location.hash = `#/stock/${at("open")}`;
   if (at("range")) { range = Number(at("range")); document.querySelectorAll("[data-range]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.range === String(range))); shown?.(); }
   if (e.target.closest("[data-dev]")) { developer = !developer; localStorage.setItem("developer", developer ? "on" : "off"); stockPage(chosen).then(() => developer && $("developer")?.scrollIntoView({ behavior: "smooth" })); }
+  if (e.target.closest("[data-again]")) { me.booked = {}; save(); loadDay().then(show); }
   if (at("do")) askShares(at("do") === "add" ? null : day.orders.find((o) => o.stock === chosen), at("do"));
 });
 $("money").addEventListener("submit", (e) => { e.preventDefault(); $("amount").blur(); });

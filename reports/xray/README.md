@@ -6,7 +6,7 @@ Made by `python run.py xray`. One file per stock, plus `index.json` with the sho
 | --- | --- |
 | `1_answer` | The big line on top. `action` is ADD, KEEP or REDUCE |
 | `2_levels` | A price ladder: `resistance` above the price, `support` below. `distance` is from the last close. Also the usual daily move |
-| `3_plan` | The place now and the place wanted, `reasons`, and the box "What proves it wrong". If `level_broken` is true, only half is held |
+| `3_plan` | The place now and the place wanted, the five `votes` (-1, 0 or 1), and the box "What proves it wrong". If `level_broken` is true, only half is held |
 | `4_why_it_moved` | Returns next to the Nifty, and the three largest moves with `in_words` |
 | `5_company_today` | Company numbers and headlines, with source and time. Label it "Information only. It does not vote" |
 | `6_track_record` | "When it looked like this before": how many similar weeks, how often it rose, the average, the worst and the best, next to an ordinary week |

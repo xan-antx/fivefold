@@ -136,18 +136,22 @@ code { background: var(--side); border: 1px solid var(--line); border-radius: 4p
 
 dialog { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 12px; padding: 24px; width: min(400px, 100% - 32px); box-shadow: 0 16px 60px rgb(19 23 34 / .28); }
 dialog::backdrop { background: rgb(19 23 34 / .45); }
-dialog form { display: grid; gap: 14px; }
+dialog form { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
 dialog label { display: grid; gap: 4px; font-size: 13px; color: var(--soft); }
-dialog input, dialog select { font: inherit; border: 1px solid var(--edge); border-radius: 6px; padding: 10px 12px; font-size: 17px; font-weight: 600; color: var(--ink); background: var(--bg); }
-dialog .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+dialog input, dialog select { width: 100%; min-width: 0; font: inherit; border: 1px solid var(--edge); border-radius: 6px; padding: 10px 12px; font-size: 17px; font-weight: 600; color: var(--ink); background: var(--bg); }
+dialog .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+.limits { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; } .limits > div { border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; display: grid; gap: 8px; align-content: space-between; }
+.bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; } .bar i { display: block; height: 100%; } .down-bar i { background: var(--down); } .up-bar i { background: var(--up); }
+.alarm { margin: 0 0 20px; } .top + .alarm { margin-top: 20px; } .checks { display: grid; gap: 10px; } .checks b { display: inline-block; width: 34px; }
 
 @media (max-width: 1120px) { .deal { grid-template-columns: minmax(0, 1fr) 310px; gap: 20px; } .agents { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sum span + span::before { content: none; } }
 @media (max-width: 860px) {
   html, body { height: auto; } main.scroll { overflow: visible; }
   header { flex-wrap: wrap; padding: 10px 16px 0; gap: 8px 16px; } nav { order: 3; width: 100%; align-self: auto; } nav a { flex: 1; justify-content: center; padding: 9px 4px; }
-  .market { display: none; } .money { margin-left: auto; } .money input { width: 76px; } footer a { margin-left: 0; }
+  .market, .money label { display: none; } .money { margin-left: auto; } .money input { width: 76px; } footer a { margin-left: 0; }
   .page, .page.wide { width: calc(100% - 32px); margin-top: 20px; } .act .for { display: block; }
-  .deal, .pair, .points, .split { grid-template-columns: minmax(0, 1fr); gap: 20px; } .deal .ticket { order: -1; } .chart { height: 320px; } .crumbs { flex-wrap: wrap; gap: 10px 16px; } #reading { display: none; }
+  .deal, .pair, .points, .split, .limits { grid-template-columns: minmax(0, 1fr); gap: 20px; } .deal .ticket { order: -1; } .chart { height: 320px; } .crumbs { flex-wrap: wrap; gap: 10px 16px; } #reading { display: none; }
   .agents { grid-template-columns: minmax(0, 1fr); } .lab { padding: 18px 16px; }
   .sums, .sums.five { grid-template-columns: 1fr 1fr; } .sums div { border-left: 0; border-top: 1px solid var(--line); } .sums div:nth-child(-n+2) { border-top: 0; }
   .own thead, .orders thead, .hide { display: none; } .own tr, .orders tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); }

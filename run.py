@@ -23,7 +23,7 @@ report    write BACKTEST_REPORT.md and reports/ from the saved results
 today     download fresh prices and print today's orders (needs the internet)
 bot       run the Telegram bot. Without a token it only shows the message
 app       open the Fivefold website at http://localhost:8700
-all       check, test, both versions' backtests and proofs, and report. Offline; never repeats a final test
+all       check, test, the final rules with their checks, and the report. Offline; never repeats the unseen test
 """
 import hashlib
 import subprocess
@@ -310,8 +310,8 @@ def v4():
 
 
 def xray():
-    from fivefold.live import xray_and_forward_v4
-    xray_and_forward_v4(frozen_v4_hash())
+    from fivefold.live import refresh_and_predict
+    refresh_and_predict(final_hash())
 
 
 def frozen_v3_hash():
@@ -371,8 +371,9 @@ def forward():
 def report():
     from fivefold.export import export_all
     from fivefold.report import write_report
+    from fivefold.report_final import final_sections
     from fivefold.report_v2 import v2_sections, v3_sections
-    write_report(ROOT / "BACKTEST_REPORT.md", v3_sections() + "\n\n" + v2_sections())
+    write_report(ROOT / "BACKTEST_REPORT.md", final_sections() + "\n\n" + v3_sections() + "\n\n" + v2_sections())
     export_all()
     print("Wrote BACKTEST_REPORT.md and reports/")
 
@@ -394,7 +395,7 @@ def app():
 
 
 def everything():
-    for step in (check, test, backtest, proofs, v2, v2_proofs, v3, report):
+    for step in (check, test, rules, report):
         print(f"\n=== {step.__name__} ===")
         step()
 

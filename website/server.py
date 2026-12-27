@@ -4,6 +4,7 @@ The orders come from src/fivefold/orders.py, the same file that writes the Teleg
 """
 import json
 import threading
+from datetime import date
 from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -12,12 +13,12 @@ from urllib.parse import parse_qs, urlparse
 import numpy as np
 
 from fivefold import indicators as ind
-from fivefold.config import ROOT, load_config
+from fivefold.config import load_config
 from fivefold.data import load_dataset
 from fivefold.details import agents, reasons, stock_record, whole_test
 from fivefold.orders import NAMES, SETTINGS, XRAY, daily_message, data_folder, todays_orders
 from fivefold.pipeline import load_json
-from fivefold.v4 import FROZEN_V4
+from fivefold.final import FROZEN
 
 STATIC = Path(__file__).parent / "static"
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
@@ -30,25 +31,33 @@ class BadRequest(Exception):
 
 @lru_cache(maxsize=2)
 def prices(until):
-    config = load_config(FROZEN_V4)
+    config = load_config(FROZEN)
     return load_dataset(until, data_folder(until), config)
 
 
 def person(query):
-    """The money and the shares that the page sends, for example hold=SBIN:8:1092.5,TCS:3:2400"""
+    """The money and the shares that the page sends, for example hold=SBIN:8:1092.5:2026-12-28,TCS:3:2400
+
+    booked=2026-12:-4000 is the profit or loss of shares already sold, by month."""
     try:
         money = float(query.get("money") or SETTINGS["money"])
         holdings = {}
         for item in filter(None, query.get("hold", "").split(",")):
-            stock, shares, paid = item.split(":")
+            stock, shares, paid, *bought = item.split(":")
             if stock not in NAMES:
                 raise ValueError
-            holdings[stock] = (int(shares), float(paid))
+            holdings[stock] = (int(shares), float(paid), str(date.fromisoformat(bought[0])) if bought and bought[0] else None)
+        booked = {}
+        for item in filter(None, query.get("booked", "").split(",")):
+            month, profit = item.split(":")
+            booked[str(date.fromisoformat(month + "-01"))[:7]] = float(profit)
+            if not abs(float(profit)) < 1e12:
+                raise ValueError
     except ValueError as error:
         raise BadRequest("Please check the amount and the shares.") from error
-    if not 1_000 <= money <= 1_000_000_000 or any(n < 1 or n > 10_000_000 or not 0 < paid < 10_000_000 for n, paid in holdings.values()):
+    if not 1_000 <= money <= 1_000_000_000 or any(n < 1 or n > 10_000_000 or not 0 < paid < 10_000_000 for n, paid, _ in holdings.values()):
         raise BadRequest("Please enter an amount from ₹1,000, and shares and prices above zero.")
-    return money, holdings
+    return money, holdings, booked
 
 
 def today(query):
@@ -87,19 +96,15 @@ def developer(query):
     code = query.get("symbol")
     if code not in NAMES:
         raise BadRequest("This is not one of the ten stocks.")
-    money, holdings = person(query)
-    order = next(order for order in todays_orders(money, holdings)["orders"] if order["stock"] == code)
-    return {"agents": agents(code, order, money), "stock": stock_record(code), "all": whole_test()}
+    day = todays_orders(*person(query))
+    order = next(order for order in day["orders"] if order["stock"] == code)
+    return {"agents": agents(code, order, day["money"], bool(day["limits"]["stop_buying"])), "stock": stock_record(code), "all": whole_test()}
 
 
 def past(_):
-    """The short record on the "How it works" page. Holding the ten stocks is always shown next to it."""
-    rows = []
-    for period in ("2010-2015", "2016-2023", "2024-2026"):
-        metrics = load_json(ROOT / "results" / "v4" / period / "metrics.json")["comparisons"]
-        rows.append({"period": period, **{name: {key: metrics[name]["without_interest"][key] for key in ("total_return", "max_drawdown")}
-                                          for name in ("strategy", "buy_and_hold", "nifty")}})
-    return {"periods": rows, "value": load_json(ROOT / "reports" / "v4_summary.json")["value_of_10_lakh_from_2010_to_2026"]}
+    """The short record on the "How it works" page. Holding the stocks is always shown next to it."""
+    test = whole_test()
+    return {key: test[key] for key in ("periods", "final", "largest_fall", "unseen")}
 
 
 ROUTES = {"/api/today": today, "/api/stock": stock, "/api/developer": developer, "/api/past": past, "/api/message": lambda query: {"text": daily_message(*person(query))}}

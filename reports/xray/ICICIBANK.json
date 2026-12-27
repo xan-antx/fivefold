@@ -3,7 +3,7 @@
   "uses_data_until": "2026-12-24",
   "1_answer": {
     "action": "KEEP",
-    "in_one_line": "ICICIBANK: Keep it as it is, about 9% of the account. It is in an uptrend, above its 50-day average, with ordinary fear. No clear edge. After similar weeks the average was +0.8%, against +1.7% after an ordinary week. A difference this small is often luck."
+    "in_one_line": "ICICIBANK: Keep it as it is, about 11% of the account. It is in an uptrend, above its 50-day average, with ordinary fear. No clear edge. After similar weeks the average was +0.8%, against +1.7% after an ordinary week. A difference this small is often luck."
   },
   "2_levels": {
     "close": 1630.0,
@@ -47,15 +47,18 @@
   },
   "3_plan": {
     "action": "KEEP",
-    "place_now": 0.0904,
-    "place_wanted": 0.09,
+    "place_now": 0.1094,
+    "place_wanted": 0.11,
     "what_proves_it_wrong": 1563.84,
     "level_broken": false,
-    "what_proves_it_wrong_in_words": "If the price touches ₹1,563.84, the idea is wrong for now and half is sold. That is 4.1% below the last close.",
-    "shares_for_a_new_10_lakh_account": 55,
-    "reasons": [
-      "Every stock starts with a normal place of 9%."
-    ]
+    "what_proves_it_wrong_in_words": "If the price touches ₹1,563.84, half is sold. That is 4.1% below the last close.",
+    "votes": {
+      "trend": 1,
+      "dip": 0,
+      "strength": 1,
+      "delivery": 0,
+      "volatility": 0
+    }
   },
   "4_why_it_moved": {
     "returns": {
@@ -105,7 +108,7 @@
   },
   "5_company_today": {
     "source": "Yahoo Finance",
-    "fetched_at": "2026-12-28T02:38:36+05:30",
+    "fetched_at": "2026-12-28T03:04:27+05:30",
     "used_in_the_decision": false,
     "numbers": {
       "market value in rupees": 11715519447040.0,
@@ -881,15 +884,21 @@
       ]
     ]
   },
-  "7_honest_line": "No clear edge. After similar weeks the average was +0.8%, against +1.7% after an ordinary week. A difference this small is often luck. The V4 rules made less than simply holding the ten stocks in every period we tested, but fell less.",
+  "7_honest_line": "No clear edge. After similar weeks the average was +0.8%, against +1.7% after an ordinary week. A difference this small is often luck. In every period we tested, the rules made less than simply holding the ten stocks.",
   "agents": {
     "decided_on": "2026-12-24",
-    "dip": false,
-    "trend": 1,
-    "delivery_vote": 0,
+    "votes": {
+      "trend": 1,
+      "dip": 0,
+      "strength": 1,
+      "delivery": 0,
+      "volatility": 0
+    },
+    "strength_lead": 0.1671,
     "delivery_ratio": 1.09,
     "volatility_rank": 0.31,
-    "volatility_high": false
+    "above_200": true,
+    "above_50": true
   },
   "chart": {
     "dates": [

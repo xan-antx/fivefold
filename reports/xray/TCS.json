@@ -2,8 +2,8 @@
   "stock": "TCS",
   "uses_data_until": "2026-12-24",
   "1_answer": {
-    "action": "KEEP",
-    "in_one_line": "TCS: Keep it as it is, about 5% of the account. It is in an uptrend, below its 50-day average, with ordinary fear. No clear edge. After similar weeks the average was +1.9%, against +1.4% after an ordinary week. A difference this small is often luck."
+    "action": "ADD",
+    "in_one_line": "TCS: Add: from 3% towards 6% of the account. It is in an uptrend, below its 50-day average, with ordinary fear. No clear edge. After similar weeks the average was +1.9%, against +1.4% after an ordinary week. A difference this small is often luck."
   },
   "2_levels": {
     "close": 2474.9,
@@ -46,18 +46,19 @@
     "usual_daily_move": 0.0282
   },
   "3_plan": {
-    "action": "KEEP",
-    "place_now": 0.0495,
-    "place_wanted": 0.055,
+    "action": "ADD",
+    "place_now": 0.025,
+    "place_wanted": 0.06,
     "what_proves_it_wrong": 3683.76,
     "level_broken": true,
-    "what_proves_it_wrong_in_words": "The level of ₹3,683.76 is already broken, so we hold only half. A weekly close above it makes the stock whole again.",
-    "shares_for_a_new_10_lakh_account": 22,
-    "reasons": [
-      "Every stock starts with a normal place of 9%.",
-      "It is a dip inside an uptrend, so the place grows by 2 points.",
-      "Its level is broken, so only half of the place is used."
-    ]
+    "what_proves_it_wrong_in_words": "The stop loss of ₹3,683.76 is broken, so only half is held. A weekly close above it makes the stock whole again.",
+    "votes": {
+      "trend": 1,
+      "dip": 1,
+      "strength": 1,
+      "delivery": 0,
+      "volatility": 0
+    }
   },
   "4_why_it_moved": {
     "returns": {
@@ -107,7 +108,7 @@
   },
   "5_company_today": {
     "source": "Yahoo Finance",
-    "fetched_at": "2026-12-28T02:38:38+05:30",
+    "fetched_at": "2026-12-28T03:04:29+05:30",
     "used_in_the_decision": false,
     "numbers": {
       "market value in rupees": 8954403880960.0,
@@ -146,7 +147,7 @@
         "middle": 0.0202,
         "worst": -0.1555,
         "best": 0.1779,
-        "ordinary_week_rose": 0.5667,
+        "ordinary_week_rose": 0.5656,
         "ordinary_week_average": 0.0136,
         "confidence": "no clear edge",
         "in_words": "No clear edge. After similar weeks the average was +1.9%, against +1.4% after an ordinary week. A difference this small is often luck."
@@ -455,15 +456,21 @@
       ]
     ]
   },
-  "7_honest_line": "No clear edge. After similar weeks the average was +1.9%, against +1.4% after an ordinary week. A difference this small is often luck. The V4 rules made less than simply holding the ten stocks in every period we tested, but fell less.",
+  "7_honest_line": "No clear edge. After similar weeks the average was +1.9%, against +1.4% after an ordinary week. A difference this small is often luck. In every period we tested, the rules made less than simply holding the ten stocks.",
   "agents": {
     "decided_on": "2026-12-24",
-    "dip": true,
-    "trend": 1,
-    "delivery_vote": 0,
+    "votes": {
+      "trend": 1,
+      "dip": 1,
+      "strength": 1,
+      "delivery": 0,
+      "volatility": 0
+    },
+    "strength_lead": 0.1535,
     "delivery_ratio": 0.99,
     "volatility_rank": 0.31,
-    "volatility_high": false
+    "above_200": true,
+    "above_50": false
   },
   "chart": {
     "dates": [
@@ -762,7 +769,7 @@
       2652.33,
       2630.37,
       2613.77,
-      2621.87,
+      2621.88,
       2612.21,
       2512.07,
       2566.34,

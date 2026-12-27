@@ -68,19 +68,17 @@ def forward(hashes):
     print(f"Forward test, {FORWARD_START} to {day.date()}:", {name: f"{value:,.0f}" for name, value in score.items()})
 
 
-def xray_and_forward_v4(digest):
-    """Fresh X-ray files, and a dated V4 prediction that is never changed later."""
-    from .v4 import FROZEN_V4
+def refresh_and_predict(digest):
+    """Fresh prices and pages, and a dated prediction that is never changed later."""
+    from .final import FROZEN
     from .xray import OUT, broken_levels, build_all, score_forward
-    config = load_config(FROZEN_V4)
+    config = load_config(FROZEN)
     end = fresh_data(config)
-    index = build_all(LIVE, end)
+    build_all(LIVE, end)
     save_json(broken_levels(), OUT / "moments.json")
-    for row in index["stocks"]:
-        print(f"  {row['action']:7} {row['in_one_line']}")
     data = load_dataset(end, LIVE, config)
     result, score = score_forward(data, config, FORWARD_START, end)
-    path = FORWARD / "v4" / f"after_{data.days[-1]:%Y-%m-%d}.json"
+    path = FORWARD / "final" / f"after_{data.days[-1]:%Y-%m-%d}.json"
     if path.exists():
         print(f"{path.name} was already written on {load_json(path)['written_at']}. It is not changed.")
     else:
@@ -88,9 +86,9 @@ def xray_and_forward_v4(digest):
         save_json({"written_at": datetime.now(INDIA).isoformat(timespec="seconds"), "uses_data_until": str(data.days[-1].date()),
                    "config_sha256": digest, "forward_start": FORWARD_START,
                    "places": last.drop(columns=["date", "level"]).round(6).to_dict("records")}, path)
-        print(f"Wrote forward/v4/{path.name}")
+        print(f"Wrote forward/final/{path.name}")
     if score:
-        save_json({"from": FORWARD_START, "until": str(data.days[-1].date()), "value_of_10_lakh": score}, FORWARD / "v4" / "score.json")
-        print("V4 forward test:", {name: f"{value:,.0f}" for name, value in score.items()})
+        save_json({"from": FORWARD_START, "until": str(data.days[-1].date()), "value_of_10_lakh": score}, FORWARD / "final" / "score.json")
+        print("Forward test:", {name: f"{value:,.0f}" for name, value in score.items()})
     else:
-        print(f"The V4 forward test starts at the open of {FORWARD_START}. There is no result yet.")
+        print(f"The forward test starts at the open of {FORWARD_START}. There is no result yet.")

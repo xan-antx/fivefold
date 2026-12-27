@@ -4,7 +4,145 @@ This file is written by `python run.py report` from the files in `results/`. Not
 
 A **backtest** replays the rules on old prices. **Drawdown** is the fall from the highest point so far. **Calmar** is the yearly return divided by the maximum drawdown. Each period starts with ₹10,00,000.
 
-# Part 1: V3, a steadier rule for the original ten stocks
+# Part 1: the final rules
+
+These are the rules of the app. They are written in `FINAL_RULES.md` and were frozen before their first run. Older versions follow in the next parts.
+
+## The unseen test: ten other stocks, run once
+
+Stocks: AXISBANK, KOTAKBANK, MARUTI, SUNPHARMA, TITAN, ASIANPAINT, NTPC, ULTRACEMCO, BAJFINANCE, TATASTEEL. Run at 2026-12-28T02:55:51+05:30 on commit `b53b110`. SHA-256 of the settings: `cf70d33b69573ef76bc0ff46d72f58fb07b7ea32d57aa618a926f473a8fb57e6`.
+
+| Test | What | Total return | Yearly return | Largest fall | Calmar |
+| --- | --- | --- | --- | --- | --- |
+| Unseen | Fivefold | +8.7% | +2.8% | -13.7% | 0.21 |
+| Unseen | Same ten stocks, held | +26.1% | +8.1% | -16.9% | 0.48 |
+| Unseen | Same stocks, same share of cash | +18.9% | +6.0% | -12.8% | 0.47 |
+| Unseen | Nifty 50 | +16.4% | +5.2% | -15.8% | 0.33 |
+
+| Check written down before the test | Met? |
+| --- | --- |
+| Largest fall smaller than holding | yes |
+| At least 60% of the return of holding | no |
+| Better Calmar than the same share of cash | no |
+| No planned loss above 1% | yes |
+
+**What this proves, and what not.** These rules had never run on these stocks. But an older version had, and it was known that holding them made about 26%. The market period is the same as in the other tests.
+
+## The ten stocks of the app
+
+These years were studied before the rules were written, and the stocks were chosen today. So this part is not proof.
+
+| Period | What | Total return | Yearly return | Largest fall | Calmar |
+| --- | --- | --- | --- | --- | --- |
+| 2010-2015 | Fivefold | +34.2% | +5.0% | -17.3% | 0.29 |
+| 2010-2015 | Same ten stocks, held | +115.3% | +13.7% | -17.2% | 0.79 |
+| 2010-2015 | Same stocks, same share of cash | +82.8% | +10.6% | -13.2% | 0.80 |
+| 2010-2015 | Nifty 50 | +52.8% | +7.3% | -27.9% | 0.26 |
+| 2016-2023 | Fivefold | +137.2% | +11.4% | -18.5% | 0.62 |
+| 2016-2023 | Same ten stocks, held | +282.3% | +18.3% | -34.1% | 0.54 |
+| 2016-2023 | Same stocks, same share of cash | +214.9% | +15.4% | -29.5% | 0.52 |
+| 2016-2023 | Nifty 50 | +174.2% | +13.5% | -38.4% | 0.35 |
+| 2024-2026 | Fivefold | +8.7% | +2.9% | -13.6% | 0.21 |
+| 2024-2026 | Same ten stocks, held | +17.3% | +5.5% | -18.8% | 0.29 |
+| 2024-2026 | Same stocks, same share of cash | +11.2% | +3.6% | -13.2% | 0.28 |
+| 2024-2026 | Nifty 50 | +16.4% | +5.2% | -15.8% | 0.33 |
+
+## Targets and limits
+
+| Target or limit | App stocks, 2010-2015 | App stocks, 2016-2023 | App stocks, 2024-2026 | **Unseen stocks, 2024-2026** |
+| --- | --- | --- | --- | --- |
+| Months at +1.5% or more | 26 of 72 | 43 of 96 | 11 of 36 | 15 of 36 |
+| Largest planned loss of one trade (limit 1%) | 1.00% | 1.00% | 1.00% | 1.00% |
+| Overall limit of -12% was hit | 2011-02-10, 2011-12-20, 2015-09-01 | 2020-03-12, 2022-06-16 | 2025-02-28 | 2024-11-18 |
+| Largest fall in the end | -17.3% | -18.5% | -13.6% | -13.7% |
+| Worst month | -8.5% | -9.2% | -5.5% | -8.1% |
+
+The largest fall can be more than 12%. After the limit is hit, half of the shares stay, and the limit starts again when normal trading starts again.
+
+## Trades and costs
+
+| Trades | App stocks, 2010-2015 | App stocks, 2016-2023 | App stocks, 2024-2026 | **Unseen stocks, 2024-2026** |
+| --- | --- | --- | --- | --- |
+| Buys and sales | 1119 | 1504 | 402 | 618 |
+| Win rate of sales | 59% | 67% | 58% | 50% |
+| Stop losses hit | 217 | 278 | 78 | 116 |
+| Money invested, average | 72% | 76% | 65% | 72% |
+| Fees and taxes | ₹60,981 | ₹96,445 | ₹21,542 | ₹31,046 |
+| Slippage | ₹15,569 | ₹27,424 | ₹5,412 | ₹7,389 |
+
+A sale counts as won if its price is above the average price paid, after fees.
+
+## Did each factor help?
+
+Each factor was switched off once. The numbers are points of return and points of Calmar that the factor added. Plus means it helped.
+
+| Factor | Return 2010-2015 | Return 2016-2023 | Return 2024-2026 | Calmar 2010-2015 | Calmar 2016-2023 | Calmar 2024-2026 | Return was better |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Trend | -4.5 | -0.5 | -1.6 | -0.10 | -0.05 | -0.08 | in 0 of 3 periods |
+| Dip | +0.4 | +1.7 | -2.8 | +0.00 | -0.00 | -0.10 | in 2 of 3 periods |
+| Strength | +1.6 | -7.0 | -1.1 | +0.03 | -0.02 | -0.04 | in 1 of 3 periods |
+| Delivery | -1.6 | -0.9 | -0.2 | -0.01 | +0.01 | +0.00 | in 0 of 3 periods |
+| Volatility | +1.4 | +1.6 | +0.2 | +0.01 | -0.02 | +0.01 | in 3 of 3 periods |
+
+No factor helped a lot. The larger effects come from the safety rules and from costs. The overall limit cost return, and it did not make the largest fall smaller. It stays, because the brief asks for one and the rules were frozen:
+
+| Case | 2010-2015 | 2016-2023 | 2024-2026 |
+| --- | --- | --- | --- |
+| all five factors | +34.2%, fall 17.3% | +137.2%, fall 18.5% | +8.7%, fall 13.6% |
+| no overall safety limit | +40.5%, fall 15.0% | +157.0%, fall 18.5% | +10.9%, fall 12.1% |
+| no stop loss | +74.1%, fall 18.8% | +242.1%, fall 24.6% | +3.6%, fall 19.1% |
+| costs x2 | +25.1%, fall 19.3% | +118.4%, fall 18.7% | +5.7%, fall 15.0% |
+| costs x3 | +17.3%, fall 20.5% | +103.0%, fall 18.8% | +2.8%, fall 16.4% |
+
+## Checks on the program
+
+Leak test on 30 random days, with later prices hidden and with later prices scrambled: **passed, no earlier order changed**. The account of every day was rebuilt from the list of trades. The largest gap was ₹0.0000.
+
+Luck test: 1,000 copies of the same rules with all votes moved to random dates. The share of copies with a worse Calmar than ours: 2010-2015 20%, 2016-2023 36%, 2024-2026 20%, unseen stocks 56%. We would need 95% to call the timing skill. So the votes do not show skill.
+
+## Profit and loss by month and year
+
+### App stocks, 2010-2015
+
+| Year | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec | Fivefold | Held | Nifty |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2010 | -5.6% | +0.0% | +4.5% | +0.3% | -3.4% | +4.0% | +3.1% | +3.2% | +12.6% | -1.7% | +0.0% | +3.2% | **+21.1%** | +27.6% | +18.0% |
+| 2011 | -8.5% | -1.6% | +3.6% | -0.6% | -0.6% | +3.9% | -1.4% | -5.5% | -1.2% | +4.1% | -4.7% | -2.5% | **-14.9%** | -13.3% | -24.6% |
+| 2012 | +3.0% | +0.7% | -0.1% | -0.1% | -2.9% | +6.1% | +0.4% | +1.3% | +4.1% | -2.3% | +3.2% | -1.5% | **+12.2%** | +31.1% | +27.7% |
+| 2013 | +2.3% | -3.1% | -0.3% | +2.2% | +1.3% | -1.3% | +2.3% | -2.5% | -0.2% | +7.1% | -3.4% | +1.8% | **+5.9%** | +15.2% | +6.8% |
+| 2014 | -1.8% | +0.3% | +3.8% | -0.6% | +6.9% | +3.0% | +1.6% | +1.3% | +1.2% | +2.5% | +3.0% | -5.0% | **+16.9%** | +30.6% | +31.4% |
+| 2015 | +4.6% | -0.6% | -4.2% | -3.2% | +2.2% | +1.1% | +0.8% | -5.8% | -0.6% | +0.6% | -0.6% | -0.3% | **-6.2%** | -1.4% | -4.1% |
+
+### App stocks, 2016-2023
+
+| Year | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec | Fivefold | Held | Nifty |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2016 | -4.4% | -5.0% | +8.1% | +0.0% | +2.5% | +1.3% | +2.3% | +0.3% | -2.7% | +0.8% | -3.7% | -0.3% | **-1.4%** | +3.2% | +3.3% |
+| 2017 | +2.6% | +4.6% | +2.6% | +1.9% | +6.1% | -0.2% | +6.5% | -1.4% | -3.1% | +6.9% | +0.7% | +0.9% | **+31.3%** | +40.4% | +28.6% |
+| 2018 | +4.2% | -5.2% | -3.6% | +6.2% | +1.8% | +0.9% | +5.5% | +3.7% | -4.5% | -2.2% | +2.4% | -0.5% | **+8.1%** | +13.1% | +3.2% |
+| 2019 | +1.1% | -2.1% | +6.4% | +1.6% | +1.1% | +0.3% | -3.5% | -0.4% | +1.6% | +2.9% | +0.3% | +0.1% | **+9.5%** | +18.5% | +12.0% |
+| 2020 | +0.3% | -2.7% | -9.2% | +4.6% | -0.8% | +2.7% | +3.0% | -0.0% | +0.3% | +2.0% | +4.5% | +5.7% | **+9.8%** | +18.7% | +14.9% |
+| 2021 | +0.1% | +3.3% | +0.6% | -2.5% | +6.0% | +1.6% | +1.0% | +8.1% | +2.1% | +1.4% | -1.8% | +0.9% | **+22.5%** | +27.9% | +24.1% |
+| 2022 | +1.4% | -4.7% | +3.5% | -1.9% | -1.4% | -3.5% | +3.1% | +1.9% | -1.6% | +4.0% | +3.8% | -3.5% | **+0.5%** | +9.2% | +4.3% |
+| 2023 | -1.5% | -0.7% | +0.2% | +3.3% | +1.8% | +2.5% | +3.2% | -3.0% | +1.9% | -2.9% | +2.8% | +6.5% | **+14.4%** | +18.6% | +20.0% |
+
+### App stocks, 2024-2026
+
+| Year | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec | Fivefold | Held | Nifty |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2024 | +0.9% | +2.0% | +0.5% | +1.3% | -0.0% | +2.9% | +5.9% | +1.1% | +0.9% | -4.5% | +1.9% | -2.2% | **+10.9%** | +14.4% | +8.8% |
+| 2025 | -0.8% | -4.8% | +2.3% | +1.0% | +0.7% | +2.0% | -1.6% | -1.4% | +0.1% | +3.7% | +2.0% | -0.4% | **+2.5%** | +9.0% | +10.5% |
+| 2026 | -1.7% | -0.8% | -5.5% | +2.3% | -1.4% | +0.6% | +0.7% | -0.3% | -3.3% | +2.1% | +6.6% | -3.1% | **-4.3%** | -6.0% | -3.2% |
+
+### Unseen stocks, 2024-2026
+
+| Year | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec | Fivefold | Held | Nifty |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2024 | -1.8% | +2.0% | +2.8% | -0.8% | -1.8% | +2.5% | +2.1% | -0.3% | +4.8% | -8.1% | -3.3% | -0.4% | **-2.8%** | +1.4% | +8.8% |
+| 2025 | +1.7% | -1.7% | +4.8% | -0.1% | -0.9% | +1.7% | -2.8% | +1.7% | +1.8% | +3.3% | +0.4% | +0.6% | **+10.7%** | +19.7% | +10.5% |
+| 2026 | -0.4% | +2.9% | -7.8% | +4.8% | -1.5% | +1.4% | +2.9% | -0.7% | -4.3% | -0.4% | +5.8% | -0.8% | **+1.0%** | +3.8% | -3.2% |
+
+# Part 2: an older version, V3: a steadier rule for the original ten stocks
 
 V3 is candidate S4 in `V3_PLAN.md`. The plan was committed before any run. It was designed on 2016-2023, and 2024-2026 was already known. Its real tests are 2010-2015, below, and the forward test in `forward/`.
 
@@ -91,7 +229,7 @@ Picked: **S4**. Checks passed against V2: 8 of 8.
 
 ## V3 proofs
 
-Leak test: **passed**. Trade-log checks: **passed**. The luck test for V3 is in the V2 part below, with the others.
+Leak test: **passed**. Trade-log checks: **passed**. The luck test for V3 is in the next part, with the others.
 
 | Case, 2016-2023 | Total return | Calmar |
 | --- | --- | --- |
@@ -115,7 +253,7 @@ Past days from 2016-2026 were redrawn in blocks of 20, 5,000 times. It assumes t
 | same stocks, held | -4.7% | +17.5% | +41.2% | 15% | -22.9% |
 | Nifty 50 | -9.2% | +13.5% | +35.9% | 22% | -24.6% |
 
-# Part 2: V2
+# Part 3: an older version, V2
 
 **Open statement.** V1's result for 2024-2026 was already known when V2 was designed. No 2024-2026 number was used to choose V2. The rules for choosing were committed before any V2 version was run (`V2_PLAN.md`).
 
@@ -309,7 +447,7 @@ How the 4 x ATR stop was chosen: these cases were written down first and run on 
 | 2: stop 4 x ATR instead of 2 | +22.3% | -9.6% | 0.36 | 372 |
 | 3: wait 20 sessions after a stop-out instead of 5 | +8.3% | -14.0% | 0.10 | 345 |
 
-# Part 3: V1
+# Part 4: the first version, V1
 
 ## Results against both comparisons
 

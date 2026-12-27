@@ -2,25 +2,29 @@
 
 ## Design
 
-Fivefold is one Python pipeline: data → five factors → decision → risk rules → trades → report. Each factor votes +1, 0 or -1 on ten large NSE stocks. In **V2**, factors 1 to 3 choose the stock once a week, and factors 4 and 5 set the size of new buys. We decide after the close and trade at the next open, with Indian trading costs. Stops and loss limits work every day. Every setting is in a config file.
+Fivefold gives one clear order a day for each of ten large NSE stocks: buy, sell, hold or wait, with shares, stop loss, target and possible loss. It works on a website and on Telegram.
 
-**How it was tested.** V1 was built on 2016-2021, checked on 2022-2023, frozen, and run once on 2024-2026. It was weak, so V2 was designed from 2016-2023 data only. The rule for accepting V2 was committed first. V1's 2024-2026 result was already known by then, so V2's main test uses ten new stocks.
+**How it decides.** Each stock starts with 9% of the capital. Five factors vote: Trend, Dip, Strength, Delivery and Volatility. Each vote adds or takes away 1%. Votes are equal, so there are no weights to tune. We decide after the last close of the week and trade at the next open, with Indian trading costs.
 
-**Result.** On the new stocks V2 lost 2.0%. Holding them made 26.1%. On the original ten, a second look and not unseen, V2 made 9.8%, V1 made 4.9%, and holding made 17.3%.
+**Risk.** A stop loss (4 x ATR) sells half. One trade plans to lose at most 1%. After a 12% fall of the account, all holdings are cut to half and nothing is bought. The target is +1.5% a month, never forced.
 
-**Limits.** The new stocks share the same market period. All stocks were picked today, so all of them survived. Slippage is a fixed guess. Costs were larger than the profit before costs on the new stocks.
+**The unseen test.** The rules were written and frozen, then run once on ten other stocks, 2024-2026. Fivefold made +8.7% with a largest fall of 13.7%. Holding made +26.1% with 16.9%. It met 2 of the 4 checks written before.
 
-**Left out, and why.** Options, futures and commodities: no free, reliable daily history. News, analyst ratings and valuations: no free record of what was known on each past date. Short selling and real orders: more risk, and not allowed.
+**Did the factors help?** Only Volatility helped in all three periods, a little. Dip and Strength were mixed. Trend and Delivery cost a little. The overall limit cost return and did not make the falls smaller. Nothing was changed after seeing this.
 
-**Why AI does not decide.** An AI model has already read about the past, so testing it on old dates would be unfair. Fixed rules can be tested and explained. The "why" text comes from templates.
+**Limits.** It earns less than holding. An older version had already run on the ten other stocks. The market period is not new. All stocks were chosen today, so all of them survived. Slippage is a fixed guess.
+
+**Left out, and why.** Options, futures and commodities: no free, reliable daily history. News and company numbers as votes: no free record of what was known on each past date, so they are only shown. Real orders: too risky, and not allowed. Our bonus factor, page views of crash articles on Wikipedia, was tested in older versions and dropped, because it gave no reliable help.
+
+**Why AI does not decide.** An AI model has read about the past, so testing it on old dates would be unfair. Fixed rules can be tested and explained.
 
 ## AI log, short version
 
-An AI assistant wrote the code, tests and documents from the student's plan and rules. The full list is in `AI_LOG.md`.
+An AI assistant wrote the code, tests and documents from the student's plan and decisions. The full list is in `AI_LOG.md`.
 
 | It got wrong | What was done |
 | --- | --- |
-| A tight stop was carried into the next month | Found by re-reading, fixed before the freeze |
-| "Rules followed: yes" was fixed text | Replaced by a real check of every trade |
-| A missing 2015 file was read as "market closed" | A data check caught it, fixed before the fresh test |
-| Dropping weak factors after seeing the results looked good | Rejected, because it would be fitting to the past |
+| Early rules sold everything at the stop loss | Measured on 17 years, replaced by selling half |
+| Its best demo example hid that shares were bought back | Every case was counted again, and the claim was dropped |
+| Its first websites were too technical | The student rejected them. Rebuilt with plain orders |
+| A missing Nifty value broke two pages | Fixed, and every page now has a test |

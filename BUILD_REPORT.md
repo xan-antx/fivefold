@@ -1,5 +1,7 @@
 # Build report
 
+**This describes an older version. The app now uses the final rules: see `FINAL_RULES.md` and the first part of `BACKTEST_REPORT.md`.**
+
 **Update, 28 December 2026: V3 for the original ten stocks. Read `V3_REPORT.md` first. V3 failed its test on 2010-2015.** It also corrects one thing below: V2's good results on the original ten were partly luck of the weekday. The rest of this file describes V1 and V2.
 
 Read this first. **V1** is the first version. **V2** is V1 with two changes: decide once a week, and let three factors choose the stock while the other two only set the size.

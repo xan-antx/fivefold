@@ -2,8 +2,8 @@
   "stock": "LT",
   "uses_data_until": "2026-12-24",
   "1_answer": {
-    "action": "KEEP",
-    "in_one_line": "LT: Keep it as it is, about 10% of the account. It is in an uptrend, above its 50-day average, with ordinary fear. Worse than usual, but only a weak sign. After similar weeks the average was -0.8%, against +1.5% after an ordinary week. Luck could explain it."
+    "action": "REDUCE",
+    "in_one_line": "LT: Reduce: from 10% to 9% of the account. It is in an uptrend, above its 50-day average, with ordinary fear. Worse than usual, but only a weak sign. After similar weeks the average was -0.8%, against +1.5% after an ordinary week. Luck could explain it."
   },
   "2_levels": {
     "close": 4220.0,
@@ -46,16 +46,19 @@
     "usual_daily_move": 0.0174
   },
   "3_plan": {
-    "action": "KEEP",
-    "place_now": 0.096,
+    "action": "REDUCE",
+    "place_now": 0.1009,
     "place_wanted": 0.09,
     "what_proves_it_wrong": 4033.46,
     "level_broken": false,
-    "what_proves_it_wrong_in_words": "If the price touches ₹4,033.46, the idea is wrong for now and half is sold. That is 4.4% below the last close.",
-    "shares_for_a_new_10_lakh_account": 21,
-    "reasons": [
-      "Every stock starts with a normal place of 9%."
-    ]
+    "what_proves_it_wrong_in_words": "If the price touches ₹4,033.46, half is sold. That is 4.4% below the last close.",
+    "votes": {
+      "trend": 1,
+      "dip": 0,
+      "strength": -1,
+      "delivery": 0,
+      "volatility": 0
+    }
   },
   "4_why_it_moved": {
     "returns": {
@@ -105,7 +108,7 @@
   },
   "5_company_today": {
     "source": "Yahoo Finance",
-    "fetched_at": "2026-12-28T02:38:40+05:30",
+    "fetched_at": "2026-12-28T03:04:31+05:30",
     "used_in_the_decision": false,
     "numbers": {
       "market value in rupees": 5806365868032.0,
@@ -813,15 +816,21 @@
       ]
     ]
   },
-  "7_honest_line": "Worse than usual, but only a weak sign. After similar weeks the average was -0.8%, against +1.5% after an ordinary week. Luck could explain it. The V4 rules made less than simply holding the ten stocks in every period we tested, but fell less.",
+  "7_honest_line": "Worse than usual, but only a weak sign. After similar weeks the average was -0.8%, against +1.5% after an ordinary week. Luck could explain it. In every period we tested, the rules made less than simply holding the ten stocks.",
   "agents": {
     "decided_on": "2026-12-24",
-    "dip": false,
-    "trend": 1,
-    "delivery_vote": 0,
+    "votes": {
+      "trend": 1,
+      "dip": 0,
+      "strength": -1,
+      "delivery": 0,
+      "volatility": 0
+    },
+    "strength_lead": -0.0514,
     "delivery_ratio": 1.05,
     "volatility_rank": 0.31,
-    "volatility_high": false
+    "above_200": true,
+    "above_50": true
   },
   "chart": {
     "dates": [

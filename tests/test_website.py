@@ -37,18 +37,33 @@ def test_every_chart_is_complete(code):
 def test_the_five_agents_add_up_to_the_order(code):
     status, page = ask(f"/api/developer?symbol={code}&money=500000")
     made, order = page["agents"], next(o for o in ask("/api/today?money=500000")[1]["orders"] if o["stock"] == code)
-    assert status == 200 and len(made["steps"]) == 5
-    share = sum(step.get("add", 0) for step in made["steps"]) * made["steps"][-1]["times"]
+    assert status == 200 and [step["name"] for step in made["steps"]] == [f"{name} agent" for name in ("Trend", "Dip", "Strength", "Delivery", "Volatility")]
+    share = (made["start"] + sum(step["add"] for step in made["steps"])) * (made["half"] if made["halved"] else 1)
     assert share == pytest.approx(made["share"]) and made["shares"] == int(500_000 * share / 100 / order["price"] + 1e-9)
     if order["action"] == "BUY":
-        assert order["shares"] == made["shares"]
+        most = int(5_000 / (order["price"] - order["stop"]))  # 1% of the capital
+        assert order["shares"] == min(made["shares"], most)
 
 
-def test_the_backtest_matches_the_report_files():
+def test_a_reached_safety_limit_stops_every_buy():
+    """The loss comes from shares already sold, so it must still count."""
+    query = "money=100000&hold=SBIN:8:1050:2026-12-10&booked=2026-11:-13000"
+    day = ask(f"/api/today?{query}")[1]
+    assert day["limits"]["stop_buying"] and not any(order["action"] == "BUY" for order in day["orders"])
+    made = ask(f"/api/developer?symbol=SBIN&{query}")[1]["agents"]
+    assert made["halved"] and made["safety"]
+    assert ask("/api/today?booked=nonsense")[0] == 400 and ask("/api/today?booked=2026-11:nan")[0] == 400
+
+
+def test_the_backtest_and_the_unseen_test_match_their_files():
     page = ask("/api/developer?symbol=TCS")[1]["all"]
-    joined = json.loads((ROOT / "reports" / "v4_summary.json").read_text(encoding="utf-8"))["value_of_10_lakh_from_2010_to_2026"]
-    assert page["final"]["strategy"] == pytest.approx(joined["V4"], abs=1) and page["value"]["strategy"][-1] == page["final"]["strategy"]
-    assert page["final"]["nifty"] == pytest.approx(joined["Nifty 50"], abs=1) and page["dates"][-1] == "2026-12-24"
+    value = 1_000_000
+    for period in ("2010-2015", "2016-2023", "2024-2026"):
+        value *= 1 + json.loads((ROOT / "results" / "final" / period / "metrics.json").read_text(encoding="utf-8"))["comparisons"]["strategy"]["without_interest"]["total_return"]
+    assert page["final"]["strategy"] == pytest.approx(value, abs=1) and page["value"]["strategy"][-1] == page["final"]["strategy"]
+    saved = json.loads((ROOT / "results" / "final" / "unseen" / "metrics.json").read_text(encoding="utf-8"))
+    assert page["unseen"]["strategy"]["total_return"] == saved["comparisons"]["strategy"]["without_interest"]["total_return"] and page["unseen"]["checks"] == saved["checks"]
+    assert len(page["added"]) == 5 and not set(page["unseen"]["stocks"]) & set(NAMES)
 
 
 @pytest.mark.parametrize("code", NAMES)
@@ -76,7 +91,7 @@ def test_the_chart_ends_at_the_price_in_the_order():
 
 def test_past_results_always_come_with_holding():
     page = ask("/api/past")[1]
-    assert len(page["periods"]) == 3 and all({"strategy", "buy_and_hold", "nifty"} <= set(row) for row in page["periods"])
+    assert len(page["periods"]) == 3 and "buy_and_hold" in page["unseen"] and all({"strategy", "buy_and_hold", "nifty"} <= set(row) for row in page["periods"])
 
 
 @pytest.mark.parametrize("address", ["/api/stock?symbol=XX", "/api/stock", "/api/today?money=abc", "/api/today?money=5", "/api/today?hold=SBIN:-3:100",

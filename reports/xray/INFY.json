@@ -2,8 +2,8 @@
   "stock": "INFY",
   "uses_data_until": "2026-12-24",
   "1_answer": {
-    "action": "KEEP",
-    "in_one_line": "INFY: Keep it as it is, about 4% of the account. It is in a downtrend, below its 50-day average, with ordinary fear. No clear edge. After similar weeks the average was +2.6%, against +1.1% after an ordinary week. A difference this small is often luck."
+    "action": "ADD",
+    "in_one_line": "INFY: Add: from 3% towards 4% of the account. It is in a downtrend, below its 50-day average, with ordinary fear. No clear edge. After similar weeks the average was +2.6%, against +1.1% after an ordinary week. A difference this small is often luck."
   },
   "2_levels": {
     "close": 1083.5,
@@ -46,17 +46,19 @@
     "usual_daily_move": 0.0303
   },
   "3_plan": {
-    "action": "KEEP",
-    "place_now": 0.0424,
-    "place_wanted": 0.045,
+    "action": "ADD",
+    "place_now": 0.0289,
+    "place_wanted": 0.04,
     "what_proves_it_wrong": 1642.15,
     "level_broken": true,
-    "what_proves_it_wrong_in_words": "The level of ₹1,642.15 is already broken, so we hold only half. A weekly close above it makes the stock whole again.",
-    "shares_for_a_new_10_lakh_account": 41,
-    "reasons": [
-      "Every stock starts with a normal place of 9%.",
-      "Its level is broken, so only half of the place is used."
-    ]
+    "what_proves_it_wrong_in_words": "The stop loss of ₹1,642.15 is broken, so only half is held. A weekly close above it makes the stock whole again.",
+    "votes": {
+      "trend": -1,
+      "dip": 0,
+      "strength": 0,
+      "delivery": 0,
+      "volatility": 0
+    }
   },
   "4_why_it_moved": {
     "returns": {
@@ -106,7 +108,7 @@
   },
   "5_company_today": {
     "source": "Yahoo Finance",
-    "fetched_at": "2026-12-28T02:38:38+05:30",
+    "fetched_at": "2026-12-28T03:04:28+05:30",
     "used_in_the_decision": false,
     "numbers": {
       "market value in rupees": 4388890083328.0,
@@ -408,15 +410,21 @@
       ]
     ]
   },
-  "7_honest_line": "No clear edge. After similar weeks the average was +2.6%, against +1.1% after an ordinary week. A difference this small is often luck. The V4 rules made less than simply holding the ten stocks in every period we tested, but fell less.",
+  "7_honest_line": "No clear edge. After similar weeks the average was +2.6%, against +1.1% after an ordinary week. A difference this small is often luck. In every period we tested, the rules made less than simply holding the ten stocks.",
   "agents": {
     "decided_on": "2026-12-24",
-    "dip": false,
-    "trend": -1,
-    "delivery_vote": 0,
+    "votes": {
+      "trend": -1,
+      "dip": 0,
+      "strength": 0,
+      "delivery": 0,
+      "volatility": 0
+    },
+    "strength_lead": 0.0156,
     "delivery_ratio": 0.85,
     "volatility_rank": 0.31,
-    "volatility_high": false
+    "above_200": false,
+    "above_50": false
   },
   "chart": {
     "dates": [

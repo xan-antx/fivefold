@@ -2,9 +2,9 @@
 
 Fivefold gives simple daily orders for ten large Indian stocks:
 
-> **BUY State Bank of India.** 8 shares at about ₹1,092. Stop loss ₹1,016. Target ₹1,244. You could lose ₹607 or make ₹1,213.
+> **BUY State Bank of India.** 9 shares at about ₹1,092. Stop loss ₹1,016. Target ₹1,244. You could lose ₹682 or make ₹1,365.
 
-The orders depend on how much money you have and what you already own. You can read them on the website or get them on Telegram every evening. This is a student project for practice, not investment advice. **No one can promise a profit, and these rules earned less than just keeping the ten stocks. They also fell less.**
+The orders depend on how much money you have and what you already own. You can read them on the website or get them on Telegram every evening. This is a student project for practice, not investment advice. **No one can promise a profit, and in every test these rules earned less than just keeping the stocks.**
 
 ## Use it
 
@@ -20,7 +20,7 @@ opens the website at http://localhost:8700. It fetches newer prices in the backg
 
 prints today's orders.
 
-Open a stock to see its chart, the order, the reasons and the company numbers. The **Developer mode** button on that page shows the five agents behind the order and the backtest.
+Open a stock to see its chart, the order, the reasons and the company numbers. The **Developer mode** button on that page shows the five agents behind the order, the unseen test and the backtest. **My stocks** shows your safety limit and your target for the month.
 
 ### Telegram
 
@@ -31,45 +31,22 @@ Open a stock to see its chart, the order, the reasons and the company numbers. T
 .venv\Scripts\python run.py bot
 ```
 
-3. Open your bot in Telegram and write `start`. It sends the orders at 7:30 PM on market days, and answers `today`, `SBI`, `capital 200000` and `bought SBI 8 1092`.
+3. Open your bot in Telegram and write `start`. It sends the orders at 7:30 PM on market days, and answers `today`, `SBI`, `capital 200000` `bought SBI 8 1092` and `sold SBI 8 1100`.
 
-## New: V4 and the X-ray
+## Results
 
-**V4** owns all ten stocks by default, and the factors only make each place bigger or smaller. The **X-ray** writes one file per stock: the answer, levels, a plan with "what proves it wrong", why it moved, today's news, and how similar weeks ended before. See [V4_REPORT.md](V4_REPORT.md).
+After all costs, without interest on cash. *Largest fall* is the fall from the highest point so far.
 
-| After costs | V4 | V4 largest fall | Same ten, held | Held largest fall |
+| Test | Fivefold | Largest fall | Same ten stocks, held | Largest fall |
 | --- | --- | --- | --- | --- |
-| 2010-2015 | +44.7% | 16.7% | +115.3% | 17.2% |
-| 2016-2023 | +159.9% | 19.6% | +282.3% | 34.1% |
-| 2024-2026 | +9.9% | 12.7% | +17.3% | 18.8% |
+| **Unseen: ten other stocks, 2024-2026, run once** | **+8.7%** | **13.7%** | +26.1% | 16.9% |
+| The app's stocks, 2010-2015 | +34.2% | 17.3% | +115.3% | 17.2% |
+| The app's stocks, 2016-2023 | +137.2% | 18.5% | +282.3% | 34.1% |
+| The app's stocks, 2024-2026 | +8.7% | 13.6% | +17.3% | 18.8% |
 
-V4 was designed after studying all these years, so they do not prove it. It earns less than holding, and falls less.
+The rules were frozen before the unseen test. It met 2 of the 4 checks written down before. An older version had already run on those ten stocks, and we say so in [FINAL_RULES.md](FINAL_RULES.md). The app's own stocks were studied before, so those rows are not proof.
 
-## Results of V1 to V3
-
-Each period starts with ₹10,00,000. All trading costs are included. Idle cash earns nothing in this table.
-
-| January 2024 to 24 Dec 2026 | Total return | Maximum drawdown | Calmar |
-| --- | --- | --- | --- |
-| **V2 on ten new stocks: the main test, run once** | **-2.0%** | **-9.4%** | **-0.07** |
-| Those ten stocks, held | +26.1% | -16.9% | 0.48 |
-| V2 on the original ten: a second look, not unseen | +9.8% | -9.3% | 0.34 |
-| V3 on the original ten: already seen period, not a test | -1.1% | -10.9% | -0.03 |
-| V1 on the original ten: unseen, run once | +4.9% | -9.6% | 0.17 |
-| Original ten stocks, held | +17.3% | -18.8% | 0.29 |
-| Nifty 50 | +16.4% | -15.8% | 0.33 |
-
-V2's +9.8% needed luck: with the decision on another weekday, the middle result is +1.8%. The test that continues is the future, in `forward/`.
-
-**V3 was also run once on 2010-2015, years before its design. It failed:**
-
-| January 2010 to December 2015 | Total return | Maximum drawdown | Calmar |
-| --- | --- | --- | --- |
-| **V3 on the original ten** | **+3.1%** | **-20.4%** | **0.02** |
-| Same ten stocks, held | +115.3% | -17.2% | 0.79 |
-| Nifty 50 | +52.8% | -27.9% | 0.26 |
-
-*Maximum drawdown* is the largest fall from a peak. *Calmar* is yearly return divided by maximum drawdown. Everything else, with and without interest on idle cash, is in [BACKTEST_REPORT.md](BACKTEST_REPORT.md), and as CSV and JSON files in [reports/](reports/README.md).
+Profit by month, win rate, targets, costs, and whether each factor helped: [BACKTEST_REPORT.md](BACKTEST_REPORT.md). The same numbers are CSV files in [reports/](reports/README.md).
 
 ## Setup
 
@@ -93,12 +70,14 @@ python3 -m venv .venv
 .venv/bin/python run.py app
 ```
 
-`all` works offline from the saved data. `app` opens the website at http://localhost:8700. Its pages are Coverage, Historical review, Performance, Factor Lab and Methodology.
+`all` works offline from the saved data. `app` opens the website at http://localhost:8700.
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
+| `python run.py rules` | The final rules on the ten stocks, with the factor test and the leak test |
+| `python run.py unseen-test` | The unseen test. It has been run and refuses to run again |
 | `python run.py pull` | Downloads all raw data again (about 10 minutes the first time) |
 | `python run.py check` | Looks for errors in the saved data |
 | `python run.py test` | Runs the automatic tests |
@@ -114,23 +93,25 @@ python3 -m venv .venv
 | `python run.py old-pull` | Downloads 2008-2015 again (about 4 minutes) |
 | `python run.py old-final` | V3 on 2010-2015. It has been run and refuses to run again |
 | `python run.py v4` | V4 on all years, with its checks and proofs (about 40 seconds) |
-| `python run.py xray` | Fresh X-ray files for the ten stocks, and a dated V4 prediction |
+| `python run.py xray` | Fresh X-ray files for the ten stocks, and a dated prediction |
 | `python run.py forward` | Writes dated predictions for the next open and scores the forward test |
 | `python run.py report` | Writes `BACKTEST_REPORT.md` and `reports/` |
 | `python run.py today` | Downloads fresh data to `data/live` and prints today's orders |
 | `python run.py bot` | Runs the Telegram bot. Without a token it only shows the message |
 | `python run.py app` | Opens the website at http://localhost:8700 |
-| `python run.py all` | check, test, both versions' backtests and proofs, report |
+| `python run.py all` | check, test, rules and report |
 
 ## How it works
 
-1. **Data.** Prices from Yahoo Finance, delivery data from NSE, page views from Wikipedia.
-2. **Five factors.** Trend with volume, relative strength, delivery conviction, market fear, crowd panic.
-3. **Decision (V2).** Once a week, add the first three votes. Buy at +1 or more, sell at -1 or less. The last two votes make a new buy full size, half size or zero.
-4. **Risk.** At most 5 stocks, 20% of the money in each, and a planned loss of 1% per trade. A stop follows the price up.
-5. **Trades.** Decide after the close, trade at the next open, pay realistic costs.
+1. **Data.** Prices, Nifty and India VIX from Yahoo Finance. Delivery data from NSE.
+2. **Five factors.** Trend, Dip, Strength, Delivery and Volatility. Each votes +1, 0 or -1.
+3. **Decision.** After the last close of the week. Each stock starts with 9% of the capital, and each vote adds or takes away 1%.
+4. **Risk.** The stop loss sells half. One trade plans to lose at most 1%. After a 12% fall of the account, holdings are cut to half and buying stops.
+5. **Trades.** At the next open, with realistic costs.
 
-The V1 settings are in `config.yaml`, with a frozen copy in `config_frozen.yaml`. V2 is `config_v2_frozen.yaml`.
+The rules are in [FINAL_RULES.md](FINAL_RULES.md), the settings in `config_final.yaml`, the code in `src/fivefold/final.py`. One page about the design and the AI log: [DESIGN_AND_AI_LOG.md](DESIGN_AND_AI_LOG.md).
+
+Older versions (V1 to V4) are kept with their settings and results, so every step can be repeated. See [WHAT_TO_CHANGE.md](WHAT_TO_CHANGE.md) and [V4_REPORT.md](V4_REPORT.md).
 
 ## Folders
 
@@ -141,16 +122,17 @@ The V1 settings are in `config.yaml`, with a frozen copy in `config_frozen.yaml`
 | `data/raw/` | Saved data, with sources and SHA-256 in `manifest.json` and our repairs in `corrections.csv` |
 | `data/fresh/`, `data/old/` | The same for the ten new stocks, and for 2008-2015 |
 | `data/rates/`, `data/calendar/` | RBI repo rate history with its source, and the last trading day of each week |
-| `results/` | Every number used in the reports. V2 is in `results/v2/` |
+| `results/` | Every number used in the reports. The final rules are in `results/final/` |
 | `website/` | The website: a small server in plain Python, one page, one style sheet and one script. It has a light and a dark theme |
-| `reports/` | All V1 and V2 results as plain CSV and JSON files |
+| `reports/` | All results as plain CSV and JSON files |
 | `tools/` | The three stop settings we tried, the V1 diagnosis, and the real examples used in the guides |
 
 ## Limits
 
-- The fresh test uses new stocks but the same market period as V1's test.
+- The unseen test uses other stocks, but the same market period as earlier tests.
 - All stocks were chosen today, so they all survived (*survivorship bias*). Holding the same stocks has the same bias, so compare against that.
 - Slippage is a fixed 0.05%. Real fills can be worse. Taxes on profit are not included.
 - Yahoo misses three real trading sessions (2015-11-11, 2019-02-13, 2019-03-29), 19 India VIX values and 8 Nifty values.
-- The Wikipedia pages are in English and read worldwide, so foreign news can trigger the panic vote.
+- Prices are from the last market close, not live.
+- If you buy more of a stock you already own, the profit of this month is counted as if all shares had the first purchase date. A sale counts its whole profit or loss in the month of the sale.
 - Nothing here places real orders.

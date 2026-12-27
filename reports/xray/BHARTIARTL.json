@@ -3,7 +3,7 @@
   "uses_data_until": "2026-12-24",
   "1_answer": {
     "action": "ADD",
-    "in_one_line": "BHARTIARTL: Add: from 8% towards 11% of the account. It is in an uptrend, below its 50-day average, with ordinary fear. No clear edge. After similar weeks the average was +0.3%, against +1.4% after an ordinary week. A difference this small is often luck."
+    "in_one_line": "BHARTIARTL: Add: from 9% towards 11% of the account. It is in an uptrend, below its 50-day average, with ordinary fear. No clear edge. After similar weeks the average was +0.3%, against +1.4% after an ordinary week. A difference this small is often luck."
   },
   "2_levels": {
     "close": 1940.0,
@@ -47,16 +47,18 @@
   },
   "3_plan": {
     "action": "ADD",
-    "place_now": 0.0812,
+    "place_now": 0.0856,
     "place_wanted": 0.11,
     "what_proves_it_wrong": 1870.19,
     "level_broken": false,
-    "what_proves_it_wrong_in_words": "If the price touches ₹1,870.19, the idea is wrong for now and half is sold. That is 3.6% below the last close.",
-    "shares_for_a_new_10_lakh_account": 56,
-    "reasons": [
-      "Every stock starts with a normal place of 9%.",
-      "It is a dip inside an uptrend, so the place grows by 2 points."
-    ]
+    "what_proves_it_wrong_in_words": "If the price touches ₹1,870.19, half is sold. That is 3.6% below the last close.",
+    "votes": {
+      "trend": 1,
+      "dip": 1,
+      "strength": 0,
+      "delivery": 0,
+      "volatility": 0
+    }
   },
   "4_why_it_moved": {
     "returns": {
@@ -106,7 +108,7 @@
   },
   "5_company_today": {
     "source": "Yahoo Finance",
-    "fetched_at": "2026-12-28T02:38:40+05:30",
+    "fetched_at": "2026-12-28T03:04:31+05:30",
     "used_in_the_decision": false,
     "numbers": {
       "market value in rupees": 12104529608704.0,
@@ -348,15 +350,21 @@
       ]
     ]
   },
-  "7_honest_line": "No clear edge. After similar weeks the average was +0.3%, against +1.4% after an ordinary week. A difference this small is often luck. The V4 rules made less than simply holding the ten stocks in every period we tested, but fell less.",
+  "7_honest_line": "No clear edge. After similar weeks the average was +0.3%, against +1.4% after an ordinary week. A difference this small is often luck. In every period we tested, the rules made less than simply holding the ten stocks.",
   "agents": {
     "decided_on": "2026-12-24",
-    "dip": true,
-    "trend": 1,
-    "delivery_vote": 0,
+    "votes": {
+      "trend": 1,
+      "dip": 1,
+      "strength": 0,
+      "delivery": 0,
+      "volatility": 0
+    },
+    "strength_lead": -0.0281,
     "delivery_ratio": 1.02,
     "volatility_rank": 0.31,
-    "volatility_high": false
+    "above_200": true,
+    "above_50": false
   },
   "chart": {
     "dates": [

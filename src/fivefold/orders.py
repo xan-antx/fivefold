@@ -15,6 +15,7 @@ SETTINGS = yaml.safe_load((ROOT / "website" / "settings.yaml").read_text(encodin
 NAMES = {"RELIANCE": "Reliance Industries", "HDFCBANK": "HDFC Bank", "ICICIBANK": "ICICI Bank", "SBIN": "State Bank of India",
          "INFY": "Infosys", "TCS": "Tata Consultancy Services", "ITC": "ITC", "HINDUNILVR": "Hindustan Unilever",
          "LT": "Larsen & Toubro", "BHARTIARTL": "Bharti Airtel"}
+RULES = load_config(ROOT / "config_final.yaml")
 ORDER = ["SELL", "BUY", "HOLD", "WAIT"]
 
 
@@ -37,30 +38,35 @@ def data_folder(until):
 @lru_cache(maxsize=2)
 def past_tries(made_at):
     """How often the target came before the stop loss. `made_at` only makes sure that new data is counted again."""
-    from .v4 import FROZEN_V4
     from .xray import target_or_stop
     index = load_json(XRAY / "index.json")
     whole = {row["stock"]: (row["close"] - row["what_proves_it_wrong"]) / row["usual_daily_move"]
              for row in index["stocks"] if not row["level_broken"]}
-    return target_or_stop(data_folder(index["uses_data_until"]), index["uses_data_until"], load_config(FROZEN_V4), whole,
+    return target_or_stop(data_folder(index["uses_data_until"]), index["uses_data_until"], RULES, whole,
                           SETTINGS["target_times_risk"])
 
 
-def one_order(row, money, held, bought_at, past, until="2000-01-01"):
+def one_order(row, money, held, bought_at, past, until="2000-01-01", stop_buying=False):
     """What one person should do with one stock. `held` is the number of shares they own now.
 
     `hold_till` is the date by which the target or the stop loss was usually reached in the past. It is a guide:
-    the rules never sell only because time has passed.
+    the rules never sell only because time has passed. `stop_buying` is true when a safety limit is hit.
     """
+    half, safety = RULES["places"]["broken_share"], RULES["safety"]
     price, stop, stopped = row["close"], row["what_proves_it_wrong"], row["level_broken"]
-    share = row["place_if_whole"] / 2 if stopped else row["place_if_whole"]
+    share = row["place_if_whole"] * (half if stopped or stop_buying else 1)
     wanted, enough = int(money * share / price), money * SETTINGS["smallest_order"]
     order = {"stock": row["stock"], "name": NAMES[row["stock"]], "price": price, "held": held, "bought_at": bought_at, "stop": None,
              "target": None, "shares": 0, "buy_above": None, "past": None}
     if not stopped:
         order.update(stop=stop, target=round(price + SETTINGS["target_times_risk"] * (price - stop), 2), past=past)
 
-    if stopped and not held:
+    if not stopped and wanted > held:  # one trade may never risk more than 1% of the capital
+        wanted = max(held, min(wanted, int(money * safety["loss_per_trade"] / (price - stop)))) if price > stop else held
+
+    if stop_buying and not held:
+        order.update(action="WAIT", stop=None, target=None, past=None, why="Safety limit reached. Do not buy now.")
+    elif stopped and not held:
         order.update(action="WAIT", buy_above=stop, why=f"It fell through its stop loss. Buy only if it ends a week above {rupees(stop, 2)}.")
     elif not held and not wanted:
         order.update(action="WAIT", why=f"One share costs {rupees(price)}, which is too much for this capital. "
@@ -69,8 +75,10 @@ def one_order(row, money, held, bought_at, past, until="2000-01-01"):
         order.update(action="BUY", shares=wanted, why="It is above its stop loss, and you do not own it yet.")
     elif held > wanted and (held - wanted) * price >= enough and held - wanted > 0:
         reason = "It fell through its stop loss. Sell part of it to limit the loss." if stopped else "It has become too large a part of your capital."
+        if stop_buying and not stopped:
+            reason = "Safety limit reached. Sell down to half of the normal size."
         order.update(action="SELL", shares=held - wanted, why=reason)
-    elif not stopped and (wanted - held) * price >= enough:
+    elif not stopped and not stop_buying and wanted > held and (wanted - held) * price >= enough:
         order.update(action="BUY", shares=wanted - held, why="You own less than planned, and it is above its stop loss.")
     elif stopped:
         order.update(action="HOLD", buy_above=stop, why=f"Keep what you have, but do not buy more. Buy again only if it ends a week above {rupees(stop, 2)}.")
@@ -92,15 +100,40 @@ def one_order(row, money, held, bought_at, past, until="2000-01-01"):
     return order
 
 
-def todays_orders(money=None, holdings=None):
-    """All ten stocks for one person. `holdings` is {stock: (shares, price paid)}."""
+def safety_limits(index, money, holdings, booked=None):
+    """The profit target of the month and the largest total loss of this person.
+
+    `booked` is the profit or loss of shares already sold, by month, for example {"2026-12": -4000}.
+    """
+    safety, rows = RULES["safety"], {row["stock"]: row for row in index["stocks"]}
+    month, booked = index["uses_data_until"][:7], booked or {}
+    profit, this_month = sum(booked.values()), booked.get(month, 0.0)
+    for stock, (shares, paid, *day) in holdings.items():
+        price = rows[stock]["close"]
+        older = bool(day and day[0] and day[0][:7] < month)  # without a date we count from the price paid
+        started = rows[stock]["before_this_month"] if older else paid
+        profit += shares * (price - paid)
+        this_month += shares * (price - started)
+    stop = None
+    if profit <= -safety["overall_fall"] * money:
+        stop = f"You have lost {safety['overall_fall']:.0%} or more of your capital. Each holding is cut to half of its normal size."
+    elif index["safety_mode"]:
+        stop = "The ten stocks have fallen too far together. Each holding is cut to half of its normal size until the market recovers."
+    return {"stop_buying": stop, "profit": round(profit), "profit_share": round(profit / money, 4), "largest_loss": safety["overall_fall"],
+            "largest_loss_rupees": round(money * safety["overall_fall"]), "month_profit": round(this_month), "month_target": safety["month_target"],
+            "month_target_rupees": round(money * safety["month_target"]), "loss_per_trade": safety["loss_per_trade"]}
+
+
+def todays_orders(money=None, holdings=None, booked=None):
+    """All ten stocks for one person. `holdings` is {stock: (shares, price paid, day bought)}. The day may be left out."""
     money, holdings = float(money or SETTINGS["money"]), holdings or {}
     index = load_json(XRAY / "index.json")
-    past = past_tries(index["made_at"])
-    orders = [one_order(row, money, *holdings.get(row["stock"], (0, None)), past.get(row["stock"]), index["uses_data_until"])
+    past, limits = past_tries(index["made_at"]), safety_limits(index, money, holdings, booked)
+    holdings = {stock: values[:2] for stock, values in holdings.items()}
+    orders = [one_order(row, money, *holdings.get(row["stock"], (0, None)), past.get(row["stock"]), index["uses_data_until"], bool(limits["stop_buying"]))
               for row in index["stocks"]]
     orders.sort(key=lambda order: (ORDER.index(order["action"]), -order["cost"], order["stock"]))
-    return {"until": index["uses_data_until"], "money": money, "orders": orders}
+    return {"until": index["uses_data_until"], "money": money, "orders": orders, "limits": limits}
 
 
 def day_text(day):
@@ -131,14 +164,16 @@ def order_text(order):
     return "\n".join(lines)
 
 
-def daily_message(money=None, holdings=None):
+def daily_message(money=None, holdings=None, booked=None):
     """The whole day in one message. Stocks to wait for are kept to one line."""
-    day = todays_orders(money, holdings)
+    day = todays_orders(money, holdings, booked)
     act = [order for order in day["orders"] if order["action"] in ("BUY", "SELL")]
     hold = [order for order in day["orders"] if order["action"] == "HOLD"]
     wait = [order["name"] for order in day["orders"] if order["action"] == "WAIT"]
     closed = date.fromisoformat(day["until"])
     parts = [f"Fivefold: orders for the next market day\nPrices of {closed.day} {closed:%B %Y}. Total capital: {rupees(day['money'])}"]
+    if day["limits"]["stop_buying"]:
+        parts.append("🛑 Stop buying. " + day["limits"]["stop_buying"])
     parts += [order_text(order) for order in act] or ["Nothing to buy or sell today."]
     parts += [order_text(order) for order in hold]
     if wait:

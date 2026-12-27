@@ -80,7 +80,7 @@ def v2_sections():
     removal = [[r["removed"], pct(r["total_return"]), f"{r['calmar']:.2f}", "" if r["removed"] == "nothing" else "yes" if r["helped_calmar"] else "no"]
                for r in proofs["factor_removal"]]
     return "\n\n".join([
-        "# Part 2: V2",
+        "# Part 3: an older version, V2",
         "**Open statement.** V1's result for 2024-2026 was already known when V2 was designed. No 2024-2026 number was used to choose "
         "V2. The rules for choosing were committed before any V2 version was run (`V2_PLAN.md`).",
         "**V2 is V1 with two changes.** A: decide once a week. B: factors 1 to 3 choose the stock, factors 4 and 5 only set the size.",
@@ -152,7 +152,7 @@ def v3_sections():
     rows = [swing(name, title, periods[key]) for key, title in (("development", "2016-2021"), ("validation", "2022-2023"))
             for name, periods in choice["summary"].items()]
     rows += [swing(name, "2024-2026, already seen", periods["unseen"]) for name, periods in seen.items()]
-    parts = ["# Part 1: V3, a steadier rule for the original ten stocks",
+    parts = ["# Part 2: an older version, V3: a steadier rule for the original ten stocks",
              "V3 is candidate S4 in `V3_PLAN.md`. The plan was committed before any run. It was designed on 2016-2023, and "
              "2024-2026 was already known. Its real tests are 2010-2015, below, and the forward test in `forward/`.",
              old_years_text(),
@@ -166,7 +166,7 @@ def v3_sections():
                           ("unseen", "2024-2026, already seen, not a test")):
         parts += [f"### {title}", with_and_without(f"../v3/{period}")]
     parts += ["## V3 proofs", f"Leak test: **{'passed' if proofs['leak_test']['passed'] else 'failed'}**. Trade-log checks: "
-              f"**{'passed' if proofs['checks']['passed'] else 'failed'}**. The luck test for V3 is in the V2 part below, with the others.",
+              f"**{'passed' if proofs['checks']['passed'] else 'failed'}**. The luck test for V3 is in the next part, with the others.",
               table(["Case, 2016-2023", "Total return", "Calmar"], [[r.get("case") or "without " + r["removed"], pct(r["total_return"]), f"{r['calmar']:.2f}"]
                                                                    for r in proofs["factor_removal"] + proofs["cost_stress"]]),
               "## A rough range for the next 12 months",

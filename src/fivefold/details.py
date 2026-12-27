@@ -3,11 +3,11 @@ from functools import lru_cache
 
 import pandas as pd
 
-from .config import OLD, RAW, ROOT, load_config
+from .config import ROOT, load_config
 from .data import load_dataset
 from .orders import NAMES, XRAY, rupees
 from .pipeline import load_json
-from .v4 import FROZEN_V4, PERIODS
+from .final import FROZEN, OURS, STUDIES, VOTES
 
 ABOUT = {
     "RELIANCE": "Oil and chemicals, retail stores, and the Jio mobile network.", "HDFCBANK": "A large private bank.",
@@ -42,14 +42,14 @@ def reasons(code, average_20, average_50, average_200):
     else:
         add(price > average_50, "Above EMA 50" if price > average_50 else "Below EMA 50",
             f"EMA 50 is the average price of about 50 days. It is at {rupees(average_50, 2)}.")
-    if saw["dip"]:
+    if saw["votes"]["dip"]:
         add(True, "A dip in a rising trend", "The price has come down a little while the longer trend is still up.")
     lead = year["stock"] - year["nifty"]
     add(lead > 0, "Did better than the market" if lead > 0 else "Did worse than the market",
         f"In one year it {'rose' if year['stock'] > 0 else 'fell'} {percent(year['stock'])}. The Nifty 50 {'rose' if year['nifty'] > 0 else 'fell'} {percent(year['nifty'])}.")
-    if saw["delivery_vote"]:
-        add(saw["delivery_vote"] > 0, "Buyers are keeping their shares" if saw["delivery_vote"] > 0 else "Holders are really selling",
-            f"Shares taken for delivery are {saw['delivery_ratio']} times normal while the price {'rose' if saw['delivery_vote'] > 0 else 'fell'}.")
+    if saw["votes"]["delivery"]:
+        add(saw["votes"]["delivery"] > 0, "Buyers are keeping their shares" if saw["votes"]["delivery"] > 0 else "Holders are really selling",
+            f"Shares taken for delivery are {saw['delivery_ratio']} times normal while the price {'rose' if saw['votes']['delivery'] > 0 else 'fell'}.")
     for key, up, down, words in (("revenue growth", "Sales are growing", "Sales are falling", "Sales {way} {n} against the same quarter last year."),
                                  ("earnings growth", "Profit is growing", "Profit is falling", "Profit {way} {n} against the same quarter last year.")):
         value = company.get(key)
@@ -63,42 +63,47 @@ def reasons(code, average_20, average_50, average_200):
 
 
 # Developer mode --------------------------------------------------------------------------------
-def agents(code, order, capital):
-    """The five agents. Each is one fixed rule in v4.py, not an AI. Together they give the share of the capital."""
-    config, page = load_config(FROZEN_V4)["places"], load_json(XRAY / f"{code}.json")
-    row = next(row for row in load_json(XRAY / "index.json")["stocks"] if row["stock"] == code)
+def agents(code, order, capital, stop_buying=False):
+    """The five agents. Each is one factor of the final rules, a fixed rule and not an AI. Every vote is worth 1%."""
+    rules, page = load_config(FROZEN)["places"], load_json(XRAY / f"{code}.json")
+    index = load_json(XRAY / "index.json")
+    row = next(row for row in index["stocks"] if row["stock"] == code)
     saw, stopped = page["agents"], row["level_broken"]
+    votes, lead = saw["votes"], saw["strength_lead"]
+    side = lambda above: "above" if above else "below"
+    sees = {
+        "trend": {1: "Price above EMA 200, and EMA 50 above EMA 200", -1: "Price below EMA 200, and EMA 50 below EMA 200",
+                  0: f"Price {side(saw['above_200'])} EMA 200, but the averages do not agree"}[votes["trend"]],
+        "dip": "Rising trend, and the price is below EMA 50" if votes["dip"] else f"Price {side(saw['above_50'])} EMA 50, " + ("no dip now" if saw["above_50"] else "but the trend is not rising"),
+        "strength": "No number today" if lead is None else f"{abs(lead) * 100:.1f} points {'ahead of' if lead > 0 else 'behind'} the Nifty in 6 months. It acts from 5",
+        "delivery": f"Delivery is {saw['delivery_ratio']} times normal. It acts from 1.10",
+        "volatility": f"India VIX is higher than on {saw['volatility_rank']:.0%} of days this year. It acts above 80%",
+    }
+    questions = {"trend": "Is the long trend up?", "dip": "Is it cheaper than usual in a rising trend?", "strength": "Is it stronger than the market?",
+                 "delivery": "Do buyers really keep the shares?", "volatility": "Is the market nervous?"}
+    says = {1: "Votes for buying more", 0: "Does not vote", -1: "Votes for holding less"}
     points = lambda share: round(share * 100, 2)
-    trend_words = {1: "Rising trend", 0: "No clear trend", -1: "Falling trend"}[saw["trend"]]
-    steps = [
-        {"name": "Portfolio agent", "looks_at": "How to split the capital", "sees": "Ten stocks, one equal place for each, and a reserve",
-         "says": f"Start with {points(config['normal']):g}%", "add": points(config["normal"])},
-        {"name": "Trend agent", "looks_at": "Price, EMA 50 and EMA 200", "sees": trend_words + (", and the price is below EMA 50: a dip" if saw["dip"] else ", no dip"),
-         "says": "Buy more on the dip" if saw["dip"] else "No change", "add": points(config["dip_extra"]) if saw["dip"] else 0},
-        {"name": "Delivery agent", "looks_at": "Shares really taken home by buyers", "sees": f"{saw['delivery_ratio']} times normal. It acts from 1.10",
-         "says": {1: "Real buying, add", 0: "No change", -1: "Real selling, take away"}[saw["delivery_vote"]], "add": points(config["delivery_extra"]) * saw["delivery_vote"]},
-        {"name": "Volatility agent", "looks_at": "India VIX, how nervous the market is", "sees": f"Higher than on {saw['volatility_rank']:.0%} of days this year. It acts above 80%",
-         "says": "Nervous market, buy a little more" if saw["volatility_high"] else "No change", "add": points(config["fear_extra"]) if saw["volatility_high"] else 0},
-        {"name": "Risk agent", "looks_at": "The stop loss", "sees": f"{'Below' if stopped else 'Above'} the stop loss of {rupees(row['what_proves_it_wrong'], 2)}",
-         "says": "Cut the place in half" if stopped else "Full place allowed", "times": config["broken_share"] if stopped else 1},
-    ]
-    share = row["place_if_whole"] * (config["broken_share"] if stopped else 1)
-    return {"steps": steps, "decided_on": saw["decided_on"], "share": points(share), "rupees": round(capital * share), "price": order["price"],
-            "shares": int(capital * share / order["price"]), "held": order["held"], "action": order["action"], "order_shares": order["shares"]}
+    halved = stopped or stop_buying
+    share = row["place_if_whole"] * (rules["broken_share"] if halved else 1)
+    return {"start": points(rules["normal"]), "halved": halved, "safety": stop_buying, "half": rules["broken_share"], "decided_on": saw["decided_on"], "share": points(share), "rupees": round(capital * share),
+            "steps": [{"name": f"{name.title()} agent", "looks_at": questions[name], "sees": sees[name], "says": says[votes[name]], "add": points(rules["one_vote"]) * votes[name]} for name in VOTES],
+            "stop": row["what_proves_it_wrong"], "stopped": stopped, "price": order["price"], "shares": int(capital * share / order["price"] + 1e-9), "held": order["held"],
+            "action": order["action"], "order_shares": order["shares"], "why": order["why"]}
 
 
 @lru_cache(maxsize=1)
 def closing_prices():
-    config = load_config(FROZEN_V4)
-    return {period: load_dataset(end, folder, config).close for period, (_, end, folder) in PERIODS.items()}
+    config = load_config(FROZEN)
+    return {period: load_dataset(STUDIES[period][1], STUDIES[period][2], config).close for period in OURS}
 
 
 @lru_cache(maxsize=16)
 def stock_record(code):
     """The backtest of one stock: profit in each period, next to keeping the same stock, and the last trades."""
     rows, trades = [], []
-    for period, (start, end, _) in PERIODS.items():
-        fills = pd.read_csv(ROOT / "results" / "v4" / period / "fills.csv", parse_dates=["date"])
+    for period in OURS:
+        start, end, _ = STUDIES[period]
+        fills = pd.read_csv(ROOT / "results" / "final" / period / "fills.csv", parse_dates=["date"])
         fills, close = fills[fills["stock"] == code], closing_prices()[period][code].loc[start:end]
         signed = fills["shares"].where(fills["side"] == "buy", -fills["shares"])
         profit = -(signed * fills["price"] + fills["fees"]).sum() + signed.sum() * close.iloc[-1]
@@ -109,27 +114,40 @@ def stock_record(code):
     return {"periods": rows, "trades": trades}
 
 
+def short(metrics):
+    """The numbers of one run that the pages show: Fivefold, holding and the Nifty."""
+    return {name: {key: metrics["comparisons"][name]["without_interest"][key] for key in ("total_return", "max_drawdown", "calmar")}
+            for name in ("strategy", "buy_and_hold", "same_exposure", "nifty")}
+
+
 @lru_cache(maxsize=1)
 def whole_test():
-    """The backtest of all ten stocks: 10 lakh carried through the three periods, and what each agent added."""
-    daily, names = pd.read_csv(ROOT / "reports" / "v4_daily_values.csv", parse_dates=["date"]), ["strategy", "buy_and_hold", "nifty"]
-    value, parts, periods, costs = pd.Series(1.0, names), [], [], 0.0
-    for period, part in daily.groupby("period", sort=True):
-        curve = part.set_index("date")[names] / 1_000_000 * value
+    """The backtest of the final rules: the ten stocks since 2010, the factor test, and the unseen test."""
+    names, folder = ["strategy", "buy_and_hold", "nifty"], ROOT / "results" / "final"
+    value, parts, periods = pd.Series(1.0, names), [], []
+    for period in OURS:
+        curve = pd.read_csv(folder / period / "curves.csv", parse_dates=["date"]).set_index("date")[names] / 1_000_000 * value
         parts.append(curve)
         value = curve.ffill().iloc[-1]
-        metrics = load_json(ROOT / "results" / "v4" / period / "metrics.json")
-        costs += metrics["fees"] + metrics["slippage"]
-        periods.append({"period": period, **{name: {key: metrics["comparisons"][name]["without_interest"][key] for key in ("total_return", "max_drawdown")}
-                                             for name in names}})
+        metrics = load_json(folder / period / "metrics.json")
+        periods.append({"period": period, **short(metrics), "win_rate": metrics["win_rate"], "costs": round(metrics["fees"] + metrics["slippage"]),
+                        "target_months": metrics["targets"]["months_target_hit"], "months": metrics["targets"]["months"],
+                        "safety": sum(name == "safety limit hit" for _, name in metrics["safety_events"]), "planned_loss": metrics["worst_planned_loss"]})
     joined = pd.concat(parts).ffill() * 1_000_000  # Yahoo has no Nifty value on a few days, so the last one is kept
-    weeks, proofs = joined[::-1].iloc[::5][::-1], load_json(ROOT / "results" / "v4" / "proofs.json")
-    cases = {row["case"]: {} for row in proofs["without_one_rule"]}
-    for row in proofs["without_one_rule"]:
-        cases[row["case"]][row["period"]] = row["total_return"]
-    labels = {"no dip rule": "Trend agent", "no delivery rule": "Delivery agent", "no fear rule": "Volatility agent", "no half sale when the level breaks": "Risk agent"}
+    weeks, proofs, unseen = joined[::-1].iloc[::5][::-1], load_json(folder / "proofs.json"), load_json(folder / "unseen" / "metrics.json")
+    cases, falls = {}, {}
+    for row in proofs["cases"]:
+        cases.setdefault(row["case"], {})[row["period"]] = row["total_return"]
+        falls.setdefault(row["case"], {})[row["period"]] = row["max_drawdown"]
+    everything = cases["all five factors"]
     return {"dates": [str(day.date()) for day in weeks.index], "value": {name: weeks[name].round(0).tolist() for name in names},
-            "final": joined.iloc[-1].round(0).to_dict(), "largest_fall": (joined / joined.cummax() - 1).min().round(4).to_dict(), "periods": periods, "costs": round(costs),
-            "added": [{"agent": label, **{period: round(cases["V4"][period] - cases[case][period], 4) for period in cases["V4"]}} for case, label in labels.items()],
+            "final": joined.iloc[-1].round(0).to_dict(), "largest_fall": (joined / joined.cummax() - 1).min().round(4).to_dict(), "periods": periods,
+            "costs": sum(row["costs"] for row in periods),
+            "added": [{"agent": f"{name.title()} agent", **{period: everything[period] - cases[f"without {name}"][period] for period in OURS}} for name in VOTES],
+            "limits_cost": [row for label, case in (("Stop loss", "no stop loss"), ("Overall limit", "no overall safety limit")) for row in (
+                {"agent": f"{label}: return", **{period: everything[period] - cases[case][period] for period in OURS}},
+                {"agent": f"{label}: largest fall", **{period: falls[case][period] - falls["all five factors"][period] for period in OURS}})],
+            "higher_costs": {case: cases[case] for case in ("costs x2", "costs x3")},
             "future_check": {"dates": len(proofs["leak_test"]), "passed": proofs["leak_test_passed"]},
-            "random_signals": {period: row["share_beaten_calmar"] for period, row in proofs["moved_signals"].items()}}
+            "unseen": {**short(unseen), "stocks": load_config(FROZEN)["unseen_stocks"], "checks": unseen["checks"], "run_at": unseen["run_at"], "commit": unseen["commit"][:7],
+                       "win_rate": unseen["win_rate"], "target_months": unseen["targets"]["months_target_hit"], "months": unseen["targets"]["months"]}}

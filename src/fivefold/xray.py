@@ -12,6 +12,7 @@ from . import indicators as ind
 from .config import OLD, RAW, ROOT, load_config
 from .data import load_dataset
 from .engine import equal_parts
+from .final import FROZEN, build_signals, votes_of
 from .pipeline import load_json, save_json
 from .v4 import FROZEN_V4, PERIODS, build_v4_signals, run_v4
 
@@ -192,27 +193,15 @@ def company_today(stock):
     return facts
 
 
-def plan(row, data, signals, stock, config):
-    """What V4 does with this stock at the next open, for a model account of 10 lakh."""
-    rules, price = config["places"], data.close[stock].iloc[-1]
-    level = row["level"]
+def plan(row, data, votes, stock, config):
+    """What the rules do with this stock at the next open, for a model account of 10 lakh."""
+    price, level = data.close[stock].iloc[-1], row["level"]
     if row["broken"]:
-        wrong = f"The level of {money(level)} is already broken, so we hold only half. A weekly close above it makes the stock whole again."
+        wrong = f"The stop loss of {money(level)} is broken, so only half is held. A weekly close above it makes the stock whole again."
     else:
-        wrong = f"If the price touches {money(level)}, the idea is wrong for now and half is sold. That is {1 - level / price:.1%} below the last close."
-    reasons = [f"Every stock starts with a normal place of {rules['normal']:.0%}."]
-    if signals.fear_high.iloc[-1]:
-        reasons.append("Market fear is high, which was a better time to buy in the past, so the place grows by 1 point.")
-    if signals.dip[stock].iloc[-1]:
-        reasons.append("It is a dip inside an uptrend, so the place grows by 2 points.")
-    vote = int(signals.delivery[stock].iloc[-1])
-    if vote:
-        reasons.append(signals.factors["delivery"].reason(data.days[-1], stock) + f" The place changes by {2 * vote:+d} points.")
-    if row["broken"]:
-        reasons.append("Its level is broken, so only half of the place is used.")
+        wrong = f"If the price touches {money(level)}, half is sold. That is {1 - level / price:.1%} below the last close."
     return {"action": row["action"], "place_now": number(row["now"]), "place_wanted": number(row["target"]),
-            "what_proves_it_wrong": number(level, 2), "level_broken": bool(row["broken"]), "what_proves_it_wrong_in_words": wrong,
-            "shares_for_a_new_10_lakh_account": int(row["target"] * rules["start_capital"] / price), "reasons": reasons}
+            "what_proves_it_wrong": number(level, 2), "level_broken": bool(row["broken"]), "what_proves_it_wrong_in_words": wrong, "votes": votes}
 
 
 def headline(stock, action, now, wanted, look, record):
@@ -225,10 +214,10 @@ def headline(stock, action, now, wanted, look, record):
 
 def make_pages(folder=RAW, end=None, with_company=True):
     """The ten X-ray pages and the index, using nothing after `end`. This also makes the X-ray of any past day from 2016 on."""
-    config = load_config(FROZEN_V4)
+    config = load_config(FROZEN)
     end = end or config["data"]["end"]
     data = load_dataset(end, folder, config)
-    signals = build_v4_signals(data, config)
+    signals = build_signals(data, config)
     start = MODEL_START if pd.Timestamp(end) >= pd.Timestamp(MODEL_START) else "2016-01-01"
     model = run_v4(data, signals, config, start, end)
     day, decided = data.days[-1], model.decisions["date"].max()
@@ -236,27 +225,31 @@ def make_pages(folder=RAW, end=None, with_company=True):
     cases = past_cases(config, folder, end)
     index = {"made_at": datetime.now().astimezone().isoformat(timespec="seconds"), "uses_data_until": str(day.date()),
              "last_decision_day": str(decided.date()),
-             "about": "V4 rules. A learning project, not investment advice. V4 missed its own pass marks, see V4_REPORT.md.", "stocks": []}
+             "about": "The final rules, see FINAL_RULES.md. A learning project, not investment advice.",
+             "safety_mode": model.safe, "stocks": []}
+    tables, strength = votes_of(signals, signals.factors["strength"]), signals.factors["strength"].value
+    this_month = data.days[data.days.to_period("M") == day.to_period("M")]
     pages = {}
     for stock in config["universe"]:
         row = model.decisions[(model.decisions["date"] == decided) & (model.decisions["stock"] == stock)].iloc[0].copy()
         holding = model.holdings[stock]
-        whole = row["target"] / config["places"]["broken_share"] if row["broken"] else row["target"]
+        whole, votes = signals.share.at[decided, stock], {name: int(table.at[decided, stock]) for name, table in tables.items()}
         row["level"], row["broken"] = holding.level, holding.broken  # the level can change after the weekly decision
         look = (trend[stock].iloc[-1], fast[stock].iloc[-1], fear[stock].iloc[-1])
         record = track_record(cases, stock, look)
         page = {"stock": stock, "uses_data_until": str(day.date()),
                 "1_answer": {"action": row["action"], "in_one_line": headline(stock, row["action"], row["now"], row["target"], look, record)},
-                "2_levels": levels(data, stock, signals.atr[stock].iloc[-1]), "3_plan": plan(row, data, signals, stock, config),
+                "2_levels": levels(data, stock, signals.atr[stock].iloc[-1]), "3_plan": plan(row, data, votes, stock, config),
                 "4_why_it_moved": {"returns": returns(data, stock), "largest_moves_in_60_sessions": why_it_moved(data, stock)},
                 "5_company_today": company_today(stock) if with_company else None,
                 "6_track_record": record,
-                "7_honest_line": f"{record['periods']['one month']['in_words']} The V4 rules made less than simply holding the ten "
-                                 "stocks in every period we tested, but fell less.",
+                "7_honest_line": f"{record['periods']['one month']['in_words']} In every period we tested, the rules made less than simply "
+                                 "holding the ten stocks.",
                 "agents": {  # what each rule saw on the last decision day
-                    "decided_on": str(decided.date()), "dip": bool(signals.dip.at[decided, stock]), "trend": int(signals.factors["trend"].vote.at[decided, stock]),
-                    "delivery_vote": int(signals.delivery.at[decided, stock]), "delivery_ratio": number(signals.factors["delivery"].value.at[decided, stock], 2),
-                    "volatility_rank": number(signals.factors["fear"].value.at[decided, stock], 2), "volatility_high": bool(signals.fear_high.at[decided])},
+                    "decided_on": str(decided.date()), "votes": votes, "strength_lead": number(strength.at[decided, stock]),
+                    "delivery_ratio": number(signals.factors["delivery"].value.at[decided, stock], 2),
+                    "volatility_rank": number(signals.factors["fear"].value.at[decided, stock], 2), "above_200": bool(data.close.at[decided, stock] > ind.ema(data.close[stock], 200).at[decided]),
+                    "above_50": bool(data.close.at[decided, stock] > ind.ema(data.close[stock], 50).at[decided])},
                 "chart": {"dates": [str(d.date()) for d in data.days[-250:]], "close": data.close[stock].iloc[-250:].round(2).tolist(),
                           "average_50": ind.ema(data.close[stock], 50).iloc[-250:].round(2).tolist(),
                           "average_200": ind.ema(data.close[stock], 200).iloc[-250:].round(2).tolist()}}
@@ -264,6 +257,7 @@ def make_pages(folder=RAW, end=None, with_company=True):
         index["stocks"].append({"stock": stock, "file": f"{stock}.json", "action": row["action"], "close": page["2_levels"]["close"],
                                 "place_now": number(row["now"]), "place_wanted": number(row["target"]), "place_if_whole": number(whole),
                                 "usual_daily_move": number(signals.atr[stock].iloc[-1], 2),
+                                "before_this_month": number(data.close[stock].shift(1).at[this_month[0]], 2),
                                 "what_proves_it_wrong": number(row["level"], 2), "level_broken": bool(row["broken"]),
                                 "confidence": record["periods"]["one month"]["confidence"], "in_one_line": page["1_answer"]["in_one_line"]})
     return pages, index
@@ -312,9 +306,9 @@ def broken_levels():
 
 
 def score_forward(data, config, start, end):
-    """Value of 10 lakh in V4 and in simple holding since the start of the forward test."""
-    result = run_v4(data, build_v4_signals(data, config), config, start, end)
+    """Value of 10 lakh with the rules and in simple holding since the start of the forward test."""
+    result = run_v4(data, build_signals(data, config), config, start, end)
     if result.equity.empty:
         return result, None
     left, value = equal_parts(data, config, start, end)
-    return result, {"V4": float(result.equity["equity"].iloc[-1]), "Same stocks, held": float((value + left).iloc[-1])}
+    return result, {"Fivefold": float(result.equity["equity"].iloc[-1]), "Same stocks, held": float((value + left).iloc[-1])}

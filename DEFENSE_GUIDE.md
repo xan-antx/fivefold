@@ -2,9 +2,9 @@
 
 For a 15-minute live interview. Read it aloud once. Every number comes from a file in `results/` or `reports/`.
 
-**V1** is the first version. **V2** is V1 with two changes: decide once a week, and let three factors choose the stock while the other two only set the size.
+**Learn sections 0 and 0a first.** They describe the app as it is now. Later sections describe older versions, and are only for questions about how the project grew.
 
-## Start here: the product in 30 seconds
+## 0. The product in 30 seconds
 
 > "Fivefold tells you every day what to do with ten large Indian stocks: buy, sell, hold or wait. It says how many shares for your money, the stop loss, the target, and how much you could lose or make. You see it on a website, and it comes to you on Telegram every evening."
 
@@ -15,38 +15,56 @@ For a 15-minute live interview. Read it aloud once. Every number comes from a fi
 | Hold till | The middle time it took in the past to reach the target or the stop loss. It is a guide, not a rule |
 | Wait | The stock fell through its stop loss. Buy only when a week ends above it |
 
-| Agent in Developer mode | Its rule |
-| --- | --- |
-| Portfolio | 9% of the capital for each of the ten stocks |
-| Trend | +2% when the price is below EMA 50 in a rising trend |
-| Delivery | +2% or -2% when delivery is at least 1.10 times normal |
-| Volatility | +1% when India VIX is in its highest 20% |
-| Risk | Half of the place when the stop loss is broken |
+## 0a. The final rules
 
-**Functions to know:** `agents` and `reasons` in `details.py`, `one_order` and `daily_message` in `orders.py`, `reply_to` in `telegram.py`, `today` in `website/server.py`.
+Every stock starts with 9% of the capital. Five factors vote. In the app they are called agents. Each vote adds or takes away 1%.
 
-The answers for judges are in `DEMO_SCRIPT.md`. The rest of this guide explains the rules and tests behind the orders.
+| Factor | +1 | -1 | Did it help? Points of return in 2010-15, 2016-23, 2024-26 |
+| --- | --- | --- | --- |
+| Trend | Price > EMA 200 and EMA 50 > EMA 200 | Both the opposite | No: -4.5, -0.5, -1.6 |
+| Dip | Price < EMA 50 while Trend is +1 | never | Mixed: +0.4, +1.7, -2.8 |
+| Strength | 6-month return 5 points above the Nifty | 5 points below | Mixed: +1.6, -7.0, -1.1 |
+| Delivery | At least 1.10 times normal while the price rose | The same while it fell | No: -1.6, -0.9, -0.2 |
+| Volatility | India VIX in its highest 20% of the year | never | Yes, a little: +1.4, +1.6, +0.2 |
 
-## 0. V4 and the X-ray in one minute (learn this first)
+**Safety rules.** The stop loss is 4 x ATR below the highest close. If it is touched, half is sold. One trade plans to lose at most 1%. If the account falls 12% from its highest value, every holding is cut to half and nothing is bought, until the Nifty has closed above its EMA 200 for 20 sessions in a row. The profit target is +1.5% a month. In the app, a person's own limit is a loss of 12% of their capital.
 
-> "Fivefold is an X-ray for ten well known Indian stocks. For each one you see what to do, the important price levels, what would prove the plan wrong, why it moved, and how similar weeks ended in the past.
->
-> The rules behind it are my fourth version. I compared the first three on 17 years and found the reasons they failed. Selling everything at a stop was the most expensive rule. Half of the money sat in cash. And we bought less when fear was high, which was the wrong way round.
->
-> So version 4 owns all ten stocks and only changes how much of each. When a level breaks, it sells half. It turned 10 lakh into 41 lakh since 2010. Version 3 made 18. Simply holding made 97, but with a fall of up to 34% instead of 20%. So version 4 is a calmer way to own these stocks, not a way to beat them."
+**The unseen test.** The rules were frozen in commit `d76e3c2`. Then they ran once on ten other stocks, January 2024 to 24 December 2026.
+
+| | Return | Largest fall |
+| --- | --- | --- |
+| Fivefold | +8.7% | 13.7% |
+| The same ten stocks, held | +26.1% | 16.9% |
+| Nifty 50 | +16.4% | 15.8% |
 
 | Question | Short answer |
 | --- | --- |
-| Does V4 beat holding? | No. It earned less in 16 of 17 years. It fell less |
-| Is V4 proven? | No. I designed it after seeing all these years. It passed 4 of 9 checks I wrote down first. The forward test started today |
-| Do the signals add anything? | Very little. Copies with the signals on random dates did about as well |
-| Then what is the value? | Clear levels, a plan with "what proves it wrong", smaller falls, and an honest track record for each stock |
-| How is it different from Kwala Intel? | On its public pages I found no backtest or track record. We show how often a similar week ended well, even when the answer is "no clear edge" |
-| Does AI decide? | No. Fixed rules decide, and templates write the text. News is shown but never votes |
-| What is "what proves it wrong"? | A price 4 × ATR below the highest close since we bought it. If it is touched, half is sold |
-| Is there a loss limit? | Per stock, yes. For the whole account, not any more. The worst month was -9.1% |
+| Does it beat holding? | No. It earned less in every test. In the unseen test it fell less |
+| Did the unseen test pass? | 2 of 4 checks. Smaller fall: yes. No planned loss above 1%: yes. At least 60% of the return of holding: no. Better than the same stocks with the same share of cash: no |
+| Was it really unseen? | These rules had never run on these stocks. An older version had, so I knew that holding them made about 26%. I wrote that down before the test |
+| Why keep factors that did not help? | The rules were frozen before I saw this. Changing them now would be fitting to the past |
+| Did the overall limit help? | No. It cost return, and the largest fall was not smaller. It sells after the fall and misses a part of the recovery. But a limit protects a person from much worse cases than those in our data |
+| Why is the largest fall above 12%? | Half of the shares stay after the limit is hit, and prices can fall further |
+| Is it luck or skill? | Copies with the votes on random dates did about as well. On the unseen stocks we beat 56% of them. We would need 95% |
+| How many months reached the target? | 26 of 72, 43 of 96, 11 of 36, and 15 of 36 on the unseen stocks |
+| What do costs do? | With double costs, 2016-2023 falls from +137% to +118% |
+| Then what is the value? | A person knows the number of shares, the exit and the possible loss before buying. And we show what the rules cannot do |
 
-**Functions to know:** `place`, `run_v4` and `judge` in `v4.py`. `track_record`, `confidence` and `plan` in `xray.py`.
+**Functions to know:** `votes_of` and `build_signals` in `final.py`, `run_v4` in `v4.py` (the engine), `one_order` and `safety_limits` in `orders.py`, `agents` in `details.py`, `reply_to` in `telegram.py`.
+
+**Live changes to practise.** Do them in a copy of the folder, because `config_final.yaml` is frozen.
+
+| Change | Where |
+| --- | --- |
+| Suggest a closer target | `website/settings.yaml`, `target_times_risk` from 2 to 1.5. Then restart the app. No copy needed |
+| Let each vote count 2% | `config_final.yaml`, `one_vote` from 0.01 to 0.02 |
+| A stricter overall limit | `config_final.yaml`, `overall_fall` from 0.12 to 0.08 |
+
+## 0c. How we got here
+
+> "I built four older versions. The first ones sold everything at a stop loss and kept half of the money in cash, so they earned little. Version 4 owned all ten stocks and sold only half. The final rules keep that, with five equal votes and an overall limit."
+
+₹10 lakh from 2010 became ₹41 lakh with version 4 and ₹35 lakh with the final rules. Version 4 was better on these years, but it had only three factors and no overall limit.
 
 ## 0b. V3 in one minute
 
@@ -186,13 +204,15 @@ All are in `src/fivefold/`.
 | `explain.py` | The cards and the "why" text, from templates. | `make_card`, `why_v2`, `broken_rules`, `what_went_wrong` |
 | `pipeline.py` | Joins all steps for one period. Saves the results. | `run_period`, `save_run` |
 | `report.py`, `report_v2.py`, `export.py` | Write `BACKTEST_REPORT.md` and the files in `reports/`. | `write_report`, `v2_sections`, `export_all` |
-| `v4.py`, `xray.py` | The current rules, and the data of each company page. | `place`, `run_v4`, `track_record` |
-| `website/server.py` | The website. It uses only Python's own web server. The Factor Lab runs the rules again with one switched off, on 2016 to 2023 only, and saves nothing. | `answer`, `review`, `outcome`, `trial`, `lab_result` |
-| `live.py`, `telegram.py` | Fresh cards, and an optional sender that is off by default. | `latest_cards`, `offer_to_send` |
+| `final.py` | **The rules of the app**, the factor test and the unseen test. | `votes_of`, `build_signals`, `unseen_test` |
+| `v4.py`, `xray.py` | The engine of the final rules, and the data of each stock page. | `run_v4`, `track_record` |
+| `orders.py`, `details.py` | One person's orders and safety limits. The reasons, the agents and the backtest in Developer mode. | `one_order`, `safety_limits`, `agents` |
+| `website/server.py` | The website. It uses only Python's own web server. | `today`, `answer` |
+| `live.py`, `telegram.py` | Fresh prices and dated predictions. The Telegram bot. | `refresh_and_predict`, `reply_to` |
 
-**Learn `v4.py` first. It holds the rules that the website shows.**
+**Learn `final.py` and `orders.py` first. They hold what the website shows.**
 
-## 6. 25 likely questions
+## 6. 25 questions about V1 and V2
 
 1. **Does it make money?** Not reliably. On ten new stocks V2 lost 2.0% in three years, after costs. I would not use it with real money.
 2. **Then why submit V2?** It passed the rule I wrote down in advance, and it has the harder and more honest exam. V1 was never tested on new stocks, so I cannot say V1 is better there.
@@ -220,7 +240,7 @@ All are in `src/fivefold/`.
 24. **What did AI do, and what did it get wrong?** An AI assistant wrote the code and documents from my plan and rules. It made real mistakes. For example, it read a missing NSE file from 2015 as "the market was closed" and dropped a real day. A data check showed it before the test ran. See `AI_LOG.md`.
 25. **What would you do next?** In 2016-2023, V1's buys made while the stop was tight lost ₹66,689, and the rest made ₹3,11,828. So that rule is my first suspect. Another idea is to let relative strength only rank the stocks. Both ideas come from old data, so they need new, untouched data before I believe them.
 
-## 7. Live changes to practise
+## 7. Live changes to practise with V1
 
 All six were really run in copies of the project. `config.yaml` still holds the V1 rules, so the normal result is V1: development +22.3%, Calmar 0.36, 372 trades; validation +1.7%.
 
@@ -260,7 +280,7 @@ Keep the two spaces at the start of each new line.
 - That losses are limited to 1% per trade, or 4% per month. Those are plans, not guarantees.
 - That it runs on Mac. It was only tested on Windows.
 
-## 9. Cheat sheet
+## 9. Cheat sheet for V1 and V2
 
 Without interest:
 

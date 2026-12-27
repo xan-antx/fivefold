@@ -4,6 +4,17 @@ V3 COMPLETE (28 December 2026, branch `v3`, only the original ten stocks)
 
 V4 AND X-RAY COMPLETE (28 December 2026, branch `v4`)
 
+FINAL RULES COMPLETE (28 December 2026, branch `v4`). The app uses these
+
+| Final step | State |
+| --- | --- |
+| Rules and four checks first | `FINAL_RULES.md`, commit `d76e3c2`, before any run |
+| Ten stocks of the app | +34.2%, +137.2%, +8.7% in the three periods. Less than holding each time |
+| Unseen test, ten other stocks | Run once at 02:55 IST. **+8.7%, holding +26.1%. 2 of 4 checks met.** Nothing was changed |
+| Factor test | Only Volatility helped in all three periods. The overall limit did not make falls smaller |
+| Website, bot, Developer mode | Use the final rules. My stocks shows the safety limit and the target of the month |
+| Forward test | `forward/final/`, first prediction written before the open of 28 December 2026 |
+
 | V4 step | State |
 | --- | --- |
 | Compare V1, V2, V3 on 2010-2026 and find the causes | `WHAT_TO_CHANGE.md` |

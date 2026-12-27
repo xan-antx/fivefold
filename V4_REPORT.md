@@ -1,5 +1,7 @@
 # V4 and the X-ray
 
+**This describes an older version. The app now uses the final rules: see `FINAL_RULES.md` and the first part of `BACKTEST_REPORT.md`.**
+
 Read this first.
 
 ## 1. The answer in five lines

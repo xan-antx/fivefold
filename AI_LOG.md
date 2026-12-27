@@ -39,3 +39,8 @@ An AI assistant (Claude, in Claude Code) wrote the code, tests and documents fro
 | Website checks | A second AI chat tested the site. It found a missing icon file, charts without a description for screen readers, and wide tables that the keyboard could not scroll on a phone. | Fixed, with tests. The risk label was also printed under the price line, and is now on top. |
 | Two websites | Two AI chats built a website at the same time. | The formal one was kept. The Factor Lab and a dark theme were added to it. |
 | Dashboard | A new V1 against V2 screen was drafted. | Dropped at the student's request. The dashboard is being rebuilt separately. |
+| Final rules | The AI had built three factors and no overall limit, but the brief asks for five factors and a limit. It noticed this only when it compared the project with the brief. | Five equal votes, a 12% limit and an unseen test, all written down before the first run. |
+| Overall limit | The test showed that the 12% limit did not make the largest fall smaller: 17.3% with it, 15.0% without it in 2010-2015. | Reported in Developer mode and in the backtest report. Not changed. |
+| Unseen test | The AI's four checks were only half met: +8.7% against +26.1% for holding. | Reported. Run once, no rule changed. |
+| Month target | A holding without a purchase date was counted from the start of the month, so a new holding showed a loss it never had. | The website asks for the date. Without a date, the profit counts from the price paid. |
+| Safety limit in My stocks | The first version counted only shares still owned. After selling at a loss, the loss disappeared and the app would have said buy again. Found by trying it in the browser. | Sold shares now count, on the website and in the bot, with tests. |

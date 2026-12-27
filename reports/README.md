@@ -2,10 +2,13 @@
 
 Written by `python run.py report` from `results/`. Do not edit by hand. Returns, drawdowns and rates are shares: 0.05 means 5%. Money is in rupees. Each run starts with ₹10,00,000.
 
-Start with `results.csv`. The column `run` links all files. The main V2 result is `v2_fresh_test`. V3 runs start with `v3_`.
+Start with `final_results.csv`: the final rules, which the app uses. For older versions see `results.csv`. There the column `run` links all files, the main V2 result is `v2_fresh_test`, and V3 runs start with `v3_`.
 
 | File | What is inside |
 | --- | --- |
+| `final_results.csv` | The final rules on the ten stocks of the app and on the ten unseen stocks, next to holding and the Nifty |
+| `final_factor_test.csv` | Each factor switched off once, no stop loss, no overall limit, higher costs |
+| `final_monthly_returns.csv`, `final_daily_values.csv`, `final_trades.csv` | Returns by month, account value by day, and every buy and sale |
 | `summary.json` | Which version was accepted and why, the leak test, the record of the fresh test, and the name of every run |
 | `results.csv` | Every run and every comparison, with and without interest on idle cash |
 | `daily_values.csv` | Account value on each day, for the strategy and each comparison |

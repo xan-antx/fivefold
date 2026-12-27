@@ -113,8 +113,29 @@ def v4_files():
                "proofs": load_json(folder / "proofs.json")}, OUT / "v4_summary.json")
 
 
+def final_files():
+    """The final rules: results, daily values, trades, factor test and the unseen test."""
+    folder, rows, daily, fills, months = RESULTS / "final", [], [], [], []
+    names = {**WHO, "strategy": "Fivefold"}
+    for study in ("2010-2015", "2016-2023", "2024-2026", "unseen"):
+        metrics, stocks = load_json(folder / study / "metrics.json"), "ten other stocks, unseen" if study == "unseen" else "ten stocks of the app"
+        for who, name in names.items():
+            for interest in ("without_interest", "with_interest"):
+                rows.append({"stocks": stocks, "period": "2024-2026" if study == "unseen" else study, "who": name, "interest_on_cash": interest == "with_interest",
+                             **metrics["comparisons"][who][interest]})
+        months += [{"run": study, "month": month, "return": value} for month, value in metrics["months"].items()]
+        daily.append(pd.read_csv(folder / study / "curves.csv").round(2).assign(run=study))
+        fills.append(pd.read_csv(folder / study / "fills.csv").assign(run=study))
+    write_csv(rows, "final_results.csv")
+    write_csv(months, "final_monthly_returns.csv")
+    write_csv(pd.concat(daily), "final_daily_values.csv")
+    write_csv(pd.concat(fills), "final_trades.csv")
+    write_csv(load_json(folder / "proofs.json")["cases"], "final_factor_test.csv")
+
+
 def export_all():
     OUT.mkdir(exist_ok=True)
+    final_files()
     v4_files()
     write_csv(result_rows(), "results.csv")
     time_tables()

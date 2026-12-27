@@ -30,6 +30,31 @@ def test_what_to_do_depends_on_what_you_own(row, held, action, shares):
     assert (order["action"], order["shares"]) == (action, shares)
 
 
+def test_one_trade_never_risks_more_than_one_percent():
+    # The stop is 30 below. 1% of 1,00,000 is 1,000, so at most 33 shares instead of 90.
+    order = one_order({**GOOD, "what_proves_it_wrong": 70.0}, 100_000, 0, None, None)
+    assert (order["shares"], order["could_lose"]) == (33, 990)
+
+
+def test_safety_limit_stops_buying_and_halves_holdings():
+    order = one_order(GOOD, 100_000, 0, None, None, stop_buying=True)
+    assert (order["action"], order["shares"], order["why"]) == ("WAIT", 0, "Safety limit reached. Do not buy now.")
+    order = one_order(GOOD, 100_000, 90, 100.0, None, stop_buying=True)
+    assert (order["action"], order["shares"]) == ("SELL", 45)
+
+
+def test_a_persons_own_limits_by_hand():
+    index = {"uses_data_until": "2026-12-24", "safety_mode": False, "stocks": [{"stock": "SBIN", "close": 100.0, "before_this_month": 95.0}]}
+    limits = orders.safety_limits(index, 100_000, {"SBIN": (100, 150.0, "2026-10-01")})
+    assert (limits["profit"], limits["profit_share"], limits["month_profit"], limits["stop_buying"]) == (-5000, -0.05, 500, None)
+    assert orders.safety_limits(index, 100_000, {"SBIN": (100, 98.0, "2026-12-10")})["month_profit"] == 200  # bought this month, so from the price paid
+    assert orders.safety_limits(index, 100_000, {"SBIN": (100, 98.0)})["month_profit"] == 200  # no date: from the price paid
+    assert "lost 12%" in orders.safety_limits(index, 100_000, {"SBIN": (240, 150.0)})["stop_buying"]
+    booked = orders.safety_limits(index, 100_000, {"SBIN": (100, 98.0)}, {"2026-11": -13_000, "2026-12": 300})  # sold shares still count
+    assert (booked["profit"], booked["month_profit"]) == (-12_500, 500) and "lost 12%" in booked["stop_buying"]
+    assert "fallen too far together" in orders.safety_limits({**index, "safety_mode": True}, 100_000, {})["stop_buying"]
+
+
 def test_profit_so_far():
     order = one_order(GOOD, 100_000, 90, 80.0, None)
     assert (order["profit"], order["profit_share"]) == (1800, 0.25)
@@ -83,13 +108,16 @@ def people_file(tmp_path, monkeypatch):
 
 
 def test_a_conversation(people_file):
-    talk = ["start", "money 5,00,000", "bought SBI 10 1000", "SBI", "my stocks", "sold SBI", "tesla"]
+    talk = ["start", "money 5,00,000", "bought SBI 10 1000", "SBI", "my stocks", "sold SBI", "sold SBI 11 900", "sold SBI 4 900", "sold SBI 6 1100", "tesla"]
     server = PretendTelegram([message(n, text) for n, text in enumerate(talk)])
     telegram.Bot("secret", server).listen()
     answers = [text for _, text in server.sent]
     assert "₹5,00,000" in answers[1] and "10 shares of State Bank" in answers[2]
-    assert "State Bank of India" in answers[3] and "State Bank of India" in answers[4] and "Removed" in answers[5]
-    assert "only know ten stocks" in answers[6]
+    assert "State Bank of India" in answers[3] and "State Bank of India" in answers[4] and "shares and the price" in answers[5]
+    assert "cannot take away 11" in answers[6] and "Loss: ₹400. You still own 6" in answers[7] and "Profit: ₹600. You still own 0" in answers[8]
+    assert "only know ten stocks" in answers[9]
+    person = json.loads(telegram.PEOPLE.read_text())["7"]
+    assert person["holdings"] == {} and list(person["booked"].values()) == [200]
 
 
 def test_daily_message_goes_once_a_day_and_stops_when_asked(people_file):

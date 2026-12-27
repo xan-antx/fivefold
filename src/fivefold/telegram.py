@@ -26,7 +26,7 @@ HELP = ("I send simple orders for ten large Indian stocks every evening.\n\n"
         "SBI, Reliance, TCS... - the order for one stock\n"
         "capital 200000 - set your total capital\n"
         "bought SBI 8 1092 - tell me what you own: shares and price\n"
-        "sold SBI - remove it\n"
+        "sold SBI 8 1100 - tell me what you sold: shares and price\n"
         "my stocks - what you own\n"
         "stop - no more daily messages\n\n"
         "A student project for practice. Not investment advice. You can lose money.")
@@ -59,6 +59,7 @@ def reply_to(text, person):
     words = text.strip().lstrip("/")
     lower = words.lower()
     holdings = {stock: tuple(value) for stock, value in person["holdings"].items()}
+    booked = person.setdefault("booked", {})  # profit or loss of shares already sold, by month
     if lower in ("start", "help", "hi", "hello"):
         person["daily"] = True
         return HELP
@@ -66,9 +67,9 @@ def reply_to(text, person):
         person["daily"] = False
         return "You will get no more daily messages. Write start to switch them on again."
     if lower == "today":
-        return daily_message(person["money"], holdings)
+        return daily_message(person["money"], holdings, booked)
     if lower in ("my stocks", "mystocks", "portfolio"):
-        own = [order_text(order) for order in todays_orders(person["money"], holdings)["orders"] if order["held"]]
+        own = [order_text(order) for order in todays_orders(person["money"], holdings, booked)["orders"] if order["held"]]
         return "\n\n".join(own) if own else "You have not told me about any shares yet. Write for example: bought SBI 8 1092"
     match = re.fullmatch(r"(?:capital|money)\s+(?:rs\.?\s*|₹\s*)?([\d,]+)", lower)
     if match:
@@ -82,16 +83,25 @@ def reply_to(text, person):
         stock = find_stock(match[1])
         if not stock or not int(match[2]) or not float(match[3]):
             return "I did not understand that. Write for example: bought SBI 8 1092"
-        person["holdings"][stock] = [int(match[2]), float(match[3])]
+        person["holdings"][stock] = [int(match[2]), float(match[3]), str(datetime.now(INDIA).date())]
         return f"Noted: {int(match[2])} shares of {NAMES[stock]} at {rupees(float(match[3]), 2)}."
     if lower.startswith("sold "):
-        stock = find_stock(words[5:])
-        if stock and person["holdings"].pop(stock, None):
-            return f"Removed {NAMES[stock]} from your stocks."
-        return "I have no shares of that stock for you."
+        match = re.fullmatch(r"sold\s+(.+?)\s+(\d{1,7})\s+(?:at\s+)?(\d+(?:\.\d+)?)", lower)
+        if not match or not find_stock(match[1]):
+            return "Tell me the shares and the price. Write for example: sold SBI 8 1100"
+        stock, shares, price = find_stock(match[1]), int(match[2]), float(match[3])
+        held, paid, *bought = person["holdings"].get(stock, [0, 0])
+        if not 1 <= shares <= held:
+            return f"You told me about {held} shares of {NAMES[stock]}, so I cannot take away {shares}."
+        profit, month = shares * (price - paid), str(datetime.now(INDIA).date())[:7]
+        booked[month] = round(booked.get(month, 0) + profit, 2)
+        person["holdings"][stock] = [held - shares, paid, *bought]
+        if held == shares:
+            del person["holdings"][stock]
+        return f"Noted: sold {shares} shares of {NAMES[stock]}. {'Profit' if profit >= 0 else 'Loss'}: {rupees(abs(profit))}. You still own {held - shares}."
     stock = find_stock(words)
     if stock:
-        return order_text(next(order for order in todays_orders(person["money"], holdings)["orders"] if order["stock"] == stock))
+        return order_text(next(order for order in todays_orders(person["money"], holdings, booked)["orders"] if order["stock"] == stock))
     return "I only know ten stocks: " + ", ".join(NAMES.values()) + ".\n\nWrite help to see what I can do."
 
 
@@ -136,7 +146,7 @@ class Bot:
         today = str(now.date())
         for chat, person in self.people.items():
             if person["daily"] and person["last_day"] != today:
-                self.send(chat, daily_message(person["money"], {s: tuple(v) for s, v in person["holdings"].items()}))
+                self.send(chat, daily_message(person["money"], {s: tuple(v) for s, v in person["holdings"].items()}, person.get("booked")))
                 person["last_day"] = today
         save_json(self.people, PEOPLE)
 
