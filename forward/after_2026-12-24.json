@@ -1,0 +1,874 @@
+{
+  "written_at": "2026-12-28T01:13:57+05:30",
+  "uses_data_until": "2026-12-24",
+  "config_sha256": {
+    "V3": "85004b3ad1b7a066cc5541f9e8339ff3eae0b7dc410daa12442a8227655617ef",
+    "V2": "1a1d4209342f58541ecd32ec35a4a95b76edb57f5207475edf1ec249eb0aca07"
+  },
+  "cards": {
+    "V3": [
+      {
+        "stock": "RELIANCE",
+        "date": "2026-12-24 00:00:00",
+        "action": "STAY OUT",
+        "close": 1228.800048828125,
+        "entry": null,
+        "stop": null,
+        "target": null,
+        "shares": null,
+        "votes": [
+          {
+            "factor": "Trend",
+            "vote": -1,
+            "reason": "Downtrend: price is 6.2% below its 200-day average, and the 50-day average is not above the 200-day.",
+            "counted": true
+          },
+          {
+            "factor": "Relative strength",
+            "vote": -1,
+            "reason": "It lagged the Nifty by 12.3 points over 6 months.",
+            "counted": false
+          },
+          {
+            "factor": "Delivery",
+            "vote": 0,
+            "reason": "Delivery is normal (1.04 times its average), so it does not vote.",
+            "counted": true
+          },
+          {
+            "factor": "Fear",
+            "vote": 0,
+            "reason": "Market fear is ordinary: India VIX is higher than on 31% of days in the past year.",
+            "counted": true
+          },
+          {
+            "factor": "Crowd Panic",
+            "vote": 0,
+            "reason": "Crash-related Wikipedia reading is a little above normal (z +0.2), so it does not vote.",
+            "counted": true
+          }
+        ],
+        "why": "Downtrend: price is 6.2% below its 200-day average, and the 50-day average is not above the 200-day. The stock's own two votes add up to -1. We need +1 to buy."
+      },
+      {
+        "stock": "HDFCBANK",
+        "date": "2026-12-24 00:00:00",
+        "action": "BUY",
+        "close": 859.7999877929688,
+        "entry": 860.2298877868652,
+        "stop": 794.9764549782902,
+        "target": 990.7367534040152,
+        "shares": 116,
+        "votes": [
+          {
+            "factor": "Trend",
+            "vote": 1,
+            "reason": "Uptrend: price is 7.9% above its 200-day average, and the 50-day average is above the 200-day.",
+            "counted": true
+          },
+          {
+            "factor": "Relative strength",
+            "vote": 0,
+            "reason": "It moved about as much as the Nifty over 6 months (+4.9 points).",
+            "counted": false
+          },
+          {
+            "factor": "Delivery",
+            "vote": 0,
+            "reason": "Delivery is normal (1.03 times its average), so it does not vote.",
+            "counted": true
+          },
+          {
+            "factor": "Fear",
+            "vote": 0,
+            "reason": "Market fear is ordinary: India VIX is higher than on 31% of days in the past year.",
+            "counted": true
+          },
+          {
+            "factor": "Crowd Panic",
+            "vote": 0,
+            "reason": "Crash-related Wikipedia reading is a little above normal (z +0.2), so it does not vote.",
+            "counted": true
+          }
+        ],
+        "why": "Uptrend: price is 7.9% above its 200-day average, and the 50-day average is above the 200-day. The stock's own two votes add up to +1. The market looks calm enough for a full-size buy."
+      },
+      {
+        "stock": "ICICIBANK",
+        "date": "2026-12-24 00:00:00",
+        "action": "BUY",
+        "close": 1630.0,
+        "entry": 1630.8149999999998,
+        "stop": 1509.553137068663,
+        "target": 1873.3387258626733,
+        "shares": 61,
+        "votes": [
+          {
+            "factor": "Trend",
+            "vote": 1,
+            "reason": "Uptrend: price is 13.4% above its 200-day average, and the 50-day average is above the 200-day.",
+            "counted": true
+          },
+          {
+            "factor": "Relative strength",
+            "vote": 1,
+            "reason": "It beat the Nifty by 16.7 points over 6 months.",
+            "counted": false
+          },
+          {
+            "factor": "Delivery",
+            "vote": 0,
+            "reason": "Delivery is normal (1.09 times its average), so it does not vote.",
+            "counted": true
+          },
+          {
+            "factor": "Fear",
+            "vote": 0,
+            "reason": "Market fear is ordinary: India VIX is higher than on 31% of days in the past year.",
+            "counted": true
+          },
+          {
+            "factor": "Crowd Panic",
+            "vote": 0,
+            "reason": "Crash-related Wikipedia reading is a little above normal (z +0.2), so it does not vote.",
+            "counted": true
+          }
+        ],
+        "why": "Uptrend: price is 13.4% above its 200-day average, and the 50-day average is above the 200-day. The stock's own two votes add up to +1. The market looks calm enough for a full-size buy."
+      },
+      {
+        "stock": "SBIN",
+        "date": "2026-12-24 00:00:00",
+        "action": "BUY",
+        "close": 1092.0,
+        "entry": 1092.546,
+        "stop": 996.7198074911515,
+        "target": 1284.198385017697,
+        "shares": 91,
+        "votes": [
+          {
+            "factor": "Trend",
+            "vote": 1,
+            "reason": "Uptrend: price is 6.4% above its 200-day average, and the 50-day average is above the 200-day.",
+            "counted": true
+          },
+          {
+            "factor": "Relative strength",
+            "vote": 0,
+            "reason": "It moved about as much as the Nifty over 6 months (+0.5 points).",
+            "counted": false
+          },
+          {
+            "factor": "Delivery",
+            "vote": 0,
+            "reason": "Delivery is normal (0.97 times its average), so it does not vote.",
+            "counted": true
+          },
+          {
+            "factor": "Fear",
+            "vote": 0,
+            "reason": "Market fear is ordinary: India VIX is higher than on 31% of days in the past year.",
+            "counted": true
+          },
+          {
+            "factor": "Crowd Panic",
+            "vote": 0,
+            "reason": "Crash-related Wikipedia reading is a little above normal (z +0.2), so it does not vote.",
+            "counted": true
+          }
+        ],
+        "why": "Uptrend: price is 6.4% above its 200-day average, and the 50-day average is above the 200-day. The stock's own two votes add up to +1. The market looks calm enough for a full-size buy."
+      },
+      {
+        "stock": "INFY",
+        "date": "2026-12-24 00:00:00",
+        "action": "STAY OUT",
+        "close": 1083.5,
+        "entry": null,
+        "stop": null,
+        "target": null,
+        "shares": null,
+        "votes": [
+          {
+            "factor": "Trend",
+            "vote": -1,
+            "reason": "Downtrend: price is 6.7% below its 200-day average, and the 50-day average is not above the 200-day.",
+            "counted": true
+          },
+          {
+            "factor": "Relative strength",
+            "vote": 0,
+            "reason": "It moved about as much as the Nifty over 6 months (+1.6 points).",
+            "counted": false
+          },
+          {
+            "factor": "Delivery",
+            "vote": 0,
+            "reason": "Delivery is normal (0.85 times its average), so it does not vote.",
+            "counted": true
+          },
+          {
+            "factor": "Fear",
+            "vote": 0,
+            "reason": "Market fear is ordinary: India VIX is higher than on 31% of days in the past year.",
+            "counted": true
+          },
+          {
+            "factor": "Crowd Panic",
+            "vote": 0,
+            "reason": "Crash-related Wikipedia reading is a little above normal (z +0.2), so it does not vote.",
+            "counted": true
+          }
+        ],
+        "why": "Downtrend: price is 6.7% below its 200-day average, and the 50-day average is not above the 200-day. The stock's own two votes add up to -1. We need +1 to buy."
+      },
+      {
+        "stock": "TCS",
+        "date": "2026-12-24 00:00:00",
+        "action": "BUY",
+        "close": 2474.89990234375,
+        "entry": 2476.1373522949216,
+        "stop": 2196.6029469081286,
+        "target": 3035.2061630685075,
+        "shares": 35,
+        "votes": [
+          {
+            "factor": "Trend",
+            "vote": 1,
+            "reason": "Uptrend: price is 0.8% above its 200-day average, and the 50-day average is above the 200-day.",
+            "counted": true
+          },
+          {
+            "factor": "Relative strength",
+            "vote": 1,
+            "reason": "It beat the Nifty by 15.4 points over 6 months.",
+            "counted": false
+          },
+          {
+            "factor": "Delivery",
+            "vote": 0,
+            "reason": "Delivery is normal (0.99 times its average), so it does not vote.",
+            "counted": true
+          },
+          {
+            "factor": "Fear",
+            "vote": 0,
+            "reason": "Market fear is ordinary: India VIX is higher than on 31% of days in the past year.",
+            "counted": true
+          },
+          {
+            "factor": "Crowd Panic",
+            "vote": 0,
+            "reason": "Crash-related Wikipedia reading is a little above normal (z +0.2), so it does not vote.",
+            "counted": true
+          }
+        ],
+        "why": "Uptrend: price is 0.8% above its 200-day average, and the 50-day average is above the 200-day. The stock's own two votes add up to +1. The market looks calm enough for a full-size buy."
+      },
+      {
+        "stock": "ITC",
+        "date": "2026-12-24 00:00:00",
+        "action": "STAY OUT",
+        "close": 296.5,
+        "entry": null,
+        "stop": null,
+        "target": null,
+        "shares": null,
+        "votes": [
+          {
+            "factor": "Trend",
+            "vote": 0,
+            "reason": "Trend is mixed: price is 0.6% above its 200-day average, and the 50-day average is not above the 200-day.",
+            "counted": true
+          },
+          {
+            "factor": "Relative strength",
+            "vote": 0,
+            "reason": "It moved about as much as the Nifty over 6 months (-3.9 points).",
+            "counted": false
+          },
+          {
+            "factor": "Delivery",
+            "vote": 0,
+            "reason": "Delivery is normal (0.97 times its average), so it does not vote.",
+            "counted": true
+          },
+          {
+            "factor": "Fear",
+            "vote": 0,
+            "reason": "Market fear is ordinary: India VIX is higher than on 31% of days in the past year.",
+            "counted": true
+          },
+          {
+            "factor": "Crowd Panic",
+            "vote": 0,
+            "reason": "Crash-related Wikipedia reading is a little above normal (z +0.2), so it does not vote.",
+            "counted": true
+          }
+        ],
+        "why": "The stock's own two votes add up to 0. We need +1 to buy."
+      },
+      {
+        "stock": "HINDUNILVR",
+        "date": "2026-12-24 00:00:00",
+        "action": "STAY OUT",
+        "close": 2125.0,
+        "entry": null,
+        "stop": null,
+        "target": null,
+        "shares": null,
+        "votes": [
+          {
+            "factor": "Trend",
+            "vote": 0,
+            "reason": "Trend is mixed: price is 1.8% above its 200-day average, and the 50-day average is not above the 200-day.",
+            "counted": true
+          },
+          {
+            "factor": "Relative strength",
+            "vote": -1,
+            "reason": "It lagged the Nifty by 6.8 points over 6 months.",
+            "counted": false
+          },
+          {
+            "factor": "Delivery",
+            "vote": 0,
+            "reason": "Delivery is normal (1.00 times its average), so it does not vote.",
+            "counted": true
+          },
+          {
+            "factor": "Fear",
+            "vote": 0,
+            "reason": "Market fear is ordinary: India VIX is higher than on 31% of days in the past year.",
+            "counted": true
+          },
+          {
+            "factor": "Crowd Panic",
+            "vote": 0,
+            "reason": "Crash-related Wikipedia reading is a little above normal (z +0.2), so it does not vote.",
+            "counted": true
+          }
+        ],
+        "why": "The stock's own two votes add up to 0. We need +1 to buy."
+      },
+      {
+        "stock": "LT",
+        "date": "2026-12-24 00:00:00",
+        "action": "BUY",
+        "close": 4220.0,
+        "entry": 4222.11,
+        "stop": 3928.336602287052,
+        "target": 4809.656795425895,
+        "shares": 23,
+        "votes": [
+          {
+            "factor": "Trend",
+            "vote": 1,
+            "reason": "Uptrend: price is 6.5% above its 200-day average, and the 50-day average is above the 200-day.",
+            "counted": true
+          },
+          {
+            "factor": "Relative strength",
+            "vote": -1,
+            "reason": "It lagged the Nifty by 5.1 points over 6 months.",
+            "counted": false
+          },
+          {
+            "factor": "Delivery",
+            "vote": 0,
+            "reason": "Delivery is normal (1.05 times its average), so it does not vote.",
+            "counted": true
+          },
+          {
+            "factor": "Fear",
+            "vote": 0,
+            "reason": "Market fear is ordinary: India VIX is higher than on 31% of days in the past year.",
+            "counted": true
+          },
+          {
+            "factor": "Crowd Panic",
+            "vote": 0,
+            "reason": "Crash-related Wikipedia reading is a little above normal (z +0.2), so it does not vote.",
+            "counted": true
+          }
+        ],
+        "why": "Uptrend: price is 6.5% above its 200-day average, and the 50-day average is above the 200-day. The stock's own two votes add up to +1. The market looks calm enough for a full-size buy."
+      },
+      {
+        "stock": "BHARTIARTL",
+        "date": "2026-12-24 00:00:00",
+        "action": "BUY",
+        "close": 1940.0,
+        "entry": 1940.9699999999998,
+        "stop": 1768.1764252950488,
+        "target": 2286.5571494099017,
+        "shares": 51,
+        "votes": [
+          {
+            "factor": "Trend",
+            "vote": 1,
+            "reason": "Uptrend: price is 0.4% above its 200-day average, and the 50-day average is above the 200-day.",
+            "counted": true
+          },
+          {
+            "factor": "Relative strength",
+            "vote": 0,
+            "reason": "It moved about as much as the Nifty over 6 months (-2.8 points).",
+            "counted": false
+          },
+          {
+            "factor": "Delivery",
+            "vote": 0,
+            "reason": "Delivery is normal (1.02 times its average), so it does not vote.",
+            "counted": true
+          },
+          {
+            "factor": "Fear",
+            "vote": 0,
+            "reason": "Market fear is ordinary: India VIX is higher than on 31% of days in the past year.",
+            "counted": true
+          },
+          {
+            "factor": "Crowd Panic",
+            "vote": 0,
+            "reason": "Crash-related Wikipedia reading is a little above normal (z +0.2), so it does not vote.",
+            "counted": true
+          }
+        ],
+        "why": "Uptrend: price is 0.4% above its 200-day average, and the 50-day average is above the 200-day. The stock's own two votes add up to +1. The market looks calm enough for a full-size buy."
+      }
+    ],
+    "V2": [
+      {
+        "stock": "RELIANCE",
+        "date": "2026-12-24 00:00:00",
+        "action": "STAY OUT",
+        "close": 1228.800048828125,
+        "entry": null,
+        "stop": null,
+        "target": null,
+        "shares": null,
+        "votes": [
+          {
+            "factor": "Trend",
+            "vote": -1,
+            "reason": "Downtrend: price is 6.2% below its 200-day average, the 50-day average is below the 200-day, and volume favours down days.",
+            "counted": true
+          },
+          {
+            "factor": "Relative strength",
+            "vote": -1,
+            "reason": "It lagged the Nifty by 12.3 points over 6 months.",
+            "counted": true
+          },
+          {
+            "factor": "Delivery",
+            "vote": 0,
+            "reason": "Delivery is normal (1.04 times its average), so it does not vote.",
+            "counted": true
+          },
+          {
+            "factor": "Fear",
+            "vote": 0,
+            "reason": "Market fear is ordinary: India VIX is higher than on 31% of days in the past year.",
+            "counted": true
+          },
+          {
+            "factor": "Crowd Panic",
+            "vote": 0,
+            "reason": "Crash-related Wikipedia reading is a little above normal (z +0.2), so it does not vote.",
+            "counted": true
+          }
+        ],
+        "why": "Downtrend: price is 6.2% below its 200-day average, the 50-day average is below the 200-day, and volume favours down days. It lagged the Nifty by 12.3 points over 6 months. The stock's own three votes add up to -2. We need +1 to buy."
+      },
+      {
+        "stock": "HDFCBANK",
+        "date": "2026-12-24 00:00:00",
+        "action": "STAY OUT",
+        "close": 859.7999877929688,
+        "entry": null,
+        "stop": null,
+        "target": null,
+        "shares": null,
+        "votes": [
+          {
+            "factor": "Trend",
+            "vote": 0,
+            "reason": "Trend is mixed: price is 7.9% above its 200-day average, and volume favours down days.",
+            "counted": true
+          },
+          {
+            "factor": "Relative strength",
+            "vote": 0,
+            "reason": "It moved about as much as the Nifty over 6 months (+4.9 points).",
+            "counted": true
+          },
+          {
+            "factor": "Delivery",
+            "vote": 0,
+            "reason": "Delivery is normal (1.03 times its average), so it does not vote.",
+            "counted": true
+          },
+          {
+            "factor": "Fear",
+            "vote": 0,
+            "reason": "Market fear is ordinary: India VIX is higher than on 31% of days in the past year.",
+            "counted": true
+          },
+          {
+            "factor": "Crowd Panic",
+            "vote": 0,
+            "reason": "Crash-related Wikipedia reading is a little above normal (z +0.2), so it does not vote.",
+            "counted": true
+          }
+        ],
+        "why": "The stock's own three votes add up to 0. We need +1 to buy."
+      },
+      {
+        "stock": "ICICIBANK",
+        "date": "2026-12-24 00:00:00",
+        "action": "BUY",
+        "close": 1630.0,
+        "entry": 1630.8149999999998,
+        "stop": 1509.553137068663,
+        "target": 1873.3387258626733,
+        "shares": 82,
+        "votes": [
+          {
+            "factor": "Trend",
+            "vote": 0,
+            "reason": "Trend is mixed: price is 13.4% above its 200-day average, and volume favours down days.",
+            "counted": true
+          },
+          {
+            "factor": "Relative strength",
+            "vote": 1,
+            "reason": "It beat the Nifty by 16.7 points over 6 months.",
+            "counted": true
+          },
+          {
+            "factor": "Delivery",
+            "vote": 0,
+            "reason": "Delivery is normal (1.09 times its average), so it does not vote.",
+            "counted": true
+          },
+          {
+            "factor": "Fear",
+            "vote": 0,
+            "reason": "Market fear is ordinary: India VIX is higher than on 31% of days in the past year.",
+            "counted": true
+          },
+          {
+            "factor": "Crowd Panic",
+            "vote": 0,
+            "reason": "Crash-related Wikipedia reading is a little above normal (z +0.2), so it does not vote.",
+            "counted": true
+          }
+        ],
+        "why": "It beat the Nifty by 16.7 points over 6 months. The stock's own three votes add up to +1. The market looks calm enough for a full-size buy."
+      },
+      {
+        "stock": "SBIN",
+        "date": "2026-12-24 00:00:00",
+        "action": "STAY OUT",
+        "close": 1092.0,
+        "entry": null,
+        "stop": null,
+        "target": null,
+        "shares": null,
+        "votes": [
+          {
+            "factor": "Trend",
+            "vote": 0,
+            "reason": "Trend is mixed: price is 6.4% above its 200-day average, and volume favours down days.",
+            "counted": true
+          },
+          {
+            "factor": "Relative strength",
+            "vote": 0,
+            "reason": "It moved about as much as the Nifty over 6 months (+0.5 points).",
+            "counted": true
+          },
+          {
+            "factor": "Delivery",
+            "vote": 0,
+            "reason": "Delivery is normal (0.97 times its average), so it does not vote.",
+            "counted": true
+          },
+          {
+            "factor": "Fear",
+            "vote": 0,
+            "reason": "Market fear is ordinary: India VIX is higher than on 31% of days in the past year.",
+            "counted": true
+          },
+          {
+            "factor": "Crowd Panic",
+            "vote": 0,
+            "reason": "Crash-related Wikipedia reading is a little above normal (z +0.2), so it does not vote.",
+            "counted": true
+          }
+        ],
+        "why": "The stock's own three votes add up to 0. We need +1 to buy."
+      },
+      {
+        "stock": "INFY",
+        "date": "2026-12-24 00:00:00",
+        "action": "STAY OUT",
+        "close": 1083.5,
+        "entry": null,
+        "stop": null,
+        "target": null,
+        "shares": null,
+        "votes": [
+          {
+            "factor": "Trend",
+            "vote": -1,
+            "reason": "Downtrend: price is 6.7% below its 200-day average, the 50-day average is below the 200-day, and volume favours down days.",
+            "counted": true
+          },
+          {
+            "factor": "Relative strength",
+            "vote": 0,
+            "reason": "It moved about as much as the Nifty over 6 months (+1.6 points).",
+            "counted": true
+          },
+          {
+            "factor": "Delivery",
+            "vote": 0,
+            "reason": "Delivery is normal (0.85 times its average), so it does not vote.",
+            "counted": true
+          },
+          {
+            "factor": "Fear",
+            "vote": 0,
+            "reason": "Market fear is ordinary: India VIX is higher than on 31% of days in the past year.",
+            "counted": true
+          },
+          {
+            "factor": "Crowd Panic",
+            "vote": 0,
+            "reason": "Crash-related Wikipedia reading is a little above normal (z +0.2), so it does not vote.",
+            "counted": true
+          }
+        ],
+        "why": "Downtrend: price is 6.7% below its 200-day average, the 50-day average is below the 200-day, and volume favours down days. The stock's own three votes add up to -1. We need +1 to buy."
+      },
+      {
+        "stock": "TCS",
+        "date": "2026-12-24 00:00:00",
+        "action": "BUY",
+        "close": 2474.89990234375,
+        "entry": 2476.1373522949216,
+        "stop": 2196.6029469081286,
+        "target": 3035.2061630685075,
+        "shares": 35,
+        "votes": [
+          {
+            "factor": "Trend",
+            "vote": 0,
+            "reason": "Trend is mixed: price is 0.8% above its 200-day average, and volume favours down days.",
+            "counted": true
+          },
+          {
+            "factor": "Relative strength",
+            "vote": 1,
+            "reason": "It beat the Nifty by 15.4 points over 6 months.",
+            "counted": true
+          },
+          {
+            "factor": "Delivery",
+            "vote": 0,
+            "reason": "Delivery is normal (0.99 times its average), so it does not vote.",
+            "counted": true
+          },
+          {
+            "factor": "Fear",
+            "vote": 0,
+            "reason": "Market fear is ordinary: India VIX is higher than on 31% of days in the past year.",
+            "counted": true
+          },
+          {
+            "factor": "Crowd Panic",
+            "vote": 0,
+            "reason": "Crash-related Wikipedia reading is a little above normal (z +0.2), so it does not vote.",
+            "counted": true
+          }
+        ],
+        "why": "It beat the Nifty by 15.4 points over 6 months. The stock's own three votes add up to +1. The market looks calm enough for a full-size buy."
+      },
+      {
+        "stock": "ITC",
+        "date": "2026-12-24 00:00:00",
+        "action": "STAY OUT",
+        "close": 296.5,
+        "entry": null,
+        "stop": null,
+        "target": null,
+        "shares": null,
+        "votes": [
+          {
+            "factor": "Trend",
+            "vote": 0,
+            "reason": "Trend is mixed: price is 0.6% above its 200-day average, and volume favours up days.",
+            "counted": true
+          },
+          {
+            "factor": "Relative strength",
+            "vote": 0,
+            "reason": "It moved about as much as the Nifty over 6 months (-3.9 points).",
+            "counted": true
+          },
+          {
+            "factor": "Delivery",
+            "vote": 0,
+            "reason": "Delivery is normal (0.97 times its average), so it does not vote.",
+            "counted": true
+          },
+          {
+            "factor": "Fear",
+            "vote": 0,
+            "reason": "Market fear is ordinary: India VIX is higher than on 31% of days in the past year.",
+            "counted": true
+          },
+          {
+            "factor": "Crowd Panic",
+            "vote": 0,
+            "reason": "Crash-related Wikipedia reading is a little above normal (z +0.2), so it does not vote.",
+            "counted": true
+          }
+        ],
+        "why": "The stock's own three votes add up to 0. We need +1 to buy."
+      },
+      {
+        "stock": "HINDUNILVR",
+        "date": "2026-12-24 00:00:00",
+        "action": "STAY OUT",
+        "close": 2125.0,
+        "entry": null,
+        "stop": null,
+        "target": null,
+        "shares": null,
+        "votes": [
+          {
+            "factor": "Trend",
+            "vote": 0,
+            "reason": "Trend is mixed: price is 1.8% above its 200-day average, and volume favours down days.",
+            "counted": true
+          },
+          {
+            "factor": "Relative strength",
+            "vote": -1,
+            "reason": "It lagged the Nifty by 6.8 points over 6 months.",
+            "counted": true
+          },
+          {
+            "factor": "Delivery",
+            "vote": 0,
+            "reason": "Delivery is normal (1.00 times its average), so it does not vote.",
+            "counted": true
+          },
+          {
+            "factor": "Fear",
+            "vote": 0,
+            "reason": "Market fear is ordinary: India VIX is higher than on 31% of days in the past year.",
+            "counted": true
+          },
+          {
+            "factor": "Crowd Panic",
+            "vote": 0,
+            "reason": "Crash-related Wikipedia reading is a little above normal (z +0.2), so it does not vote.",
+            "counted": true
+          }
+        ],
+        "why": "It lagged the Nifty by 6.8 points over 6 months. The stock's own three votes add up to -1. We need +1 to buy."
+      },
+      {
+        "stock": "LT",
+        "date": "2026-12-24 00:00:00",
+        "action": "STAY OUT",
+        "close": 4220.0,
+        "entry": null,
+        "stop": null,
+        "target": null,
+        "shares": null,
+        "votes": [
+          {
+            "factor": "Trend",
+            "vote": 1,
+            "reason": "Uptrend: price is 6.5% above its 200-day average, the 50-day average is above the 200-day, and volume favours up days.",
+            "counted": true
+          },
+          {
+            "factor": "Relative strength",
+            "vote": -1,
+            "reason": "It lagged the Nifty by 5.1 points over 6 months.",
+            "counted": true
+          },
+          {
+            "factor": "Delivery",
+            "vote": 0,
+            "reason": "Delivery is normal (1.05 times its average), so it does not vote.",
+            "counted": true
+          },
+          {
+            "factor": "Fear",
+            "vote": 0,
+            "reason": "Market fear is ordinary: India VIX is higher than on 31% of days in the past year.",
+            "counted": true
+          },
+          {
+            "factor": "Crowd Panic",
+            "vote": 0,
+            "reason": "Crash-related Wikipedia reading is a little above normal (z +0.2), so it does not vote.",
+            "counted": true
+          }
+        ],
+        "why": "Uptrend: price is 6.5% above its 200-day average, the 50-day average is above the 200-day, and volume favours up days. It lagged the Nifty by 5.1 points over 6 months. The stock's own three votes add up to 0. We need +1 to buy."
+      },
+      {
+        "stock": "BHARTIARTL",
+        "date": "2026-12-24 00:00:00",
+        "action": "STAY OUT",
+        "close": 1940.0,
+        "entry": null,
+        "stop": null,
+        "target": null,
+        "shares": null,
+        "votes": [
+          {
+            "factor": "Trend",
+            "vote": 0,
+            "reason": "Trend is mixed: price is 0.4% above its 200-day average, and volume favours down days.",
+            "counted": true
+          },
+          {
+            "factor": "Relative strength",
+            "vote": 0,
+            "reason": "It moved about as much as the Nifty over 6 months (-2.8 points).",
+            "counted": true
+          },
+          {
+            "factor": "Delivery",
+            "vote": 0,
+            "reason": "Delivery is normal (1.02 times its average), so it does not vote.",
+            "counted": true
+          },
+          {
+            "factor": "Fear",
+            "vote": 0,
+            "reason": "Market fear is ordinary: India VIX is higher than on 31% of days in the past year.",
+            "counted": true
+          },
+          {
+            "factor": "Crowd Panic",
+            "vote": 0,
+            "reason": "Crash-related Wikipedia reading is a little above normal (z +0.2), so it does not vote.",
+            "counted": true
+          }
+        ],
+        "why": "The stock's own three votes add up to 0. We need +1 to buy."
+      }
+    ]
+  }
+}

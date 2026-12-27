@@ -6,7 +6,7 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 
-from .config import FRESH, RAW, ROOT, changed, load_config
+from .config import FRESH, OLD, OLD_PERIOD, RAW, ROOT, changed, load_config
 from .costs import buy_fees, buy_price, sell_fees, sell_price
 from .data import check_data, load_dataset
 from .decision import build_signals, wants_sell
@@ -20,11 +20,12 @@ SHORT = ["total_return", "yearly_return", "max_drawdown", "calmar", "trades", "w
 
 def study_config(version="v1", group="original", period="proofs"):
     """The settings of one study, for example ("v2", "fresh", "unseen"). periods.proofs is set to its dates."""
-    config = load_config() if version == "v1" else load_config(ROOT / "config_v2_frozen.yaml")
+    config = load_config() if version == "v1" else load_config(ROOT / f"config_{version}_frozen.yaml")
     if group == "fresh":
         config["universe"] = config["fresh_universe"]
+    config["periods"]["old"] = OLD_PERIOD
     config["periods"]["proofs"] = config["periods"][period]
-    return config, FRESH if group == "fresh" else RAW
+    return config, {"fresh": FRESH, "old": OLD}.get(group, RAW)
 
 
 @lru_cache(maxsize=4)

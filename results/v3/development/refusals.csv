@@ -1,0 +1,155 @@
+date,stock,reason
+2016-01-22,RELIANCE,waiting after a stop-out
+2016-02-12,INFY,waiting after a stop-out
+2016-05-27,RELIANCE,waiting after a stop-out
+2016-06-24,INFY,waiting after a stop-out
+2016-07-01,TCS,waiting after a stop-out
+2016-08-05,LT,waiting after a stop-out
+2016-08-19,BHARTIARTL,waiting after a stop-out
+2016-08-26,TCS,waiting after a stop-out
+2016-09-30,SBIN,waiting after a stop-out
+2016-09-30,LT,waiting after a stop-out
+2016-09-30,ITC,waiting after a stop-out
+2016-09-30,ICICIBANK,waiting after a stop-out
+2016-10-21,HDFCBANK,waiting after a stop-out
+2016-11-04,SBIN,waiting after a stop-out
+2016-11-11,ICICIBANK,waiting after a stop-out
+2016-11-25,HDFCBANK,waiting after a stop-out
+2016-12-23,SBIN,waiting after a stop-out
+2017-01-20,RELIANCE,waiting after a stop-out
+2017-01-27,RELIANCE,waiting after a stop-out
+2017-03-24,BHARTIARTL,waiting after a stop-out
+2017-03-24,ICICIBANK,waiting after a stop-out
+2017-04-07,TCS,waiting after a stop-out
+2017-05-19,RELIANCE,waiting after a stop-out
+2017-05-26,SBIN,waiting after a stop-out
+2017-06-16,TCS,waiting after a stop-out
+2017-06-30,LT,waiting after a stop-out
+2017-07-21,ITC,waiting after a stop-out
+2017-08-11,ICICIBANK,waiting after a stop-out
+2017-08-11,SBIN,waiting after a stop-out
+2017-08-18,SBIN,waiting after a stop-out
+2017-09-08,BHARTIARTL,waiting after a stop-out
+2017-09-29,HINDUNILVR,waiting after a stop-out
+2017-09-29,RELIANCE,waiting after a stop-out
+2017-09-29,LT,waiting after a stop-out
+2017-10-27,HDFCBANK,waiting after a stop-out
+2017-12-15,LT,waiting after a stop-out
+2017-12-15,TCS,waiting after a stop-out
+2017-12-22,RELIANCE,waiting after a stop-out
+2017-12-22,ICICIBANK,waiting after a stop-out
+2017-12-22,SBIN,waiting after a stop-out
+2018-01-19,SBIN,fear and public panic are both high
+2018-01-25,BHARTIARTL,fear and public panic are both high
+2018-01-25,SBIN,fear and public panic are both high
+2018-02-02,RELIANCE,waiting after a stop-out
+2018-02-09,LT,monthly loss limit was hit
+2018-02-09,HINDUNILVR,monthly loss limit was hit
+2018-02-09,ICICIBANK,monthly loss limit was hit
+2018-02-09,RELIANCE,monthly loss limit was hit
+2018-02-09,HDFCBANK,monthly loss limit was hit
+2018-02-16,RELIANCE,monthly loss limit was hit
+2018-02-16,LT,monthly loss limit was hit
+2018-02-16,HINDUNILVR,monthly loss limit was hit
+2018-02-16,ICICIBANK,monthly loss limit was hit
+2018-02-16,HDFCBANK,monthly loss limit was hit
+2018-02-23,RELIANCE,monthly loss limit was hit
+2018-02-23,LT,monthly loss limit was hit
+2018-02-23,HINDUNILVR,monthly loss limit was hit
+2018-02-23,ICICIBANK,monthly loss limit was hit
+2018-02-23,HDFCBANK,monthly loss limit was hit
+2018-02-23,BHARTIARTL,monthly loss limit was hit
+2018-03-16,TCS,waiting after a stop-out
+2018-05-25,RELIANCE,waiting after a stop-out
+2018-06-22,LT,waiting after a stop-out
+2018-06-29,RELIANCE,waiting after a stop-out
+2018-07-20,HINDUNILVR,waiting after a stop-out
+2018-08-17,HDFCBANK,waiting after a stop-out
+2018-09-07,RELIANCE,waiting after a stop-out
+2018-09-07,HINDUNILVR,waiting after a stop-out
+2018-09-14,ITC,waiting after a stop-out
+2018-09-21,ITC,monthly loss limit was hit
+2018-09-21,ICICIBANK,monthly loss limit was hit
+2018-09-28,ITC,monthly loss limit was hit
+2018-09-28,HDFCBANK,monthly loss limit was hit
+2018-10-05,TCS,waiting after a stop-out
+2018-10-05,RELIANCE,waiting after a stop-out
+2018-10-12,TCS,fear and public panic are both high
+2018-10-12,INFY,fear and public panic are both high
+2018-10-12,RELIANCE,fear and public panic are both high
+2018-10-12,HINDUNILVR,fear and public panic are both high
+2018-10-12,HDFCBANK,fear and public panic are both high
+2018-10-12,SBIN,fear and public panic are both high
+2018-10-12,LT,fear and public panic are both high
+2018-11-30,INFY,waiting after a stop-out
+2018-12-14,RELIANCE,waiting after a stop-out
+2019-01-04,TCS,waiting after a stop-out
+2019-02-01,ICICIBANK,waiting after a stop-out
+2019-02-22,TCS,waiting after a stop-out
+2019-03-08,HINDUNILVR,waiting after a stop-out
+2019-03-15,INFY,waiting after a stop-out
+2019-04-18,INFY,waiting after a stop-out
+2019-05-10,RELIANCE,waiting after a stop-out
+2019-05-10,SBIN,waiting after a stop-out
+2019-05-10,HINDUNILVR,waiting after a stop-out
+2019-05-17,RELIANCE,monthly loss limit was hit
+2019-05-17,SBIN,monthly loss limit was hit
+2019-05-17,TCS,monthly loss limit was hit
+2019-05-17,HINDUNILVR,monthly loss limit was hit
+2019-05-17,LT,monthly loss limit was hit
+2019-05-24,SBIN,monthly loss limit was hit
+2019-05-24,RELIANCE,monthly loss limit was hit
+2019-05-24,LT,monthly loss limit was hit
+2019-05-24,TCS,monthly loss limit was hit
+2019-05-24,HINDUNILVR,monthly loss limit was hit
+2019-05-31,TCS,monthly loss limit was hit
+2019-05-31,RELIANCE,monthly loss limit was hit
+2019-05-31,LT,monthly loss limit was hit
+2019-05-31,HINDUNILVR,monthly loss limit was hit
+2019-07-12,TCS,waiting after a stop-out
+2019-07-12,INFY,waiting after a stop-out
+2019-07-12,HINDUNILVR,waiting after a stop-out
+2019-07-19,LT,waiting after a stop-out
+2019-07-26,BHARTIARTL,waiting after a stop-out
+2019-07-26,HDFCBANK,waiting after a stop-out
+2019-08-09,ICICIBANK,waiting after a stop-out
+2019-09-20,RELIANCE,waiting after a stop-out
+2019-09-27,INFY,waiting after a stop-out
+2019-10-27,BHARTIARTL,waiting after a stop-out
+2019-11-22,HINDUNILVR,waiting after a stop-out
+2019-11-22,TCS,waiting after a stop-out
+2020-01-03,HINDUNILVR,waiting after a stop-out
+2020-01-10,ICICIBANK,waiting after a stop-out
+2020-01-24,HDFCBANK,waiting after a stop-out
+2020-01-31,RELIANCE,waiting after a stop-out
+2020-03-13,HINDUNILVR,fear and public panic are both high
+2020-03-20,BHARTIARTL,fear and public panic are both high
+2020-03-20,HINDUNILVR,fear and public panic are both high
+2020-05-08,HINDUNILVR,waiting after a stop-out
+2020-08-14,BHARTIARTL,waiting after a stop-out
+2020-12-24,RELIANCE,waiting after a stop-out
+2021-01-29,SBIN,waiting after a stop-out
+2021-01-29,HINDUNILVR,waiting after a stop-out
+2021-02-19,TCS,waiting after a stop-out
+2021-02-26,ICICIBANK,waiting after a stop-out
+2021-03-05,BHARTIARTL,waiting after a stop-out
+2021-03-19,SBIN,waiting after a stop-out
+2021-03-19,LT,waiting after a stop-out
+2021-03-26,HDFCBANK,waiting after a stop-out
+2021-04-09,RELIANCE,waiting after a stop-out
+2021-04-16,ICICIBANK,waiting after a stop-out
+2021-04-16,ITC,waiting after a stop-out
+2021-04-23,SBIN,waiting after a stop-out
+2021-07-23,TCS,waiting after a stop-out
+2021-07-23,HINDUNILVR,waiting after a stop-out
+2021-07-23,HDFCBANK,waiting after a stop-out
+2021-10-14,TCS,waiting after a stop-out
+2021-10-22,ITC,waiting after a stop-out
+2021-10-22,HINDUNILVR,waiting after a stop-out
+2021-10-29,RELIANCE,waiting after a stop-out
+2021-10-29,HDFCBANK,waiting after a stop-out
+2021-11-04,RELIANCE,waiting after a stop-out
+2021-11-04,HDFCBANK,waiting after a stop-out
+2021-11-26,RELIANCE,waiting after a stop-out
+2021-11-26,SBIN,waiting after a stop-out
+2021-12-17,ITC,waiting after a stop-out

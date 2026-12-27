@@ -23,6 +23,14 @@ An AI assistant (Claude, in Claude Code) wrote the code, tests and documents fro
 | Comparison code | The first run of the four versions crashed in the reporting part, before any result was saved. | Fixed. No rule was touched. |
 | New stock data | The repair code read a missing NSE file for 12 Aug 2015 as "market closed" and dropped a real trading day for all ten stocks. | A data check showed it. Fixed with a test, after the freeze but before the fresh test ran. The strategy code and frozen config did not change. |
 | An extra idea, "relative strength only ranks" | It was suggested after the fresh test had already run. | Not tried, because the result was known by then. |
+| V2 result | The AI first reported V2 as better on old data. Running the same rules on other weekdays showed that a good part was Friday luck. | Documents corrected. V3 is judged by the middle and worst weekday, not by one lucky day. |
+| V3 | It passed all 8 checks on 2016-2023 and then lost 1.1% on 2024-2026. | Not tuned further, because that would only fit the past. A forward test was started instead. |
+| Unseen years | The AI said that no unseen past data was left for the ten stocks. The student asked about 2014 and 2015, and the AI saw that it was wrong. | The frozen V3 was run once on 2010-2015. It failed, and this is reported. |
+| Forward test | The first run crashed, because a new account has no history yet. | Fixed with a test before the first prediction was written. |
+| Reading the votes | The AI first measured that our votes were "backwards". The measure was partly unfair. | A stricter measure showed a coin flip for choosing stocks. Only the timing and Fear findings stayed. |
+| V4 | It misses 5 of 9 checks written down first. | Reported, not tuned. |
+| X-ray news | Yahoo gave news about Japan's SBI for State Bank of India. | A headline is shown only if it names the company. |
+| X-ray wording | The text said "about as well" for 0.0% against +1.5%. | The sentence now shows both numbers. |
 | Dashboard | A new V1 against V2 screen was drafted. | Dropped at the student's request. The dashboard is being rebuilt separately. |
 
 ## Website

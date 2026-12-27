@@ -154,7 +154,7 @@ def write_report(path=ROOT / "BACKTEST_REPORT.md", first_part=""):
         "The same numbers are in `reports/` as CSV and JSON files.",
         "A **backtest** replays the rules on old prices. **Drawdown** is the fall from the highest point so far. "
         "**Calmar** is the yearly return divided by the maximum drawdown. Each period starts with ₹10,00,000.",
-        first_part, "# Part 2: V1",
+        first_part, "# Part 3: V1",
         "## Results against both comparisons", comparison(periods),
         "Our stock prices include dividends. The Nifty 50 here does not, and it has no costs.",
         cash_mix_text(periods),

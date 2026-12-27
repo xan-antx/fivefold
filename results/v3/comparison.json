@@ -1,0 +1,236 @@
+{
+  "summary": {
+    "S1": {
+      "development": {
+        "middle return": 0.40998720778445796,
+        "middle Calmar": 0.717770881123368,
+        "worst weekday's return": 0.3858992702605111,
+        "worst weekday's Calmar": 0.5340144144774166,
+        "best weekday's return": 0.6287015983917614,
+        "swing between weekdays": 0.24280232813125036,
+        "worst drawdown": 0.11038761221664883,
+        "middle trades": 154.0,
+        "middle invested": 0.44104073628082646,
+        "middle costs": 66282.81705334861,
+        "leave one stock out, return": [
+          0.31946427925170107,
+          0.487792311295002
+        ]
+      },
+      "validation": {
+        "middle return": 0.09595198681601347,
+        "middle Calmar": 0.566261630271208,
+        "worst weekday's return": 0.06409414488353216,
+        "worst weekday's Calmar": 0.31260733248581607,
+        "best weekday's return": 0.11023226320442192,
+        "swing between weekdays": 0.046138118320889765,
+        "worst drawdown": 0.10170105558403164,
+        "middle trades": 64.0,
+        "middle invested": 0.5356199895386775,
+        "middle costs": 26330.682040654683,
+        "leave one stock out, return": [
+          -0.025771002612413607,
+          0.1455227119664535
+        ]
+      }
+    },
+    "S2": {
+      "development": {
+        "middle return": 0.455411012799386,
+        "middle Calmar": 0.8334448228091934,
+        "worst weekday's return": 0.40216799617503685,
+        "worst weekday's Calmar": 0.7073615454920542,
+        "best weekday's return": 0.5005889955815748,
+        "swing between weekdays": 0.09842099940653792,
+        "worst drawdown": 0.09126989241155103,
+        "middle trades": 207.0,
+        "middle invested": 0.45751979235282153,
+        "middle costs": 75482.72823822248,
+        "leave one stock out, return": [
+          0.31725030011357136,
+          0.4353938084964222
+        ]
+      },
+      "validation": {
+        "middle return": 0.06353751541132602,
+        "middle Calmar": 0.2952492782176409,
+        "worst weekday's return": 0.03617479464959872,
+        "worst weekday's Calmar": 0.16948688448568566,
+        "best weekday's return": 0.07125987905409037,
+        "swing between weekdays": 0.03508508440449165,
+        "worst drawdown": 0.11727071562094438,
+        "middle trades": 92.0,
+        "middle invested": 0.5270102278668112,
+        "middle costs": 30180.36011560812,
+        "leave one stock out, return": [
+          0.007478893090531624,
+          0.09133472163864065
+        ]
+      }
+    },
+    "S3": {
+      "development": {
+        "middle return": 0.6002623686565733,
+        "middle Calmar": 0.8704473944964944,
+        "worst weekday's return": 0.5120732618307224,
+        "worst weekday's Calmar": 0.6469100945564081,
+        "best weekday's return": 0.6255120132803207,
+        "swing between weekdays": 0.11343875144959825,
+        "worst drawdown": 0.11385776279169169,
+        "middle trades": 199.0,
+        "middle invested": 0.5098657814436677,
+        "middle costs": 74891.62554134554,
+        "leave one stock out, return": [
+          0.4984926419874989,
+          0.6294549321729086
+        ]
+      },
+      "validation": {
+        "middle return": 0.0866683746675545,
+        "middle Calmar": 0.4210651198927353,
+        "worst weekday's return": 0.06931337268137949,
+        "worst weekday's Calmar": 0.299619180750612,
+        "best weekday's return": 0.10353750493421598,
+        "swing between weekdays": 0.03422413225283649,
+        "worst drawdown": 0.11460879474245533,
+        "middle trades": 88.0,
+        "middle invested": 0.5654970928831798,
+        "middle costs": 28004.097095404057,
+        "leave one stock out, return": [
+          0.03551243252724534,
+          0.13124306495357208
+        ]
+      }
+    },
+    "S4": {
+      "development": {
+        "middle return": 0.6435306224858499,
+        "middle Calmar": 1.0413675957771327,
+        "worst weekday's return": 0.625858931370856,
+        "worst weekday's Calmar": 0.8466947767768559,
+        "best weekday's return": 0.6808613867264692,
+        "swing between weekdays": 0.05500245535561321,
+        "worst drawdown": 0.10198895382393647,
+        "middle trades": 202.0,
+        "middle invested": 0.557466623202492,
+        "middle costs": 76221.08636377397,
+        "leave one stock out, return": [
+          0.5255467318084575,
+          0.6683105047558533
+        ]
+      },
+      "validation": {
+        "middle return": 0.05736231084191634,
+        "middle Calmar": 0.2543785565899547,
+        "worst weekday's return": -0.0012563657288591212,
+        "worst weekday's Calmar": -0.005266109883761768,
+        "best weekday's return": 0.08795548917685925,
+        "swing between weekdays": 0.08921185490571837,
+        "worst drawdown": 0.12023026917497459,
+        "middle trades": 90.0,
+        "middle invested": 0.5851532396225684,
+        "middle costs": 29215.5818768318,
+        "leave one stock out, return": [
+          0.019774314440093033,
+          0.11154780093382399
+        ]
+      }
+    },
+    "V2": {
+      "development": {
+        "middle return": 0.30675715541020154,
+        "middle Calmar": 0.5520792732866637,
+        "worst weekday's return": 0.26266471497751165,
+        "worst weekday's Calmar": 0.42775796701463653,
+        "best weekday's return": 0.4559614019672882,
+        "swing between weekdays": 0.19329668698977653,
+        "worst drawdown": 0.10662856389314534,
+        "middle trades": 315.0,
+        "middle invested": 0.35865179563170274,
+        "middle costs": 136496.5277384864,
+        "leave one stock out, return": [
+          0.25282744039950567,
+          0.4286216419058815
+        ]
+      },
+      "validation": {
+        "middle return": 0.03178198570440771,
+        "middle Calmar": 0.1956348877125158,
+        "worst weekday's return": -0.027228366806658633,
+        "worst weekday's Calmar": -0.12812331566542903,
+        "best weekday's return": 0.053850459905841364,
+        "swing between weekdays": 0.0810788267125,
+        "worst drawdown": 0.10779779783017174,
+        "middle trades": 127.0,
+        "middle invested": 0.43073682767841587,
+        "middle costs": 56934.56185616646,
+        "leave one stock out, return": [
+          -0.04468093409483398,
+          0.08971224758733198
+        ]
+      }
+    }
+  },
+  "decision": {
+    "pick": "S4",
+    "checks": [
+      {
+        "period": "development",
+        "measure": "middle return",
+        "V2": 0.30675715541020154,
+        "pick": 0.6435306224858499,
+        "better": true
+      },
+      {
+        "period": "development",
+        "measure": "middle Calmar",
+        "V2": 0.5520792732866637,
+        "pick": 1.0413675957771327,
+        "better": true
+      },
+      {
+        "period": "development",
+        "measure": "worst weekday's return",
+        "V2": 0.26266471497751165,
+        "pick": 0.625858931370856,
+        "better": true
+      },
+      {
+        "period": "development",
+        "measure": "worst weekday's Calmar",
+        "V2": 0.42775796701463653,
+        "pick": 0.8466947767768559,
+        "better": true
+      },
+      {
+        "period": "validation",
+        "measure": "middle return",
+        "V2": 0.03178198570440771,
+        "pick": 0.05736231084191634,
+        "better": true
+      },
+      {
+        "period": "validation",
+        "measure": "middle Calmar",
+        "V2": 0.1956348877125158,
+        "pick": 0.2543785565899547,
+        "better": true
+      },
+      {
+        "period": "validation",
+        "measure": "worst weekday's return",
+        "V2": -0.027228366806658633,
+        "pick": -0.0012563657288591212,
+        "better": true
+      },
+      {
+        "period": "validation",
+        "measure": "worst weekday's Calmar",
+        "V2": -0.12812331566542903,
+        "pick": -0.005266109883761768,
+        "better": true
+      }
+    ],
+    "accepted": true
+  }
+}

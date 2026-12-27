@@ -1,0 +1,126 @@
+{
+  "period": [
+    "2010-01-01",
+    "2015-12-31"
+  ],
+  "comparisons": {
+    "strategy": {
+      "without_interest": {
+        "final_equity": 1446656.2215757216,
+        "total_return": 0.4466562215757217,
+        "yearly_return": 0.06361034189553294,
+        "max_drawdown": 0.16700082371323066,
+        "calmar": 0.38089837212278016
+      },
+      "with_interest": {
+        "final_equity": 1590687.8459358078,
+        "total_return": 0.5906878459358078,
+        "yearly_return": 0.08060413344506223,
+        "max_drawdown": 0.1476518763333291,
+        "calmar": 0.545906597645232
+      }
+    },
+    "buy_and_hold": {
+      "without_interest": {
+        "final_equity": 2152609.999175818,
+        "total_return": 1.152609999175818,
+        "yearly_return": 0.1366019876797142,
+        "max_drawdown": 0.17185032467315897,
+        "calmar": 0.7948893197584389
+      },
+      "with_interest": {
+        "final_equity": 2153163.3748527337,
+        "total_return": 1.153163374852734,
+        "yearly_return": 0.13665078074147785,
+        "max_drawdown": 0.17177490632409875,
+        "calmar": 0.7955223709081817
+      }
+    },
+    "same_exposure": {
+      "without_interest": {
+        "final_equity": 1865798.6704936707,
+        "total_return": 0.8657986704936707,
+        "yearly_return": 0.10978031983905345,
+        "max_drawdown": 0.13701289132276062,
+        "calmar": 0.80124080865095
+      },
+      "with_interest": {
+        "final_equity": 1980704.9259124591,
+        "total_return": 0.9807049259124592,
+        "yearly_return": 0.12091260678736226,
+        "max_drawdown": 0.1207797198169992,
+        "calmar": 1.0011002424129185
+      }
+    },
+    "nifty": {
+      "without_interest": {
+        "final_equity": 1527879.8375018295,
+        "total_return": 0.5278798375018294,
+        "yearly_return": 0.07335816432304987,
+        "max_drawdown": 0.2788757787913967,
+        "calmar": 0.2630496081121584
+      },
+      "with_interest": {
+        "final_equity": 1527879.8375018295,
+        "total_return": 0.5278798375018294,
+        "yearly_return": 0.07335816432304987,
+        "max_drawdown": 0.2788757787913967,
+        "calmar": 0.2630496081121584
+      }
+    }
+  },
+  "checks": {
+    "earns at least 80% of holding": false,
+    "smaller largest fall than holding": true,
+    "better Calmar than the same cash share": false
+  },
+  "average_invested": 0.7511635948957289,
+  "fills": 1424,
+  "fees": 78580.84988189964,
+  "slippage": 20232.265291406988,
+  "levels_broken": 217,
+  "targets": {
+    "months": 72,
+    "months_target_hit": 26,
+    "months_positive": 37,
+    "months_below_loss_limit": 6,
+    "worst_month": -0.0805034298149675,
+    "best_month": 0.10948782585536487,
+    "years": 6,
+    "years_target_hit": 2
+  },
+  "years": {
+    "2010": {
+      "strategy": 0.19414450466315425,
+      "buy_and_hold": 0.27626639553049315,
+      "nifty": 0.1795074150985927
+    },
+    "2011": {
+      "strategy": -0.14007308039089672,
+      "buy_and_hold": -0.1327011072051597,
+      "nifty": -0.2461814647179883
+    },
+    "2012": {
+      "strategy": 0.16249991146082898,
+      "buy_and_hold": 0.31061929326102833,
+      "nifty": 0.2769717248156023
+    },
+    "2013": {
+      "strategy": 0.07708986518181038,
+      "buy_and_hold": 0.15187776927263097,
+      "nifty": 0.06755175962251259
+    },
+    "2014": {
+      "strategy": 0.1882446791014769,
+      "buy_and_hold": 0.305808253607581,
+      "nifty": 0.3138801071244448
+    },
+    "2015": {
+      "strategy": -0.05311733885490855,
+      "buy_and_hold": -0.013509597760261283,
+      "nifty": -0.04060874952912141
+    }
+  },
+  "worst_gap_to_rebuilt_equity_rupees": 9.313225746154785e-10,
+  "lowest_cash": 19111.283871736247
+}

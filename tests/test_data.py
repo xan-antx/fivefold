@@ -69,3 +69,8 @@ def test_a_missing_old_nse_file_does_not_close_the_market(monkeypatch):
     assert download.find_corrections({"AAA": traded, "BBB": empty})[["stock", "action"]].values.tolist() == [["BBB", "keep"]]
     both_empty = download.find_corrections({"AAA": empty, "BBB": empty})
     assert both_empty["action"].tolist() == ["drop", "drop"]
+
+
+def test_infosys_is_found_under_its_old_name():
+    text = "Title\n10,MTO,15062010,1,2\n20,564,INFOSYSTCH,EQ,993289,612547,61.67\n"
+    assert parse_mto(text, datetime(2010, 6, 15), {"INFY"}) == [("INFY", 993289, 612547, 61.67)]

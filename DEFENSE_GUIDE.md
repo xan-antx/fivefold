@@ -4,6 +4,47 @@ For a 15-minute live interview. Read it aloud once. Every number comes from a fi
 
 **V1** is the first version. **V2** is V1 with two changes: decide once a week, and let three factors choose the stock while the other two only set the size.
 
+## 0. V4 and the X-ray in one minute (learn this first)
+
+> "Fivefold is an X-ray for ten well known Indian stocks. For each one you see what to do, the important price levels, what would prove the plan wrong, why it moved, and how similar weeks ended in the past.
+>
+> The rules behind it are my fourth version. I compared the first three on 17 years and found the reasons they failed. Selling everything at a stop was the most expensive rule. Half of the money sat in cash. And we bought less when fear was high, which was the wrong way round.
+>
+> So version 4 owns all ten stocks and only changes how much of each. When a level breaks, it sells half. It turned 10 lakh into 41 lakh since 2010. Version 3 made 18. Simply holding made 97, but with a fall of up to 34% instead of 20%. So version 4 is a calmer way to own these stocks, not a way to beat them."
+
+| Question | Short answer |
+| --- | --- |
+| Does V4 beat holding? | No. It earned less in 16 of 17 years. It fell less |
+| Is V4 proven? | No. I designed it after seeing all these years. It passed 4 of 9 checks I wrote down first. The forward test started today |
+| Do the signals add anything? | Very little. Copies with the signals on random dates did about as well |
+| Then what is the value? | Clear levels, a plan with "what proves it wrong", smaller falls, and an honest track record for each stock |
+| How is it different from Kwala Intel? | On its public pages I found no backtest or track record. We show how often a similar week ended well, even when the answer is "no clear edge" |
+| Does AI decide? | No. Fixed rules decide, and templates write the text. News is shown but never votes |
+| What is "what proves it wrong"? | A price 4 × ATR below the highest close since we bought it. If it is touched, half is sold |
+| Is there a loss limit? | Per stock, yes. For the whole account, not any more. The worst month was -9.1% |
+
+**Functions to know:** `place`, `run_v4` and `judge` in `v4.py`. `track_record`, `confidence` and `plan` in `xray.py`.
+
+## 0b. V3 in one minute
+
+> "My second version swung a lot, so I asked how much was luck. I ran the same rules, but decided on a different weekday each time. The result for 2016 to 2021 moved from 26% to 46%. The best day was Friday, the day I had used. So part of my good result was luck.
+>
+> I fixed the causes for my ten stocks. Every stock has its own place, so there is no contest. The trend vote uses only two averages. Relative strength no longer votes. And stops do not tighten after a good month. In 2016 to 2021 the swing fell from 19 points to under 6, and costs almost halved.
+>
+> Then I tested it on six years it had never seen, 2010 to 2015. It made 3%, while holding the same stocks made 115%. On 2024 to 2026 it lost 1.1%. So it only looked good on the years I used to build it. That is overfitting, and my own test caught it. I changed nothing afterwards. Instead I froze it and started a forward test: every evening it writes its predictions to a dated file before the market opens."
+
+**V3 rules:** once a week, add Trend and Delivery. Buy at +1 or more, sell at -1 or less. Fear and Crowd Panic set the size. At most 10 stocks, 10% each. The stop stays 4 × ATR below the highest close.
+
+**If asked "why should we trust it?"** say: "Do not trust the profit. Trust the method. It told me again and again that my idea was not good enough."
+
+**If asked "did you test on years before you built it?"** say: "Yes, 2010 to 2015, once, with the plan written first. It beat only 0.1% of random strategies on Calmar. I show that result."
+
+**If asked "why did it fail there?"** say: "Only one trade in three won. It bought after a rise and was stopped out in the next dip. And it paused three times and missed part of the recovery."
+
+**Never say:** "V3 protects you in bad times" (its largest fall in 2010-2015 was 20.4%, more than holding), "V3 predicts prices", "V3 beats holding", or "V2 made 9.8%" without adding "with another weekday the middle result was 1.8%".
+
+The rest of this guide describes V1 and V2. The factors, engine, costs and questions stay valid.
+
 ## 1. The project, spoken
 
 **In 30 seconds**

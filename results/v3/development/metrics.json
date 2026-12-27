@@ -1,0 +1,135 @@
+{
+  "period": [
+    "2016-01-01",
+    "2021-12-31"
+  ],
+  "strategy": {
+    "final_equity": 1644592.9890228766,
+    "total_return": 0.6445929890228765,
+    "yearly_return": 0.08647054488645867,
+    "max_drawdown": 0.08303556326997963,
+    "calmar": 1.0413675957771327,
+    "trades": 202,
+    "closed_trades": 194,
+    "win_rate": 0.4484536082474227,
+    "average_win": 12794.520311182245,
+    "average_loss": -5084.802997914419,
+    "median_sessions_held": 35.0,
+    "fees": 55173.54519294623,
+    "slippage": 20616.683300740362,
+    "worst_loss_share": 0.013377479603051912,
+    "trades_losing_over_1pct": 3,
+    "stops_hit": 180,
+    "months": 72,
+    "months_target_hit": 20,
+    "months_positive": 45,
+    "months_below_loss_limit": 1,
+    "worst_month": -0.04116365218999918,
+    "best_month": 0.08089065782704119,
+    "years": 6,
+    "years_target_hit": 2,
+    "average_invested": 0.5541941303635505,
+    "refusals": 154,
+    "pauses": 0
+  },
+  "buy_and_hold": {
+    "final_equity": 2950513.121026762,
+    "total_return": 1.9505131210267619,
+    "yearly_return": 0.19766161496357992,
+    "max_drawdown": 0.3406531946091428,
+    "calmar": 0.5802429511643713,
+    "months": 72,
+    "months_target_hit": 33,
+    "months_positive": 47,
+    "months_below_loss_limit": 6,
+    "worst_month": -0.17742464548289527,
+    "best_month": 0.1292025855517147,
+    "years": 6,
+    "years_target_hit": 4
+  },
+  "nifty": {
+    "final_equity": 2189909.989711314,
+    "total_return": 1.189909989711314,
+    "yearly_return": 0.1395953243135486,
+    "max_drawdown": 0.38439852452742107,
+    "calmar": 0.36315260180867465,
+    "months": 72,
+    "months_target_hit": 34,
+    "months_positive": 43,
+    "months_below_loss_limit": 9,
+    "worst_month": -0.23246367755038277,
+    "best_month": 0.14680008032624814,
+    "years": 6,
+    "years_target_hit": 2
+  },
+  "comparisons": {
+    "strategy": {
+      "without_interest": {
+        "final_equity": 1644592.9890228766,
+        "total_return": 0.6445929890228765,
+        "yearly_return": 0.08647054488645867,
+        "max_drawdown": 0.08303556326997963,
+        "calmar": 1.0413675957771327
+      },
+      "with_interest": {
+        "final_equity": 1810272.288854754,
+        "total_return": 0.810272288854754,
+        "yearly_return": 0.103995035307765,
+        "max_drawdown": 0.07272886868617356,
+        "calmar": 1.4299003571264874
+      },
+      "interest_earned": 165679.29983187735
+    },
+    "buy_and_hold": {
+      "without_interest": {
+        "final_equity": 2950513.121026762,
+        "total_return": 1.9505131210267619,
+        "yearly_return": 0.19766161496357992,
+        "max_drawdown": 0.3406531946091428,
+        "calmar": 0.5802429511643713
+      },
+      "with_interest": {
+        "final_equity": 2950885.860147574,
+        "total_return": 1.950885860147574,
+        "yearly_return": 0.19768683621002947,
+        "max_drawdown": 0.3406020904023931,
+        "calmar": 0.5804040602818347
+      },
+      "interest_earned": 372.73912081205657
+    },
+    "same_exposure": {
+      "without_interest": {
+        "final_equity": 2080962.922870121,
+        "total_return": 1.0809629228701207,
+        "yearly_return": 0.12994202693477752,
+        "max_drawdown": 0.2430890268013054,
+        "calmar": 0.5345450127659968
+      },
+      "with_interest": {
+        "final_equity": 2219270.4420143366,
+        "total_return": 1.2192704420143365,
+        "yearly_return": 0.14212824731115736,
+        "max_drawdown": 0.22641139799529697,
+        "calmar": 0.6277433405278902
+      },
+      "interest_earned": 138307.5191442156
+    },
+    "nifty": {
+      "without_interest": {
+        "final_equity": 2189909.989711314,
+        "total_return": 1.189909989711314,
+        "yearly_return": 0.1395953243135486,
+        "max_drawdown": 0.38439852452742107,
+        "calmar": 0.36315260180867465
+      },
+      "with_interest": {
+        "final_equity": 2189909.989711314,
+        "total_return": 1.189909989711314,
+        "yearly_return": 0.1395953243135486,
+        "max_drawdown": 0.38439852452742107,
+        "calmar": 0.36315260180867465
+      },
+      "interest_earned": 0.0
+    }
+  }
+}

@@ -8,6 +8,13 @@ v2        compare V1 with the three V2 versions on 2016-2023 and apply the accep
 v2-proofs run the six proofs for V2 on 2016 to 2023
 v2-pull   download the ten new stocks for the fresh V2 test (needs the internet)
 v2-final  run the fresh V2 test. It works only once
+v3        compare V2 with the four V3 candidates on 2016-2023 and apply the choice rule
+v3-check  run the frozen V3 on every past period, and its proofs
+old-pull  download 2008-2015 for the test on older years (needs the internet)
+old-final run the frozen V3 on 2010-2015. It works only once
+v4        run V4 on all years from 2010, with its checks and proofs
+xray      write an X-ray file for each of the ten stocks and a dated V4 prediction (needs the internet)
+forward   write dated predictions for the next open and score the forward test (needs the internet)
 proofs    run the six proofs on 2016 to 2023
 final     run the unseen test. It works only once
 report    write BACKTEST_REPORT.md and reports/ from the saved results
@@ -24,13 +31,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from fivefold.config import FRESH, RAW, RESULTS, load_config  # noqa: E402
+from fivefold.config import FRESH, OLD, RAW, RESULTS, load_config  # noqa: E402
 from fivefold.pipeline import load_json, run_period, save_json, save_run  # noqa: E402
 
 FROZEN = ROOT / "config_frozen.yaml"
 FROZEN_HASH = ROOT / "config_frozen.sha256"
 FROZEN_V2 = ROOT / "config_v2_frozen.yaml"
 FROZEN_V2_HASH = ROOT / "config_v2_frozen.sha256"
+FROZEN_V3 = ROOT / "config_v3_frozen.yaml"
+FROZEN_V3_HASH = ROOT / "config_v3_frozen.sha256"
 
 
 def pull():
@@ -201,18 +210,120 @@ def v2_final():
         show(label, metrics)
 
 
+def v3():
+    from fivefold.v3 import PERIODS, compare
+    rows, decision = compare()
+    for period in PERIODS:
+        for name, row in rows.items():
+            r, worst = row[period], row[period]["worst weekday's return"]
+            print(f"{period:12} {name:3} middle return {r['middle return']:+7.1%}  middle Calmar {r['middle Calmar']:5.2f}  "
+                  f"worst weekday {worst:+7.1%}  swing {r['swing between weekdays']:.1%}")
+    print(f"Pick: {decision['pick']}. Accepted: {decision['accepted']}")
+
+
+def frozen_v4_hash():
+    digest = hashlib.sha256((ROOT / "config_v4_frozen.yaml").read_bytes()).hexdigest()
+    if digest != (ROOT / "config_v4_frozen.sha256").read_text(encoding="utf-8").strip():
+        sys.exit("The V4 config is not the frozen one.")
+    return digest
+
+
+def v4():
+    """V4 on all years, its three checks, and its proofs."""
+    from fivefold.v4 import FOLDER, everything
+    frozen_v4_hash()
+    runs, proofs = everything()
+    for period, (metrics, curves, result) in runs.items():
+        folder = FOLDER / period
+        save_json(metrics, folder / "metrics.json")
+        curves.rename_axis("date").to_csv(folder / "curves.csv", lineterminator="\n")
+        result.fills.to_csv(folder / "fills.csv", index=False, lineterminator="\n")
+        result.decisions.to_csv(folder / "decisions.csv", index=False, lineterminator="\n", float_format="%.6g")
+        print(f"\n{period}  invested {metrics['average_invested']:.0%}, {metrics['fills']} fills, costs "
+              f"{metrics['fees'] + metrics['slippage']:,.0f}, levels broken {metrics['levels_broken']}, "
+              f"gap to rebuilt equity {metrics['worst_gap_to_rebuilt_equity_rupees']:.4f}")
+        for name, both in metrics["comparisons"].items():
+            m = both["without_interest"]
+            print(f"  {name:14} return {m['total_return']:+8.1%}  max drawdown {m['max_drawdown']:6.1%}  Calmar {m['calmar']:.2f}")
+        print("  checks:", metrics["checks"])
+    save_json(proofs, FOLDER / "proofs.json")
+    print("\nleak test passed:", proofs["leak_test_passed"])
+    for row in proofs["without_one_rule"]:
+        print(f"{row['period']}  {row['case']:38} {row['total_return']:+8.1%}  drawdown {row['max_drawdown']:6.1%}  Calmar {row['calmar']:.2f}")
+    print(proofs["moved_signals"])
+
+
+def xray():
+    from fivefold.live import xray_and_forward_v4
+    xray_and_forward_v4(frozen_v4_hash())
+
+
+def frozen_v3_hash():
+    digest = hashlib.sha256(FROZEN_V3.read_bytes()).hexdigest()
+    if digest != FROZEN_V3_HASH.read_text(encoding="utf-8").strip():
+        sys.exit("The V3 config is not the frozen one.")
+    return digest
+
+
+def v3_check():
+    """The frozen V3 on every period, its proofs, and a rough range for the next year."""
+    from fivefold.v3 import next_year_range, prove, run_frozen
+    frozen_v3_hash()
+    for period in ("development", "validation", "unseen"):
+        show("already seen: " + period, run_frozen(period))
+    results, luck = prove()
+    print("\nleak test passed:", results["leak_test"]["passed"], "| trade log checks passed:", results["checks"]["passed"])
+    for row in results["factor_removal"] + results["cost_stress"]:
+        print(f"{row.get('case') or 'without ' + row['removed']:30} return {row['total_return']:+.1%}  Calmar {row['calmar']:.2f}")
+    for name, item in {"2016-2023": results["luck_test"], **luck}.items():
+        print("luck", name, item["percentile"], "trades", item["our_trades"], round(item["average_random_trades"]))
+    print(next_year_range())
+
+
+def old_pull():
+    from fivefold.data import check_data
+    from fivefold.download import pull_old
+    frozen_v3_hash()
+    config = load_config(FROZEN_V3)
+    pull_old(config)
+    for row in check_data(OLD, config):
+        if row["status"] != "pass":
+            print(f"LOOK  {row['check']}: {row['detail']}")
+
+
+def old_final():
+    """The frozen V3 on 2010-2015. It refuses to run twice."""
+    from fivefold.v3 import old_years
+    if (RESULTS / "v3" / "old" / "metrics.json").exists():
+        sys.exit("The 2010-2015 test has already been run. It will not run again.")
+    digest = frozen_v3_hash()
+    if git("status", "--porcelain", "--", "src", "run.py", "data", FROZEN_V3.name):
+        sys.exit("Commit all code and data first.")
+    test()
+    metrics, luck = old_years({"config_sha256": digest, "commit": git("rev-parse", "HEAD"),
+                               "run_at": datetime.now().astimezone().isoformat(timespec="seconds")})
+    show("frozen V3 on years before its design", metrics)
+    print("  same stocks, same cash share:", metrics["comparisons"]["same_exposure"]["without_interest"])
+    print("  share of random strategies beaten:", luck["percentile"])
+
+
+def forward():
+    from fivefold.live import forward as run_forward
+    run_forward({"V3": frozen_v3_hash(), "V2": hashlib.sha256(FROZEN_V2.read_bytes()).hexdigest()})
+
+
 def report():
     from fivefold.export import export_all
     from fivefold.report import write_report
-    from fivefold.report_v2 import v2_sections
-    write_report(ROOT / "BACKTEST_REPORT.md", v2_sections())
+    from fivefold.report_v2 import v2_sections, v3_sections
+    write_report(ROOT / "BACKTEST_REPORT.md", v3_sections() + "\n\n" + v2_sections())
     export_all()
     print("Wrote BACKTEST_REPORT.md and reports/")
 
 
 def today():
     from fivefold.live import print_today
-    print_today(load_config(FROZEN_V2))
+    print_today(load_config(FROZEN_V3))
 
 
 def app():
@@ -223,13 +334,14 @@ def app():
 
 
 def everything():
-    for step in (check, test, backtest, proofs, v2, v2_proofs, report):
+    for step in (check, test, backtest, proofs, v2, v2_proofs, v3, report):
         print(f"\n=== {step.__name__} ===")
         step()
 
 
 COMMANDS = {"pull": pull, "check": check, "test": test, "backtest": backtest, "proofs": proofs,
-            "final": final, "v2": v2, "v2-proofs": v2_proofs, "v2-pull": v2_pull, "v2-final": v2_final, "report": report, "today": today, "app": app, "all": everything}
+            "final": final, "v2": v2, "v2-proofs": v2_proofs, "v2-pull": v2_pull, "v2-final": v2_final,
+            "v3": v3, "v3-check": v3_check, "old-pull": old_pull, "old-final": old_final, "v4": v4, "xray": xray, "forward": forward, "report": report, "today": today, "app": app, "all": everything}
 
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):

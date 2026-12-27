@@ -1,0 +1,455 @@
+{
+  "passed": true,
+  "equity_gap_rupees": 1.1641532182693481e-10,
+  "trade_log": [
+    {
+      "check": "Final equity rebuilt from the trade log is within 1 rupee",
+      "status": "pass"
+    },
+    {
+      "check": "Every entry is at the next session's open plus slippage",
+      "status": "pass"
+    },
+    {
+      "check": "Every stop sale is at or below the stop",
+      "status": "pass"
+    },
+    {
+      "check": "The price really touched the stop on every stop sale",
+      "status": "pass"
+    },
+    {
+      "check": "Cash is never negative",
+      "status": "pass"
+    },
+    {
+      "check": "Never more than the maximum number of stocks",
+      "status": "pass"
+    },
+    {
+      "check": "No position above the weight limit at entry",
+      "status": "pass"
+    },
+    {
+      "check": "No planned loss above the risk limit",
+      "status": "pass"
+    }
+  ],
+  "data": [
+    {
+      "check": "File fingerprints match the manifest",
+      "status": "pass",
+      "detail": "16 files"
+    },
+    {
+      "check": "NSE delivery file exists for every day",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "Repairs to Yahoo prices (corrections.csv)",
+      "status": "look",
+      "detail": "5 found: 2008-11-27 drop 10 stocks; 2009-04-30 drop 10 stocks; 2009-10-13 drop 10 stocks; 2014-04-24 drop 10 stocks; 2014-10-15 drop 10 stocks"
+    },
+    {
+      "check": "RELIANCE: dates in order, no repeats",
+      "status": "pass",
+      "detail": "1963 rows, 2008-01-01 to 2015-12-31"
+    },
+    {
+      "check": "RELIANCE: no missing trading days",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "RELIANCE: high and low fit open and close",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "HDFCBANK: dates in order, no repeats",
+      "status": "pass",
+      "detail": "1963 rows, 2008-01-01 to 2015-12-31"
+    },
+    {
+      "check": "HDFCBANK: no missing trading days",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "HDFCBANK: high and low fit open and close",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "ICICIBANK: dates in order, no repeats",
+      "status": "pass",
+      "detail": "1963 rows, 2008-01-01 to 2015-12-31"
+    },
+    {
+      "check": "ICICIBANK: no missing trading days",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "ICICIBANK: high and low fit open and close",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "SBIN: dates in order, no repeats",
+      "status": "pass",
+      "detail": "1963 rows, 2008-01-01 to 2015-12-31"
+    },
+    {
+      "check": "SBIN: no missing trading days",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "SBIN: high and low fit open and close",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "INFY: dates in order, no repeats",
+      "status": "pass",
+      "detail": "1963 rows, 2008-01-01 to 2015-12-31"
+    },
+    {
+      "check": "INFY: no missing trading days",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "INFY: high and low fit open and close",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "TCS: dates in order, no repeats",
+      "status": "pass",
+      "detail": "1963 rows, 2008-01-01 to 2015-12-31"
+    },
+    {
+      "check": "TCS: no missing trading days",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "TCS: high and low fit open and close",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "ITC: dates in order, no repeats",
+      "status": "pass",
+      "detail": "1963 rows, 2008-01-01 to 2015-12-31"
+    },
+    {
+      "check": "ITC: no missing trading days",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "ITC: high and low fit open and close",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "HINDUNILVR: dates in order, no repeats",
+      "status": "pass",
+      "detail": "1963 rows, 2008-01-01 to 2015-12-31"
+    },
+    {
+      "check": "HINDUNILVR: no missing trading days",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "HINDUNILVR: high and low fit open and close",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "LT: dates in order, no repeats",
+      "status": "pass",
+      "detail": "1963 rows, 2008-01-01 to 2015-12-31"
+    },
+    {
+      "check": "LT: no missing trading days",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "LT: high and low fit open and close",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "BHARTIARTL: dates in order, no repeats",
+      "status": "pass",
+      "detail": "1963 rows, 2008-01-01 to 2015-12-31"
+    },
+    {
+      "check": "BHARTIARTL: no missing trading days",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "BHARTIARTL: high and low fit open and close",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "nifty: dates in order, no repeats",
+      "status": "pass",
+      "detail": "1951 rows, 2008-01-01 to 2015-12-31"
+    },
+    {
+      "check": "nifty: no missing trading days",
+      "status": "look",
+      "detail": "12 found: 2011-05-31; 2011-07-14; 2011-11-24; 2011-12-26; 2012-01-02; 2012-05-21; 2012-08-28; 2013-01-01; 2014-01-01; 2014-02-17; 2015-01-01; 2015-04-15"
+    },
+    {
+      "check": "nifty: high and low fit open and close",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "vix: dates in order, no repeats",
+      "status": "pass",
+      "detail": "1917 rows, 2008-03-03 to 2015-12-31"
+    },
+    {
+      "check": "vix: no missing trading days",
+      "status": "look",
+      "detail": "46 found: 2008-01-01; 2008-01-02; 2008-01-03; 2008-01-04; 2008-01-07; 2008-01-08; 2008-01-09; 2008-01-10; 2008-01-11; 2008-01-14; 2008-01-15; 2008-01-16; 2008-01-17; 2008-01-18; 2008-01-21"
+    },
+    {
+      "check": "vix: high and low fit open and close",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "sp500: dates in order, no repeats",
+      "status": "pass",
+      "detail": "2015 rows, 2008-01-02 to 2015-12-31"
+    },
+    {
+      "check": "sp500: high and low fit open and close",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "RELIANCE: volume above zero",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "RELIANCE: one-day moves above 15%",
+      "status": "look",
+      "detail": "2 found: 2008-10-24 -16.3%; 2009-05-18 +21.4%"
+    },
+    {
+      "check": "RELIANCE: delivery percent between 0 and 100 and adds up",
+      "status": "pass",
+      "detail": "median 53.5%"
+    },
+    {
+      "check": "RELIANCE: delivery number for every day",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "HDFCBANK: volume above zero",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "HDFCBANK: one-day moves above 15%",
+      "status": "look",
+      "detail": "1 found: 2009-05-18 +16.3%"
+    },
+    {
+      "check": "HDFCBANK: delivery percent between 0 and 100 and adds up",
+      "status": "pass",
+      "detail": "median 60.8%"
+    },
+    {
+      "check": "HDFCBANK: delivery number for every day",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "ICICIBANK: volume above zero",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "ICICIBANK: one-day moves above 15%",
+      "status": "look",
+      "detail": "4 found: 2008-10-10 -19.9%; 2008-10-13 +16.9%; 2008-10-31 +15.5%; 2009-05-18 +23.0%"
+    },
+    {
+      "check": "ICICIBANK: delivery percent between 0 and 100 and adds up",
+      "status": "pass",
+      "detail": "median 49.5%"
+    },
+    {
+      "check": "ICICIBANK: delivery number for every day",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "SBIN: volume above zero",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "SBIN: one-day moves above 15%",
+      "status": "look",
+      "detail": "1 found: 2009-05-18 +20.0%"
+    },
+    {
+      "check": "SBIN: delivery percent between 0 and 100 and adds up",
+      "status": "pass",
+      "detail": "median 32.7%"
+    },
+    {
+      "check": "SBIN: delivery number for every day",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "INFY: volume above zero",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "INFY: one-day moves above 15%",
+      "status": "look",
+      "detail": "2 found: 2013-01-11 +16.8%; 2013-04-12 -21.3%"
+    },
+    {
+      "check": "INFY: delivery percent between 0 and 100 and adds up",
+      "status": "pass",
+      "detail": "median 63.0%"
+    },
+    {
+      "check": "INFY: delivery number for every day",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "TCS: volume above zero",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "TCS: one-day moves above 15%",
+      "status": "look",
+      "detail": "2 found: 2009-05-18 +15.5%; 2009-07-20 +15.3%"
+    },
+    {
+      "check": "TCS: delivery percent between 0 and 100 and adds up",
+      "status": "pass",
+      "detail": "median 58.9%"
+    },
+    {
+      "check": "TCS: delivery number for every day",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "ITC: volume above zero",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "ITC: one-day moves above 15%",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "ITC: delivery percent between 0 and 100 and adds up",
+      "status": "pass",
+      "detail": "median 66.9%"
+    },
+    {
+      "check": "ITC: delivery number for every day",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "HINDUNILVR: volume above zero",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "HINDUNILVR: one-day moves above 15%",
+      "status": "look",
+      "detail": "1 found: 2013-04-30 +17.4%"
+    },
+    {
+      "check": "HINDUNILVR: delivery percent between 0 and 100 and adds up",
+      "status": "pass",
+      "detail": "median 65.5%"
+    },
+    {
+      "check": "HINDUNILVR: delivery number for every day",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "LT: volume above zero",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "LT: one-day moves above 15%",
+      "status": "look",
+      "detail": "1 found: 2009-05-18 +24.5%"
+    },
+    {
+      "check": "LT: delivery percent between 0 and 100 and adds up",
+      "status": "pass",
+      "detail": "median 48.1%"
+    },
+    {
+      "check": "LT: delivery number for every day",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "BHARTIARTL: volume above zero",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "BHARTIARTL: one-day moves above 15%",
+      "status": "look",
+      "detail": "1 found: 2009-05-18 +25.4%"
+    },
+    {
+      "check": "BHARTIARTL: delivery percent between 0 and 100 and adds up",
+      "status": "pass",
+      "detail": "median 58.8%"
+    },
+    {
+      "check": "BHARTIARTL: delivery number for every day",
+      "status": "look",
+      "detail": "5 found: 2009-07-24; 2009-07-27; 2009-07-28; 2009-07-29; 2009-07-30"
+    },
+    {
+      "check": "vix: between 5 and 100",
+      "status": "pass",
+      "detail": "lowest 11.6, highest 85.1"
+    },
+    {
+      "check": "Wikipedia: every page has a number every day",
+      "status": "pass",
+      "detail": "184 days"
+    }
+  ]
+}

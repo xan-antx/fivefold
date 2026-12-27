@@ -4,7 +4,118 @@ This file is written by `python run.py report` from the files in `results/`. Not
 
 A **backtest** replays the rules on old prices. **Drawdown** is the fall from the highest point so far. **Calmar** is the yearly return divided by the maximum drawdown. Each period starts with ₹10,00,000.
 
-# Part 1: V2
+# Part 1: V3, a steadier rule for the original ten stocks
+
+V3 is candidate S4 in `V3_PLAN.md`. The plan was committed before any run. It was designed on 2016-2023, and 2024-2026 was already known. Its real tests are 2010-2015, below, and the forward test in `forward/`.
+
+## The test on 2010-2015: years before the design, run once
+
+The plan was committed before the data was downloaded (`OLD_YEARS_PLAN.md`). No rule was changed. Crowd Panic could not vote, because Wikipedia data starts later. The ten stocks were chosen today, so all results here are flattered, also those of holding.
+
+| What | Total return | Yearly return | Maximum drawdown | Calmar | Return with interest | Drawdown with interest | Calmar with interest |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Fivefold | +3.1% | +0.5% | -20.4% | 0.02 | +27.7% | -11.4% | 0.36 |
+| same stocks, held | +115.3% | +13.7% | -17.2% | 0.79 | +115.3% | -17.2% | 0.80 |
+| same stocks, same cash share | +56.8% | +7.8% | -9.6% | 0.81 | +80.1% | -7.5% | 1.38 |
+| Nifty 50 | +52.8% | +7.3% | -27.9% | 0.26 | +52.8% | -27.9% | 0.26 |
+
+214 trades, win rate 33%, 49% invested on average, costs ₹70,306, 3 pauses. Months at +1.5% or more: 18 of 72. Years at +18% or more: 0 of 6. Trades that lost more than 1%: 8.
+
+| Year | V3 | Same stocks, held | Same stocks, same cash share | Nifty 50 |
+| --- | --- | --- | --- | --- |
+| 2010 | +12.1% | +27.6% | +13.6% | +18.0% |
+| 2011 | -8.0% | -13.3% | -7.3% | -24.6% |
+| 2012 | -0.3% | +31.1% | +16.1% | +27.7% |
+| 2013 | -7.8% | +15.2% | +8.9% | +6.8% |
+| 2014 | +17.2% | +30.6% | +18.9% | +31.4% |
+| 2015 | -7.2% | -1.4% | -0.9% | -4.1% |
+
+Share of 1,000 random strategies beaten: 0.1% on Calmar, 0.2% on return, 0.2% on drawdown.
+
+| Condition written down first | Met? |
+| --- | --- |
+| Better Calmar than the same stocks with the same cash share | no |
+| Better Calmar than 95% of random strategies | no |
+
+**V3 is not supported by this test.** Trade-log checks: passed. Run at 2026-12-28T01:25:59+05:30 on commit `2f8c833fda`.
+
+## How much does the result depend on the weekday of the decision?
+
+The same rules, decided on each of the five weekdays. A big swing means that luck decides a lot.
+
+| Version | Period | Middle return | Middle Calmar | Worst weekday | Best weekday | Swing | Trades | Costs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S1 | 2016-2021 | +41.0% | 0.72 | +38.6% | +62.9% | 24.3 points | 154 | ₹66,283 |
+| S2 | 2016-2021 | +45.5% | 0.83 | +40.2% | +50.1% | 9.8 points | 207 | ₹75,483 |
+| S3 | 2016-2021 | +60.0% | 0.87 | +51.2% | +62.6% | 11.3 points | 199 | ₹74,892 |
+| S4 | 2016-2021 | +64.4% | 1.04 | +62.6% | +68.1% | 5.5 points | 202 | ₹76,221 |
+| V2 | 2016-2021 | +30.7% | 0.55 | +26.3% | +45.6% | 19.3 points | 315 | ₹136,497 |
+| S1 | 2022-2023 | +9.6% | 0.57 | +6.4% | +11.0% | 4.6 points | 64 | ₹26,331 |
+| S2 | 2022-2023 | +6.4% | 0.30 | +3.6% | +7.1% | 3.5 points | 92 | ₹30,180 |
+| S3 | 2022-2023 | +8.7% | 0.42 | +6.9% | +10.4% | 3.4 points | 88 | ₹28,004 |
+| S4 | 2022-2023 | +5.7% | 0.25 | -0.1% | +8.8% | 8.9 points | 90 | ₹29,216 |
+| V2 | 2022-2023 | +3.2% | 0.20 | -2.7% | +5.4% | 8.1 points | 127 | ₹56,935 |
+| S4 | 2024-2026, already seen | -2.9% | -0.07 | -3.1% | +2.3% | 5.4 points | 94 | ₹30,618 |
+| V2 | 2024-2026, already seen | +1.8% | 0.07 | -1.2% | +9.8% | 11.0 points | 124 | ₹52,249 |
+
+Picked: **S4**. Checks passed against V2: 8 of 8.
+
+## The frozen V3, decided on Fridays
+
+### 2016-2021, used to choose
+
+| What | Total return | Yearly return | Maximum drawdown | Calmar | Return with interest | Drawdown with interest | Calmar with interest |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Fivefold | +64.5% | +8.6% | -8.3% | 1.04 | +81.0% | -7.3% | 1.43 |
+| same stocks, held | +195.1% | +19.8% | -34.1% | 0.58 | +195.1% | -34.1% | 0.58 |
+| same stocks, same cash share | +108.1% | +13.0% | -24.3% | 0.53 | +121.9% | -22.6% | 0.63 |
+| Nifty 50 | +119.0% | +14.0% | -38.4% | 0.36 | +119.0% | -38.4% | 0.36 |
+
+### 2022-2023, used to accept
+
+| What | Total return | Yearly return | Maximum drawdown | Calmar | Return with interest | Drawdown with interest | Calmar with interest |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Fivefold | +8.8% | +4.3% | -9.3% | 0.47 | +12.7% | -9.2% | 0.68 |
+| same stocks, held | +39.3% | +18.2% | -12.7% | 1.43 | +39.4% | -12.7% | 1.43 |
+| same stocks, same cash share | +23.4% | +11.2% | -7.7% | 1.44 | +27.4% | -7.6% | 1.71 |
+| Nifty 50 | +25.0% | +11.9% | -16.5% | 0.72 | +25.0% | -16.5% | 0.72 |
+
+### 2024-2026, already seen, not a test
+
+| What | Total return | Yearly return | Maximum drawdown | Calmar | Return with interest | Drawdown with interest | Calmar with interest |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Fivefold | -1.1% | -0.4% | -10.9% | -0.03 | +8.0% | -9.4% | 0.28 |
+| same stocks, held | +17.3% | +5.5% | -18.8% | 0.29 | +17.4% | -18.8% | 0.30 |
+| same stocks, same cash share | +7.2% | +2.3% | -8.9% | 0.26 | +16.4% | -6.6% | 0.79 |
+| Nifty 50 | +16.4% | +5.2% | -15.8% | 0.33 | +16.4% | -15.8% | 0.33 |
+
+## V3 proofs
+
+Leak test: **passed**. Trade-log checks: **passed**. The luck test for V3 is in the V2 part below, with the others.
+
+| Case, 2016-2023 | Total return | Calmar |
+| --- | --- | --- |
+| without nothing | +79.5% | 0.82 |
+| without trend | +63.2% | 1.18 |
+| without delivery | +79.6% | 0.85 |
+| without fear | +97.9% | 0.96 |
+| without panic | +78.9% | 0.82 |
+| costs x1 | +79.5% | 0.82 |
+| costs x2 | +64.1% | 0.65 |
+| costs x3 | +49.9% | 0.45 |
+| signals acted on one day late | +75.1% | 0.75 |
+
+## A rough range for the next 12 months
+
+Past days from 2016-2026 were redrawn in blocks of 20, 5,000 times. It assumes the future behaves like the past, and most of those years were used to choose V3, so it is probably too hopeful. It is not a forecast.
+
+| What | Bad year, 1 in 10 | Middle year | Good year, 1 in 10 | Chance of a loss | Bad largest fall, 1 in 10 |
+| --- | --- | --- | --- | --- | --- |
+| Fivefold | -5.0% | +5.6% | +17.2% | 25% | -11.3% |
+| same stocks, held | -4.7% | +17.5% | +41.2% | 15% | -22.9% |
+| Nifty 50 | -9.2% | +13.5% | +35.9% | 22% | -24.6% |
+
+# Part 2: V2
 
 **Open statement.** V1's result for 2024-2026 was already known when V2 was designed. No 2024-2026 number was used to choose V2. The rules for choosing were committed before any V2 version was run (`V2_PLAN.md`).
 
@@ -117,6 +228,11 @@ Luck test: the share of 1,000 random strategies that did worse than ours. We ask
 | V2 | original ten | 2022-2023 | 23.5% | 22.0% | 37.4% |
 | V2 | ten new stocks | 2024-2026 | 12.9% | 13.6% | 44.3% |
 | V2 | original ten | 2024-2026, second look | 92.4% | 93.5% | 83.1% |
+| V3 | original ten | 2016-2023 | 93.7% | 13.1% | 99.6% |
+| V3 | original ten | 2016-2021 | 97.0% | 23.9% | 99.9% |
+| V3 | original ten | 2022-2023 | 14.3% | 13.8% | 24.8% |
+| V3 | original ten | 2024-2026, already seen | 21.3% | 23.5% | 63.0% |
+| V3 | original ten | 2010-2015, before the design | 0.1% | 0.2% | 0.2% |
 
 Factor removal, 2016-2023:
 
@@ -193,7 +309,7 @@ How the 4 x ATR stop was chosen: these cases were written down first and run on 
 | 2: stop 4 x ATR instead of 2 | +22.3% | -9.6% | 0.36 | 372 |
 | 3: wait 20 sessions after a stop-out instead of 5 | +8.3% | -14.0% | 0.10 | 345 |
 
-# Part 2: V1
+# Part 3: V1
 
 ## Results against both comparisons
 

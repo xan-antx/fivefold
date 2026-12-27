@@ -1,6 +1,34 @@
 V2 COMPLETE
 
+V3 COMPLETE (28 December 2026, branch `v3`, only the original ten stocks)
+
+V4 AND X-RAY COMPLETE (28 December 2026, branch `v4`)
+
+| V4 step | State |
+| --- | --- |
+| Compare V1, V2, V3 on 2010-2026 and find the causes | `WHAT_TO_CHANGE.md` |
+| Rules and pass marks first | `V4_PLAN.md`, commit `a2c3912` |
+| First run | Better than V3, 4 of 9 checks passed. Not tuned afterwards |
+| X-ray | `reports/xray/`, one file per stock |
+| Forward test | `forward/v4/`, first prediction written before the open of 28 December 2026 |
+
+V4 decisions: one design only. On the first day all ten are bought, so V4 starts together with holding. A stock whose level broke is whole again after a weekly close above that level.
+
 # Progress
+
+| V3 step | State |
+| --- | --- |
+| Measure V2's swing | Done. The weekday of the decision alone moves 2016-2021 from +26.3% to +45.6% |
+| Rules first | `V3_PLAN.md`, commit `456a25d` |
+| Choice | S4 picked, passed all 8 checks |
+| Freeze | Commit `2d19b97`, before running it on 2024-2026 |
+| 2024-2026, already seen | **V3 lost 1.1%** |
+| Forward test | First prediction written before the open of 28 December 2026. Run `python run.py forward` each evening after 7 PM |
+| 2010-2015, years before the design | Plan first (`61478f8`), then one run. **V3 made +3.1%, holding made +115.3%. Not supported** |
+
+V3 was not changed after any of these results. Ideas that were not tried: removing Crowd Panic, because the rules stay frozen, and using today's news as a vote, because there is no record of what was known on each past date.
+
+# Version 2
 
 Finished on 28 December 2026, on branch `v2`. V1 is protected by the tag `v1-final`.
 

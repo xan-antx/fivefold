@@ -1,0 +1,26 @@
+{
+  "strategy": {
+    "bad year (1 in 10)": -0.04976068062806567,
+    "middle year": 0.055527614628463895,
+    "good year (1 in 10)": 0.17244665344463872,
+    "chance of a loss": 0.2492,
+    "middle largest fall": 0.0671456797035136,
+    "bad largest fall (1 in 10)": 0.11304730602572331
+  },
+  "buy_and_hold": {
+    "bad year (1 in 10)": -0.046964970301949675,
+    "middle year": 0.1745098278497298,
+    "good year (1 in 10)": 0.4119148589460606,
+    "chance of a loss": 0.1512,
+    "middle largest fall": 0.10263357460405192,
+    "bad largest fall (1 in 10)": 0.22926800372322786
+  },
+  "nifty": {
+    "bad year (1 in 10)": -0.09164456050146069,
+    "middle year": 0.13493791971738633,
+    "good year (1 in 10)": 0.35925935042825585,
+    "chance of a loss": 0.2152,
+    "middle largest fall": 0.11141194390734094,
+    "bad largest fall (1 in 10)": 0.24596484542989286
+  }
+}

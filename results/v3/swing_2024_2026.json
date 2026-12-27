@@ -1,0 +1,38 @@
+{
+  "S4": {
+    "unseen": {
+      "middle return": -0.029237797463681825,
+      "middle Calmar": -0.07287089346304136,
+      "worst weekday's return": -0.031144673257352817,
+      "worst weekday's Calmar": -0.08210362845666921,
+      "best weekday's return": 0.02254607677006537,
+      "swing between weekdays": 0.05369075002741819,
+      "worst drawdown": 0.1449903115944673,
+      "middle trades": 94.0,
+      "middle invested": 0.4172119965421938,
+      "middle costs": 30617.852272408505,
+      "leave one stock out, return": [
+        -0.04568366860064621,
+        0.005230550319822003
+      ]
+    }
+  },
+  "V2": {
+    "unseen": {
+      "middle return": 0.01783748243468719,
+      "middle Calmar": 0.06561665418819952,
+      "worst weekday's return": -0.01188163245960916,
+      "worst weekday's Calmar": -0.03653300087085907,
+      "best weekday's return": 0.09777707204621477,
+      "swing between weekdays": 0.10965870450582393,
+      "worst drawdown": 0.10961600801521132,
+      "middle trades": 124.0,
+      "middle invested": 0.3455463330389593,
+      "middle costs": 52248.692473794275,
+      "leave one stock out, return": [
+        -0.024860611493931373,
+        0.12743221953366612
+      ]
+    }
+  }
+}

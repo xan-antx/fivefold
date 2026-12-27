@@ -4,9 +4,21 @@ Fivefold gives one clear card for each of ten large NSE stocks: buy, hold, sell 
 
 It also tests that exact rule on ten years of old prices. **The honest result: the rule is not good enough to trade.** This is a learning project, not investment advice.
 
-There are two versions. **V1** decided every day. **V2** decides once a week, lets three factors choose the stock, and lets the other two set the size. V2 was designed using 2016-2023 only, but V1's 2024-2026 result was already known at that time.
+There are four versions. V4 is described below. **V1** decided every day. **V2** decides once a week, lets three factors choose the stock, and lets the other two set the size. **V3** is a steadier V2 for the original ten stocks: a place for each stock, a simpler trend vote, and stops that do not tighten. V2 and V3 were designed using 2016-2023 only, but earlier 2024-2026 results were already known at that time.
 
-## Results
+## New: V4 and the X-ray
+
+**V4** owns all ten stocks by default, and the factors only make each place bigger or smaller. The **X-ray** writes one file per stock: the answer, levels, a plan with "what proves it wrong", why it moved, today's news, and how similar weeks ended before. See [V4_REPORT.md](V4_REPORT.md).
+
+| After costs | V4 | V4 largest fall | Same ten, held | Held largest fall |
+| --- | --- | --- | --- | --- |
+| 2010-2015 | +44.7% | 16.7% | +115.3% | 17.2% |
+| 2016-2023 | +159.9% | 19.6% | +282.3% | 34.1% |
+| 2024-2026 | +9.9% | 12.7% | +17.3% | 18.8% |
+
+V4 was designed after studying all these years, so they do not prove it. It earns less than holding, and falls less.
+
+## Results of V1 to V3
 
 Each period starts with ₹10,00,000. All trading costs are included. Idle cash earns nothing in this table.
 
@@ -15,9 +27,20 @@ Each period starts with ₹10,00,000. All trading costs are included. Idle cash 
 | **V2 on ten new stocks: the main test, run once** | **-2.0%** | **-9.4%** | **-0.07** |
 | Those ten stocks, held | +26.1% | -16.9% | 0.48 |
 | V2 on the original ten: a second look, not unseen | +9.8% | -9.3% | 0.34 |
+| V3 on the original ten: already seen period, not a test | -1.1% | -10.9% | -0.03 |
 | V1 on the original ten: unseen, run once | +4.9% | -9.6% | 0.17 |
 | Original ten stocks, held | +17.3% | -18.8% | 0.29 |
 | Nifty 50 | +16.4% | -15.8% | 0.33 |
+
+V2's +9.8% needed luck: with the decision on another weekday, the middle result is +1.8%. The test that continues is the future, in `forward/`.
+
+**V3 was also run once on 2010-2015, years before its design. It failed:**
+
+| January 2010 to December 2015 | Total return | Maximum drawdown | Calmar |
+| --- | --- | --- | --- |
+| **V3 on the original ten** | **+3.1%** | **-20.4%** | **0.02** |
+| Same ten stocks, held | +115.3% | -17.2% | 0.79 |
+| Nifty 50 | +52.8% | -27.9% | 0.26 |
 
 *Maximum drawdown* is the largest fall from a peak. *Calmar* is yearly return divided by maximum drawdown. Everything else, with and without interest on idle cash, is in [BACKTEST_REPORT.md](BACKTEST_REPORT.md), and as CSV and JSON files in [reports/](reports/README.md).
 
@@ -59,8 +82,15 @@ python3 -m venv .venv
 | `python run.py v2-pull` | Downloads the ten new stocks again (about 4 minutes) |
 | `python run.py v2-final` | The fresh V2 test. It has been run and refuses to run again |
 | `python run.py final` | The unseen V1 test. It has been run and refuses to run again |
+| `python run.py v3` | Compares V2 with four steadier candidates |
+| `python run.py v3-check` | Runs the frozen V3 on all past periods, and its proofs |
+| `python run.py old-pull` | Downloads 2008-2015 again (about 4 minutes) |
+| `python run.py old-final` | V3 on 2010-2015. It has been run and refuses to run again |
+| `python run.py v4` | V4 on all years, with its checks and proofs (about 40 seconds) |
+| `python run.py xray` | Fresh X-ray files for the ten stocks, and a dated V4 prediction |
+| `python run.py forward` | Writes dated predictions for the next open and scores the forward test |
 | `python run.py report` | Writes `BACKTEST_REPORT.md` and `reports/` |
-| `python run.py today` | Downloads fresh data to `data/live` and prints the latest V2 cards |
+| `python run.py today` | Downloads fresh data to `data/live` and prints the latest V3 cards |
 | `python run.py app` | Starts the website at http://localhost:8600 |
 | `python run.py all` | check, test, both versions' backtests and proofs, report |
 
@@ -100,7 +130,7 @@ The V1 settings are in `config.yaml`, with a frozen copy in `config_frozen.yaml`
 | `design-system/` | Colours, type and layout rules of the website |
 | `tests/` | Automatic tests with hand-worked numbers |
 | `data/raw/` | Saved data, with sources and SHA-256 in `manifest.json` and our repairs in `corrections.csv` |
-| `data/fresh/` | The same for the ten new stocks |
+| `data/fresh/`, `data/old/` | The same for the ten new stocks, and for 2008-2015 |
 | `data/rates/`, `data/calendar/` | RBI repo rate history with its source, and the last trading day of each week |
 | `results/` | Every number used in the reports. V2 is in `results/v2/` |
 | `reports/` | All V1 and V2 results as plain CSV and JSON files |

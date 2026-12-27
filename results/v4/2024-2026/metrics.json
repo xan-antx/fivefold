@@ -1,0 +1,111 @@
+{
+  "period": [
+    "2024-01-01",
+    "2026-12-24"
+  ],
+  "comparisons": {
+    "strategy": {
+      "without_interest": {
+        "final_equity": 1099327.017408088,
+        "total_return": 0.09932701740808803,
+        "yearly_return": 0.0323016424870084,
+        "max_drawdown": 0.12721186668151785,
+        "calmar": 0.25392004165678506
+      },
+      "with_interest": {
+        "final_equity": 1153936.5567977985,
+        "total_return": 0.15393655679779839,
+        "yearly_return": 0.04924028001401526,
+        "max_drawdown": 0.10523828205703312,
+        "calmar": 0.4678932328763201
+      }
+    },
+    "buy_and_hold": {
+      "without_interest": {
+        "final_equity": 1172549.4427671572,
+        "total_return": 0.17254944276715722,
+        "yearly_return": 0.05489167675409834,
+        "max_drawdown": 0.18835023433784748,
+        "calmar": 0.29143407730323323
+      },
+      "with_interest": {
+        "final_equity": 1174330.816993552,
+        "total_return": 0.17433081699355202,
+        "yearly_return": 0.055429419024024096,
+        "max_drawdown": 0.18783298082112843,
+        "calmar": 0.29509950159822573
+      }
+    },
+    "same_exposure": {
+      "without_interest": {
+        "final_equity": 1115198.7313068032,
+        "total_return": 0.11519873130680325,
+        "yearly_return": 0.03728123542419759,
+        "max_drawdown": 0.13499071613293812,
+        "calmar": 0.2761762919124248
+      },
+      "with_interest": {
+        "final_equity": 1168399.0398581198,
+        "total_return": 0.16839903985811988,
+        "yearly_return": 0.05363668872458516,
+        "max_drawdown": 0.1204995649702828,
+        "calmar": 0.445119355723922
+      }
+    },
+    "nifty": {
+      "without_interest": {
+        "final_equity": 1163507.5141524088,
+        "total_return": 0.16350751415240872,
+        "yearly_return": 0.052153794239185425,
+        "max_drawdown": 0.15766678303740744,
+        "calmar": 0.3307849201617287
+      },
+      "with_interest": {
+        "final_equity": 1163507.5141524088,
+        "total_return": 0.16350751415240872,
+        "yearly_return": 0.052153794239185425,
+        "max_drawdown": 0.15766678303740744,
+        "calmar": 0.3307849201617287
+      }
+    }
+  },
+  "checks": {
+    "earns at least 80% of holding": false,
+    "smaller largest fall than holding": true,
+    "better Calmar than the same cash share": false
+  },
+  "average_invested": 0.6676273736928574,
+  "fills": 515,
+  "fees": 26363.10834516448,
+  "slippage": 6379.857453388751,
+  "levels_broken": 78,
+  "targets": {
+    "months": 36,
+    "months_target_hit": 12,
+    "months_positive": 21,
+    "months_below_loss_limit": 3,
+    "worst_month": -0.06312666668280698,
+    "best_month": 0.0749229543581782,
+    "years": 3,
+    "years_target_hit": 0
+  },
+  "years": {
+    "2024": {
+      "strategy": 0.10160811081077381,
+      "buy_and_hold": 0.14380853157330953,
+      "nifty": 0.0882305246171371
+    },
+    "2025": {
+      "strategy": 0.051142345500019504,
+      "buy_and_hold": 0.09039360822342135,
+      "nifty": 0.10508859224965028
+    },
+    "2026": {
+      "strategy": -0.05062400902801856,
+      "buy_and_hold": -0.05985565955619143,
+      "nifty": -0.03249951133752982
+    }
+  },
+  "worst_gap_to_rebuilt_equity_rupees": 9.313225746154785e-10,
+  "lowest_cash": 2695.2639587565063
+}
