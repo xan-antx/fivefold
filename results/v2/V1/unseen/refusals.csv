@@ -1,0 +1,474 @@
+date,stock,reason
+2024-01-15,TCS,waiting after a stop-out
+2024-01-16,TCS,waiting after a stop-out
+2024-01-23,LT,waiting after a stop-out
+2024-01-29,LT,waiting after a stop-out
+2024-01-30,LT,waiting after a stop-out
+2024-01-31,INFY,waiting after a stop-out
+2024-03-07,RELIANCE,waiting after a stop-out
+2024-03-11,SBIN,waiting after a stop-out
+2024-03-11,RELIANCE,waiting after a stop-out
+2024-03-12,RELIANCE,waiting after a stop-out
+2024-03-12,SBIN,waiting after a stop-out
+2024-03-12,ICICIBANK,waiting after a stop-out
+2024-03-13,BHARTIARTL,waiting after a stop-out
+2024-03-13,LT,waiting after a stop-out
+2024-03-13,RELIANCE,waiting after a stop-out
+2024-03-14,BHARTIARTL,waiting after a stop-out
+2024-03-14,LT,waiting after a stop-out
+2024-03-14,TCS,waiting after a stop-out
+2024-03-14,RELIANCE,waiting after a stop-out
+2024-03-14,ICICIBANK,waiting after a stop-out
+2024-03-15,BHARTIARTL,waiting after a stop-out
+2024-03-15,TCS,waiting after a stop-out
+2024-03-15,LT,waiting after a stop-out
+2024-03-18,BHARTIARTL,waiting after a stop-out
+2024-03-18,TCS,waiting after a stop-out
+2024-03-18,LT,waiting after a stop-out
+2024-03-19,BHARTIARTL,waiting after a stop-out
+2024-03-20,TCS,waiting after a stop-out
+2024-03-26,BHARTIARTL,waiting after a stop-out
+2024-03-27,BHARTIARTL,waiting after a stop-out
+2024-03-27,SBIN,waiting after a stop-out
+2024-03-28,BHARTIARTL,waiting after a stop-out
+2024-03-28,SBIN,waiting after a stop-out
+2024-04-01,BHARTIARTL,waiting after a stop-out
+2024-04-01,SBIN,waiting after a stop-out
+2024-04-02,SBIN,waiting after a stop-out
+2024-04-02,BHARTIARTL,waiting after a stop-out
+2024-04-03,SBIN,waiting after a stop-out
+2024-04-04,RELIANCE,waiting after a stop-out
+2024-04-05,RELIANCE,waiting after a stop-out
+2024-04-08,RELIANCE,waiting after a stop-out
+2024-04-09,RELIANCE,waiting after a stop-out
+2024-04-10,RELIANCE,waiting after a stop-out
+2024-05-02,BHARTIARTL,waiting after a stop-out
+2024-05-02,ICICIBANK,waiting after a stop-out
+2024-05-03,BHARTIARTL,waiting after a stop-out
+2024-05-03,ICICIBANK,waiting after a stop-out
+2024-05-06,SBIN,waiting after a stop-out
+2024-05-06,BHARTIARTL,waiting after a stop-out
+2024-05-06,ICICIBANK,waiting after a stop-out
+2024-05-07,ICICIBANK,waiting after a stop-out
+2024-06-10,SBIN,waiting after a stop-out
+2024-06-10,BHARTIARTL,waiting after a stop-out
+2024-06-10,RELIANCE,waiting after a stop-out
+2024-06-13,TCS,already holding the maximum number of stocks
+2024-06-14,TCS,already holding the maximum number of stocks
+2024-06-19,BHARTIARTL,waiting after a stop-out
+2024-06-20,RELIANCE,waiting after a stop-out
+2024-06-20,BHARTIARTL,waiting after a stop-out
+2024-06-20,LT,waiting after a stop-out
+2024-06-21,RELIANCE,waiting after a stop-out
+2024-06-21,BHARTIARTL,waiting after a stop-out
+2024-06-24,SBIN,waiting after a stop-out
+2024-06-24,BHARTIARTL,waiting after a stop-out
+2024-06-24,RELIANCE,waiting after a stop-out
+2024-06-25,BHARTIARTL,waiting after a stop-out
+2024-06-25,SBIN,waiting after a stop-out
+2024-06-25,RELIANCE,waiting after a stop-out
+2024-06-26,SBIN,waiting after a stop-out
+2024-06-26,RELIANCE,waiting after a stop-out
+2024-06-27,SBIN,waiting after a stop-out
+2024-06-28,SBIN,waiting after a stop-out
+2024-07-02,BHARTIARTL,waiting after a stop-out
+2024-07-02,ICICIBANK,waiting after a stop-out
+2024-07-03,BHARTIARTL,waiting after a stop-out
+2024-07-03,ICICIBANK,waiting after a stop-out
+2024-07-04,BHARTIARTL,waiting after a stop-out
+2024-07-04,ICICIBANK,waiting after a stop-out
+2024-07-05,BHARTIARTL,waiting after a stop-out
+2024-07-05,ICICIBANK,waiting after a stop-out
+2024-07-08,BHARTIARTL,waiting after a stop-out
+2024-07-08,ICICIBANK,waiting after a stop-out
+2024-07-12,TCS,already holding the maximum number of stocks
+2024-07-15,TCS,already holding the maximum number of stocks
+2024-07-16,RELIANCE,waiting after a stop-out
+2024-07-18,RELIANCE,waiting after a stop-out
+2024-07-19,RELIANCE,waiting after a stop-out
+2024-07-22,SBIN,waiting after a stop-out
+2024-07-22,BHARTIARTL,waiting after a stop-out
+2024-07-23,SBIN,waiting after a stop-out
+2024-07-23,BHARTIARTL,waiting after a stop-out
+2024-07-23,ICICIBANK,waiting after a stop-out
+2024-07-24,BHARTIARTL,waiting after a stop-out
+2024-07-24,SBIN,waiting after a stop-out
+2024-07-24,ICICIBANK,waiting after a stop-out
+2024-07-25,BHARTIARTL,waiting after a stop-out
+2024-07-26,BHARTIARTL,waiting after a stop-out
+2024-07-29,ICICIBANK,waiting after a stop-out
+2024-07-30,ICICIBANK,already holding the maximum number of stocks
+2024-08-19,INFY,already holding the maximum number of stocks
+2024-08-19,TCS,already holding the maximum number of stocks
+2024-08-20,ICICIBANK,already holding the maximum number of stocks
+2024-08-20,INFY,already holding the maximum number of stocks
+2024-08-23,ICICIBANK,already holding the maximum number of stocks
+2024-08-26,ICICIBANK,already holding the maximum number of stocks
+2024-08-26,INFY,already holding the maximum number of stocks
+2024-08-26,TCS,already holding the maximum number of stocks
+2024-08-26,LT,already holding the maximum number of stocks
+2024-08-26,RELIANCE,already holding the maximum number of stocks
+2024-08-27,ICICIBANK,already holding the maximum number of stocks
+2024-08-27,INFY,already holding the maximum number of stocks
+2024-08-27,LT,already holding the maximum number of stocks
+2024-08-27,TCS,already holding the maximum number of stocks
+2024-08-27,RELIANCE,already holding the maximum number of stocks
+2024-08-28,ICICIBANK,already holding the maximum number of stocks
+2024-09-02,SBIN,already holding the maximum number of stocks
+2024-09-02,INFY,already holding the maximum number of stocks
+2024-09-02,TCS,already holding the maximum number of stocks
+2024-09-02,LT,already holding the maximum number of stocks
+2024-09-03,SBIN,already holding the maximum number of stocks
+2024-09-03,INFY,already holding the maximum number of stocks
+2024-09-03,TCS,already holding the maximum number of stocks
+2024-09-04,SBIN,already holding the maximum number of stocks
+2024-09-04,INFY,already holding the maximum number of stocks
+2024-09-04,TCS,already holding the maximum number of stocks
+2024-09-05,SBIN,already holding the maximum number of stocks
+2024-09-09,INFY,already holding the maximum number of stocks
+2024-09-10,INFY,already holding the maximum number of stocks
+2024-09-10,TCS,already holding the maximum number of stocks
+2024-09-11,INFY,already holding the maximum number of stocks
+2024-09-12,INFY,already holding the maximum number of stocks
+2024-09-16,ITC,waiting after a stop-out
+2024-09-16,HINDUNILVR,waiting after a stop-out
+2024-09-17,ITC,waiting after a stop-out
+2024-09-17,HINDUNILVR,waiting after a stop-out
+2024-09-18,HINDUNILVR,waiting after a stop-out
+2024-09-18,ITC,waiting after a stop-out
+2024-09-19,HINDUNILVR,waiting after a stop-out
+2024-09-19,ITC,waiting after a stop-out
+2024-09-20,HINDUNILVR,waiting after a stop-out
+2024-09-20,ITC,waiting after a stop-out
+2024-09-23,ICICIBANK,waiting after a stop-out
+2024-09-23,INFY,waiting after a stop-out
+2024-09-24,HINDUNILVR,waiting after a stop-out
+2024-09-24,INFY,waiting after a stop-out
+2024-09-25,HINDUNILVR,waiting after a stop-out
+2024-09-26,HINDUNILVR,waiting after a stop-out
+2024-09-27,HINDUNILVR,waiting after a stop-out
+2024-09-27,BHARTIARTL,waiting after a stop-out
+2024-09-27,HDFCBANK,waiting after a stop-out
+2024-09-27,ICICIBANK,waiting after a stop-out
+2024-09-30,ITC,waiting after a stop-out
+2024-09-30,HINDUNILVR,waiting after a stop-out
+2024-09-30,HDFCBANK,waiting after a stop-out
+2024-09-30,BHARTIARTL,waiting after a stop-out
+2024-10-01,ITC,waiting after a stop-out
+2024-10-01,BHARTIARTL,waiting after a stop-out
+2024-10-01,HDFCBANK,waiting after a stop-out
+2024-10-03,BHARTIARTL,waiting after a stop-out
+2024-10-03,ITC,waiting after a stop-out
+2024-10-04,BHARTIARTL,waiting after a stop-out
+2024-10-04,ITC,waiting after a stop-out
+2024-10-04,HDFCBANK,waiting after a stop-out
+2024-10-07,ITC,waiting after a stop-out
+2024-10-14,SBIN,already holding the maximum number of stocks
+2024-10-18,INFY,waiting after a stop-out
+2024-10-21,INFY,waiting after a stop-out
+2024-10-21,HDFCBANK,already holding the maximum number of stocks
+2024-10-22,INFY,waiting after a stop-out
+2024-10-23,INFY,waiting after a stop-out
+2024-10-23,HINDUNILVR,waiting after a stop-out
+2024-10-24,INFY,waiting after a stop-out
+2024-10-28,HINDUNILVR,waiting after a stop-out
+2024-10-29,HINDUNILVR,waiting after a stop-out
+2024-10-29,SBIN,already holding the maximum number of stocks
+2024-11-11,LT,already holding the maximum number of stocks
+2024-11-11,TCS,already holding the maximum number of stocks
+2024-11-11,SBIN,already holding the maximum number of stocks
+2024-11-12,LT,already holding the maximum number of stocks
+2024-11-12,TCS,already holding the maximum number of stocks
+2024-11-12,SBIN,already holding the maximum number of stocks
+2024-11-18,LT,already holding the maximum number of stocks
+2024-11-18,SBIN,already holding the maximum number of stocks
+2024-11-25,ITC,already holding the maximum number of stocks
+2024-11-25,LT,already holding the maximum number of stocks
+2024-11-26,ITC,already holding the maximum number of stocks
+2024-11-27,ITC,already holding the maximum number of stocks
+2024-11-29,ITC,already holding the maximum number of stocks
+2024-12-02,ITC,already holding the maximum number of stocks
+2024-12-03,LT,already holding the maximum number of stocks
+2024-12-06,BHARTIARTL,waiting after a stop-out
+2024-12-09,BHARTIARTL,waiting after a stop-out
+2024-12-09,SBIN,already holding the maximum number of stocks
+2024-12-10,SBIN,already holding the maximum number of stocks
+2024-12-11,BHARTIARTL,waiting after a stop-out
+2024-12-11,SBIN,already holding the maximum number of stocks
+2024-12-12,BHARTIARTL,waiting after a stop-out
+2024-12-12,LT,waiting after a stop-out
+2024-12-13,ICICIBANK,waiting after a stop-out
+2024-12-13,HDFCBANK,waiting after a stop-out
+2024-12-13,LT,waiting after a stop-out
+2024-12-16,ICICIBANK,waiting after a stop-out
+2024-12-16,HDFCBANK,waiting after a stop-out
+2024-12-16,LT,waiting after a stop-out
+2024-12-17,INFY,waiting after a stop-out
+2024-12-17,ICICIBANK,waiting after a stop-out
+2024-12-17,HDFCBANK,waiting after a stop-out
+2024-12-17,BHARTIARTL,waiting after a stop-out
+2024-12-17,TCS,waiting after a stop-out
+2024-12-17,LT,waiting after a stop-out
+2024-12-18,INFY,waiting after a stop-out
+2024-12-18,ICICIBANK,waiting after a stop-out
+2024-12-18,TCS,waiting after a stop-out
+2024-12-18,BHARTIARTL,waiting after a stop-out
+2024-12-19,INFY,waiting after a stop-out
+2024-12-20,INFY,waiting after a stop-out
+2024-12-23,INFY,waiting after a stop-out
+2024-12-23,ITC,waiting after a stop-out
+2024-12-23,BHARTIARTL,waiting after a stop-out
+2024-12-23,TCS,waiting after a stop-out
+2024-12-24,ITC,waiting after a stop-out
+2024-12-26,ITC,waiting after a stop-out
+2024-12-27,ITC,waiting after a stop-out
+2024-12-30,HDFCBANK,waiting after a stop-out
+2024-12-31,ICICIBANK,waiting after a stop-out
+2024-12-31,INFY,waiting after a stop-out
+2024-12-31,BHARTIARTL,waiting after a stop-out
+2024-12-31,TCS,waiting after a stop-out
+2024-12-31,HDFCBANK,waiting after a stop-out
+2025-01-01,ICICIBANK,waiting after a stop-out
+2025-01-01,INFY,waiting after a stop-out
+2025-01-01,BHARTIARTL,waiting after a stop-out
+2025-01-01,HDFCBANK,waiting after a stop-out
+2025-01-01,TCS,waiting after a stop-out
+2025-01-02,ICICIBANK,waiting after a stop-out
+2025-01-03,ICICIBANK,waiting after a stop-out
+2025-01-03,INFY,waiting after a stop-out
+2025-01-03,BHARTIARTL,waiting after a stop-out
+2025-01-03,TCS,waiting after a stop-out
+2025-01-06,BHARTIARTL,waiting after a stop-out
+2025-01-09,ITC,waiting after a stop-out
+2025-01-10,TCS,already holding the maximum number of stocks
+2025-01-13,TCS,already holding the maximum number of stocks
+2025-01-14,TCS,already holding the maximum number of stocks
+2025-03-21,LT,already holding the maximum number of stocks
+2025-03-25,ICICIBANK,waiting after a stop-out
+2025-03-26,ICICIBANK,waiting after a stop-out
+2025-03-26,SBIN,waiting after a stop-out
+2025-03-27,ICICIBANK,waiting after a stop-out
+2025-03-27,SBIN,waiting after a stop-out
+2025-03-28,BHARTIARTL,waiting after a stop-out
+2025-03-28,SBIN,waiting after a stop-out
+2025-03-28,ICICIBANK,waiting after a stop-out
+2025-04-01,ICICIBANK,waiting after a stop-out
+2025-04-01,HDFCBANK,waiting after a stop-out
+2025-04-01,BHARTIARTL,waiting after a stop-out
+2025-04-02,HDFCBANK,waiting after a stop-out
+2025-04-02,BHARTIARTL,waiting after a stop-out
+2025-04-02,SBIN,waiting after a stop-out
+2025-04-03,HDFCBANK,waiting after a stop-out
+2025-04-03,BHARTIARTL,waiting after a stop-out
+2025-04-04,HDFCBANK,waiting after a stop-out
+2025-04-04,BHARTIARTL,waiting after a stop-out
+2025-05-30,SBIN,already holding the maximum number of stocks
+2025-06-03,SBIN,already holding the maximum number of stocks
+2025-06-04,SBIN,already holding the maximum number of stocks
+2025-06-05,SBIN,already holding the maximum number of stocks
+2025-06-06,SBIN,already holding the maximum number of stocks
+2025-06-09,SBIN,already holding the maximum number of stocks
+2025-06-10,SBIN,already holding the maximum number of stocks
+2025-06-27,ICICIBANK,waiting after a stop-out
+2025-06-30,ICICIBANK,waiting after a stop-out
+2025-07-01,ICICIBANK,waiting after a stop-out
+2025-07-02,HDFCBANK,waiting after a stop-out
+2025-07-02,ICICIBANK,waiting after a stop-out
+2025-07-03,HDFCBANK,waiting after a stop-out
+2025-07-04,HDFCBANK,waiting after a stop-out
+2025-07-07,HDFCBANK,waiting after a stop-out
+2025-07-08,HDFCBANK,waiting after a stop-out
+2025-07-10,BHARTIARTL,waiting after a stop-out
+2025-07-11,BHARTIARTL,waiting after a stop-out
+2025-07-11,RELIANCE,waiting after a stop-out
+2025-07-14,BHARTIARTL,waiting after a stop-out
+2025-07-14,RELIANCE,waiting after a stop-out
+2025-07-15,BHARTIARTL,waiting after a stop-out
+2025-07-15,RELIANCE,waiting after a stop-out
+2025-07-16,RELIANCE,waiting after a stop-out
+2025-07-29,RELIANCE,already holding the maximum number of stocks
+2025-07-30,RELIANCE,already holding the maximum number of stocks
+2025-07-30,LT,already holding the maximum number of stocks
+2025-07-31,LT,already holding the maximum number of stocks
+2025-08-01,RELIANCE,already holding the maximum number of stocks
+2025-08-01,LT,already holding the maximum number of stocks
+2025-08-04,LT,already holding the maximum number of stocks
+2025-08-05,SBIN,waiting after a stop-out
+2025-08-05,LT,already holding the maximum number of stocks
+2025-08-06,LT,already holding the maximum number of stocks
+2025-08-07,LT,already holding the maximum number of stocks
+2025-08-08,LT,already holding the maximum number of stocks
+2025-08-11,SBIN,already holding the maximum number of stocks
+2025-08-11,LT,already holding the maximum number of stocks
+2025-08-12,LT,already holding the maximum number of stocks
+2025-08-12,SBIN,already holding the maximum number of stocks
+2025-08-13,LT,already holding the maximum number of stocks
+2025-08-13,SBIN,already holding the maximum number of stocks
+2025-08-14,SBIN,already holding the maximum number of stocks
+2025-08-14,LT,already holding the maximum number of stocks
+2025-08-18,SBIN,already holding the maximum number of stocks
+2025-08-18,LT,already holding the maximum number of stocks
+2025-08-19,SBIN,already holding the maximum number of stocks
+2025-08-19,LT,already holding the maximum number of stocks
+2025-08-20,SBIN,already holding the maximum number of stocks
+2025-08-21,SBIN,already holding the maximum number of stocks
+2025-08-21,LT,already holding the maximum number of stocks
+2025-08-22,SBIN,already holding the maximum number of stocks
+2025-08-25,SBIN,already holding the maximum number of stocks
+2025-08-25,LT,already holding the maximum number of stocks
+2025-08-26,SBIN,already holding the maximum number of stocks
+2025-08-28,HDFCBANK,waiting after a stop-out
+2025-08-28,ICICIBANK,waiting after a stop-out
+2025-08-29,ICICIBANK,waiting after a stop-out
+2025-08-29,HDFCBANK,waiting after a stop-out
+2025-09-01,ICICIBANK,waiting after a stop-out
+2025-09-01,HDFCBANK,waiting after a stop-out
+2025-09-02,ICICIBANK,waiting after a stop-out
+2025-09-03,ICICIBANK,waiting after a stop-out
+2025-09-04,ICICIBANK,already holding the maximum number of stocks
+2025-09-05,ICICIBANK,already holding the maximum number of stocks
+2025-09-09,ICICIBANK,already holding the maximum number of stocks
+2025-09-10,ICICIBANK,already holding the maximum number of stocks
+2025-09-11,ICICIBANK,already holding the maximum number of stocks
+2025-09-11,HDFCBANK,already holding the maximum number of stocks
+2025-09-12,ICICIBANK,already holding the maximum number of stocks
+2025-09-12,HDFCBANK,already holding the maximum number of stocks
+2025-09-15,HDFCBANK,already holding the maximum number of stocks
+2025-09-15,ICICIBANK,already holding the maximum number of stocks
+2025-09-16,ICICIBANK,already holding the maximum number of stocks
+2025-09-16,HDFCBANK,already holding the maximum number of stocks
+2025-09-17,ICICIBANK,already holding the maximum number of stocks
+2025-09-18,HINDUNILVR,waiting after a stop-out
+2025-09-19,HINDUNILVR,waiting after a stop-out
+2025-09-19,RELIANCE,waiting after a stop-out
+2025-09-19,ICICIBANK,waiting after a stop-out
+2025-09-22,HINDUNILVR,waiting after a stop-out
+2025-09-22,RELIANCE,waiting after a stop-out
+2025-09-22,LT,waiting after a stop-out
+2025-09-22,ICICIBANK,waiting after a stop-out
+2025-09-23,BHARTIARTL,waiting after a stop-out
+2025-09-23,SBIN,waiting after a stop-out
+2025-09-23,HINDUNILVR,waiting after a stop-out
+2025-09-23,LT,waiting after a stop-out
+2025-09-23,RELIANCE,waiting after a stop-out
+2025-09-24,BHARTIARTL,waiting after a stop-out
+2025-09-24,SBIN,waiting after a stop-out
+2025-09-24,HINDUNILVR,waiting after a stop-out
+2025-09-24,RELIANCE,waiting after a stop-out
+2025-09-24,LT,waiting after a stop-out
+2025-09-25,BHARTIARTL,waiting after a stop-out
+2025-09-25,SBIN,waiting after a stop-out
+2025-09-25,LT,waiting after a stop-out
+2025-09-26,SBIN,waiting after a stop-out
+2025-09-26,BHARTIARTL,waiting after a stop-out
+2025-09-26,LT,waiting after a stop-out
+2025-09-29,SBIN,waiting after a stop-out
+2025-09-29,BHARTIARTL,waiting after a stop-out
+2025-09-29,HINDUNILVR,waiting after a stop-out
+2025-09-30,HINDUNILVR,waiting after a stop-out
+2025-10-01,HINDUNILVR,waiting after a stop-out
+2025-10-01,LT,waiting after a stop-out
+2025-10-03,HINDUNILVR,waiting after a stop-out
+2025-10-03,LT,waiting after a stop-out
+2025-10-06,HINDUNILVR,waiting after a stop-out
+2025-10-06,LT,waiting after a stop-out
+2025-10-07,LT,waiting after a stop-out
+2025-10-08,LT,waiting after a stop-out
+2025-10-09,RELIANCE,already holding the maximum number of stocks
+2025-10-10,RELIANCE,already holding the maximum number of stocks
+2025-10-14,RELIANCE,already holding the maximum number of stocks
+2025-10-15,RELIANCE,already holding the maximum number of stocks
+2025-10-15,ICICIBANK,already holding the maximum number of stocks
+2025-10-16,RELIANCE,already holding the maximum number of stocks
+2025-10-16,ICICIBANK,already holding the maximum number of stocks
+2025-10-17,RELIANCE,already holding the maximum number of stocks
+2025-10-17,ICICIBANK,already holding the maximum number of stocks
+2025-10-20,RELIANCE,already holding the maximum number of stocks
+2025-10-21,RELIANCE,already holding the maximum number of stocks
+2025-10-24,BHARTIARTL,waiting after a stop-out
+2025-10-24,HINDUNILVR,waiting after a stop-out
+2025-10-24,HDFCBANK,waiting after a stop-out
+2025-10-27,BHARTIARTL,waiting after a stop-out
+2025-10-27,HINDUNILVR,waiting after a stop-out
+2025-10-27,HDFCBANK,waiting after a stop-out
+2025-10-28,BHARTIARTL,waiting after a stop-out
+2025-10-28,HINDUNILVR,waiting after a stop-out
+2025-10-28,HDFCBANK,waiting after a stop-out
+2025-10-29,BHARTIARTL,waiting after a stop-out
+2025-10-29,HDFCBANK,waiting after a stop-out
+2025-10-30,HDFCBANK,waiting after a stop-out
+2025-10-31,RELIANCE,waiting after a stop-out
+2025-11-03,RELIANCE,waiting after a stop-out
+2025-11-04,LT,waiting after a stop-out
+2025-11-06,LT,waiting after a stop-out
+2025-11-07,LT,waiting after a stop-out
+2025-11-10,LT,waiting after a stop-out
+2025-11-11,LT,waiting after a stop-out
+2025-11-14,BHARTIARTL,already holding the maximum number of stocks
+2025-11-17,BHARTIARTL,already holding the maximum number of stocks
+2025-11-17,ICICIBANK,already holding the maximum number of stocks
+2025-11-18,BHARTIARTL,already holding the maximum number of stocks
+2025-11-18,ICICIBANK,already holding the maximum number of stocks
+2025-11-19,BHARTIARTL,already holding the maximum number of stocks
+2025-11-19,ICICIBANK,already holding the maximum number of stocks
+2025-11-21,BHARTIARTL,already holding the maximum number of stocks
+2025-11-24,BHARTIARTL,already holding the maximum number of stocks
+2025-11-25,BHARTIARTL,already holding the maximum number of stocks
+2025-11-26,BHARTIARTL,already holding the maximum number of stocks
+2025-11-27,SBIN,waiting after a stop-out
+2025-11-27,HINDUNILVR,already holding the maximum number of stocks
+2025-11-28,SBIN,waiting after a stop-out
+2025-11-28,HINDUNILVR,already holding the maximum number of stocks
+2025-12-01,SBIN,waiting after a stop-out
+2025-12-02,SBIN,waiting after a stop-out
+2025-12-02,HDFCBANK,waiting after a stop-out
+2025-12-03,BHARTIARTL,waiting after a stop-out
+2025-12-03,HDFCBANK,waiting after a stop-out
+2025-12-04,BHARTIARTL,waiting after a stop-out
+2025-12-05,BHARTIARTL,waiting after a stop-out
+2025-12-05,LT,waiting after a stop-out
+2025-12-05,HDFCBANK,waiting after a stop-out
+2025-12-08,BHARTIARTL,waiting after a stop-out
+2025-12-08,LT,waiting after a stop-out
+2025-12-09,LT,waiting after a stop-out
+2025-12-09,BHARTIARTL,waiting after a stop-out
+2025-12-23,HDFCBANK,already holding the maximum number of stocks
+2025-12-24,HDFCBANK,already holding the maximum number of stocks
+2025-12-26,HDFCBANK,already holding the maximum number of stocks
+2026-01-01,HINDUNILVR,already holding the maximum number of stocks
+2026-01-01,HDFCBANK,already holding the maximum number of stocks
+2026-01-02,HINDUNILVR,already holding the maximum number of stocks
+2026-01-02,HDFCBANK,already holding the maximum number of stocks
+2026-01-12,LT,waiting after a stop-out
+2026-01-13,LT,waiting after a stop-out
+2026-01-14,LT,waiting after a stop-out
+2026-01-16,LT,waiting after a stop-out
+2026-01-19,LT,waiting after a stop-out
+2026-02-02,SBIN,waiting after a stop-out
+2026-02-03,SBIN,waiting after a stop-out
+2026-02-04,SBIN,waiting after a stop-out
+2026-02-06,SBIN,waiting after a stop-out
+2026-09-03,BHARTIARTL,waiting after a stop-out
+2026-09-15,ICICIBANK,waiting after a stop-out
+2026-09-18,LT,waiting after a stop-out
+2026-10-06,LT,waiting after a stop-out
+2026-11-09,BHARTIARTL,waiting after a stop-out
+2026-11-12,BHARTIARTL,waiting after a stop-out
+2026-11-13,BHARTIARTL,waiting after a stop-out
+2026-11-16,BHARTIARTL,waiting after a stop-out
+2026-11-26,ICICIBANK,waiting after a stop-out
+2026-11-26,SBIN,waiting after a stop-out
+2026-11-26,BHARTIARTL,waiting after a stop-out
+2026-11-27,ICICIBANK,waiting after a stop-out
+2026-11-27,SBIN,waiting after a stop-out
+2026-11-27,BHARTIARTL,waiting after a stop-out
+2026-11-30,BHARTIARTL,waiting after a stop-out
+2026-12-04,TCS,waiting after a stop-out
+2026-12-07,TCS,already holding the maximum number of stocks
+2026-12-08,TCS,already holding the maximum number of stocks
+2026-12-09,TCS,already holding the maximum number of stocks
+2026-12-10,TCS,already holding the maximum number of stocks
+2026-12-15,LT,already holding the maximum number of stocks
+2026-12-21,LT,already holding the maximum number of stocks
+2026-12-22,LT,already holding the maximum number of stocks
+2026-12-23,LT,already holding the maximum number of stocks
