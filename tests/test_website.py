@@ -97,3 +97,22 @@ def test_plain_words_and_no_false_promises():
     for word in (r"\bV[1-3]\b", r"[Pp]anic", r"[Rr]isk level", r"(?<!font-)\b[Ww]eight\b", r"VIX", r"guarantee", r"sure profit"):
         assert not re.search(word, text), word
     assert "Not investment advice" in text
+
+
+def brightness(color):
+    parts = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    parts = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in parts]
+    return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+
+
+@pytest.mark.parametrize("theme", [0, 1])
+def test_text_is_easy_to_read_in_light_and_dark(theme):
+    """Every theme has every colour, and text stands out from its background at least 4.5 to 1."""
+    blocks = re.findall(r":root(?:\[[^]]*\])? \{(.*?)\}", (STATIC / "style.css").read_text(encoding="utf-8"), re.S)
+    themes = [dict(re.findall(r"--([\w-]+): (#[0-9a-fA-F]+);", block)) for block in blocks]
+    assert len(themes) == 2 and set(themes[0]) == set(themes[1])
+    colors = {name: value if len(value) == 7 else "#" + "".join(c * 2 for c in value[1:]) for name, value in themes[theme].items()}
+    for text, back in [("ink", "bg"), ("soft", "bg"), ("soft", "side"), ("up", "bg"), ("down", "bg"), ("up", "up-bg"), ("down", "down-bg"), ("wait", "wait-bg"),
+                       ("soft", "up-bg"), ("soft", "wait-bg"), ("hold", "hold-bg"), ("bg", "up"), ("bg", "down"), ("bg", "ink"), ("ink", "bubble"), ("ink", "bubble-me")]:
+        light, dark = sorted((brightness(colors[text]), brightness(colors[back])), reverse=True)
+        assert (light + 0.05) / (dark + 0.05) >= 4.5, (text, back)

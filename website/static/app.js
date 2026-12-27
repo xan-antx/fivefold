@@ -52,23 +52,23 @@ function ticket(o) {
 // The candle chart ----------------------------------------------------------------------------------
 function drawChart(box, s, o, trades = []) {
   const W = box.clientWidth, H = box.clientHeight, axis = 66, foot = 24, from = Math.max(0, s.days.length - range), n = s.days.length - from;
-  const lines = o.stop ? [["Target", o.target, "#08845c"], ["Stop", o.stop, "#d32f3c"]] : o.buy_above ? [["Buy above", o.buy_above, "#8a5a00"]] : [];
+  const lines = o.stop ? [["Target", o.target, "var(--up)"], ["Stop", o.stop, "var(--down)"]] : o.buy_above ? [["Buy above", o.buy_above, "var(--wait)"]] : [];
   const room = o.stop ? Math.min(150, W * 0.2) : 24, inside = W - axis - room, step = inside / n;
   const seen = [...s.high.slice(from), ...s.low.slice(from), ...lines.map((l) => l[1])], span = Math.max(...seen) - Math.min(...seen), low = Math.min(...seen) - span * 0.06, high = Math.max(...seen) + span * 0.06;
   const bars = H * 0.13, X = (i) => (i - from + 0.5) * step, Y = (v) => 8 + (1 - (v - low) / (high - low)) * (H - foot - bars - 8), most = Math.max(...s.volume.slice(from));
   const unit = 10 ** Math.floor(Math.log10((high - low) / 5)), gap = [1, 2, 5, 10].map((k) => k * unit).find((k) => (high - low) / k <= 7);
   let svg = "", labels = "";
   for (let v = Math.ceil(low / gap) * gap; v < high; v += gap) {
-    svg += `<line x1="0" x2="${W - axis}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef0f3"/>`;
+    svg += `<line x1="0" x2="${W - axis}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/>`;
     if (![...lines.map((l) => l[1]), o.price].some((p) => Math.abs(Y(p) - Y(v)) < 16)) labels += `<text x="${W - axis + 8}" y="${Y(v) + 4}">${v.toLocaleString("en-IN")}</text>`;
   }
   if (o.stop) {
     const x = inside + 4, w = room - 8;  // green is what you could make, red is what you could lose
-    svg += `<rect x="${x}" width="${w}" y="${Y(o.target)}" height="${Y(o.price) - Y(o.target)}" fill="#08845c" opacity=".16"/><rect x="${x}" width="${w}" y="${Y(o.price)}" height="${Y(o.stop) - Y(o.price)}" fill="#d32f3c" opacity=".16"/>`;
+    svg += `<rect x="${x}" width="${w}" y="${Y(o.target)}" height="${Y(o.price) - Y(o.target)}" fill="var(--up)" opacity=".16"/><rect x="${x}" width="${w}" y="${Y(o.price)}" height="${Y(o.stop) - Y(o.price)}" fill="var(--down)" opacity=".16"/>`;
   }
   let month = "", lastLabel = -80;
   for (let i = from; i < s.days.length; i++) {
-    const x = X(i), up = s.close[i] >= s.open[i], color = up ? "#08845c" : "#d32f3c", top = Y(Math.max(s.open[i], s.close[i])), tall = Math.max(1, Math.abs(Y(s.open[i]) - Y(s.close[i]))), wide = Math.max(1, step * 0.68);
+    const x = X(i), up = s.close[i] >= s.open[i], color = up ? "var(--up)" : "var(--down)", top = Y(Math.max(s.open[i], s.close[i])), tall = Math.max(1, Math.abs(Y(s.open[i]) - Y(s.close[i]))), wide = Math.max(1, step * 0.68);
     svg += `<path d="M${x.toFixed(1)} ${Y(s.high[i]).toFixed(1)}V${Y(s.low[i]).toFixed(1)}" stroke="${color}"/><rect x="${(x - wide / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${wide.toFixed(1)}" height="${tall.toFixed(1)}" fill="${color}"/>`;
     const v = (s.volume[i] / most) * bars * 0.9;
     svg += `<rect x="${(x - wide / 2).toFixed(1)}" y="${(H - foot - v).toFixed(1)}" width="${wide.toFixed(1)}" height="${v.toFixed(1)}" fill="${color}" opacity=".28"/>`;
@@ -76,17 +76,17 @@ function drawChart(box, s, o, trades = []) {
     if (label !== month && x - lastLabel > 72 && x < inside - 30) { labels += `<text x="${x}" y="${H - 6}">${label}</text>`; lastLabel = x; }
     month = label;
   }
-  for (const [name, color] of [["ema20", "#e08a00"], ["ema50", "#5b45d6"]]) svg += `<path d="${s[name].slice(from).map((v, i) => `${i ? "L" : "M"}${X(i + from).toFixed(1)} ${Math.min(H - foot, Math.max(0, Y(v))).toFixed(1)}`).join("")}" fill="none" stroke="${color}" stroke-width="1.75"/>`;
+  for (const [name, color] of [["ema20", "var(--ema20)"], ["ema50", "var(--ema50)"]]) svg += `<path d="${s[name].slice(from).map((v, i) => `${i ? "L" : "M"}${X(i + from).toFixed(1)} ${Math.min(H - foot, Math.max(0, Y(v))).toFixed(1)}`).join("")}" fill="none" stroke="${color}" stroke-width="1.75"/>`;
   for (const t of trades) {
     const i = s.days.indexOf(t.date);
     if (i < from) continue;
     const buy = t.side === "buy", y = buy ? Y(s.low[i]) + 9 : Y(s.high[i]) - 9, d = buy ? 7 : -7;
-    svg += `<path d="M${X(i)} ${y - d * 0.4}l5 ${d}h-10z" fill="${buy ? "#08845c" : "#d32f3c"}" stroke="#fff"><title>${when(t.date)}: ${buy ? "bought" : "sold"} at ${t.price}</title></path>`;
+    svg += `<path d="M${X(i)} ${y - d * 0.4}l5 ${d}h-10z" fill="${buy ? "var(--up)" : "var(--down)"}" stroke="var(--bg)"><title>${when(t.date)}: ${buy ? "bought" : "sold"} at ${t.price}</title></path>`;
   }
-  const own = o.held && o.bought_at > low && o.bought_at < high ? [["You paid", o.bought_at, "#2f4b8f"]] : [];
-  for (const [name, value, color] of [...lines, ...own]) labels += `<line x1="0" x2="${W - axis}" y1="${Y(value)}" y2="${Y(value)}" stroke="${color}" stroke-width="1.5" stroke-dasharray="6 4"/><text x="6" y="${Y(value) - 6}" style="fill:${color};font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px">${name}</text>${price(value, color)}`;
-  function price(value, color) { return `<rect x="${W - axis}" y="${Y(value) - 10}" width="${axis}" height="20" rx="3" fill="${color}"/><text x="${W - axis + 6}" y="${Y(value) + 4}" style="fill:#fff;font-weight:700">${value.toLocaleString("en-IN", { maximumFractionDigits: value < 10000 ? 1 : 0 })}</text>`; }
-  box.innerHTML = `<svg role="img" aria-label="Daily prices of ${esc(s.name)}">${svg}${labels}<line x1="0" x2="${W - axis}" y1="${Y(o.price)}" y2="${Y(o.price)}" stroke="#131722" stroke-dasharray="2 3"/>${price(o.price, "#131722")}<line id="cross" y1="0" y2="${H - foot}" stroke="#5d6575" stroke-dasharray="3 3" visibility="hidden"/></svg>`;
+  const own = o.held && o.bought_at > low && o.bought_at < high ? [["You paid", o.bought_at, "var(--hold)"]] : [];
+  for (const [name, value, color] of [...lines, ...own]) labels += `<line x1="0" x2="${W - axis}" y1="${Y(value)}" y2="${Y(value)}" stroke="${color}" stroke-width="1.5" stroke-dasharray="6 4"/><text x="6" y="${Y(value) - 6}" style="fill:${color};font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:4px">${name}</text>${price(value, color)}`;
+  function price(value, color) { return `<rect x="${W - axis}" y="${Y(value) - 10}" width="${axis}" height="20" rx="3" fill="${color}"/><text x="${W - axis + 6}" y="${Y(value) + 4}" style="fill:var(--bg);font-weight:700">${value.toLocaleString("en-IN", { maximumFractionDigits: value < 10000 ? 1 : 0 })}</text>`; }
+  box.innerHTML = `<svg role="img" aria-label="Daily prices of ${esc(s.name)}">${svg}${labels}<line x1="0" x2="${W - axis}" y1="${Y(o.price)}" y2="${Y(o.price)}" stroke="var(--ink)" stroke-dasharray="2 3"/>${price(o.price, "var(--ink)")}<line id="cross" y1="0" y2="${H - foot}" stroke="var(--soft)" stroke-dasharray="3 3" visibility="hidden"/></svg>`;
   const cross = box.querySelector("#cross"), out = $("reading");
   box.onpointermove = (e) => {
     const i = Math.min(s.days.length - 1, Math.max(from, Math.floor((e.clientX - box.getBoundingClientRect().left) / step) + from));
@@ -101,7 +101,7 @@ let shown, developer = localStorage.getItem("developer") === "on";
 
 function spark(values, up) {
   const low = Math.min(...values), high = Math.max(...values);
-  return `<svg class="spark" viewBox="0 0 90 28" width="90" height="28" aria-hidden="true"><path d="${values.map((v, i) => `${i ? "L" : "M"}${((i / (values.length - 1)) * 88 + 1).toFixed(1)} ${(26 - ((v - low) / (high - low || 1)) * 24).toFixed(1)}`).join("")}" fill="none" stroke="${up ? "#08845c" : "#d32f3c"}" stroke-width="1.5"/></svg>`;
+  return `<svg class="spark" viewBox="0 0 90 28" width="90" height="28" aria-hidden="true"><path d="${values.map((v, i) => `${i ? "L" : "M"}${((i / (values.length - 1)) * 88 + 1).toFixed(1)} ${(26 - ((v - low) / (high - low || 1)) * 24).toFixed(1)}`).join("")}" fill="none" stroke="${up ? "var(--up)" : "var(--down)"}" stroke-width="1.5"/></svg>`;
 }
 
 function todayPage() {
@@ -130,7 +130,7 @@ async function stockPage(code) {
   main.className = "scroll";
   main.innerHTML = `<div class="page wide stock"><div class="crumbs"><a href="#/">All stocks</a><a href="#/stock/${next.stock}">Next: ${esc(next.name)}</a><button class="dev" data-dev aria-pressed="${developer}">Developer mode</button></div>
     <div class="quote"><h1>${esc(o.name)}</h1><span class="soft small">NSE: ${o.stock}</span><span class="price">${rs(o.price, 2)}</span><span class="${tone(o.day_change)}">${pct(o.day_change)} on the day</span></div><p class="soft">${esc(s.about)}</p>
-    <div class="deal"><section><div class="tools">${[[22, "1M"], [63, "3M"], [125, "6M"], [250, "1Y"]].map(([n, t]) => `<button data-range="${n}" aria-pressed="${n === range}">${t}</button>`).join("")}<span class="legend"><i style="background:#e08a00"></i>EMA 20: ${rs(s.ema20.at(-1), 2)}<i style="background:#5b45d6"></i>EMA 50: ${rs(s.ema50.at(-1), 2)}</span></div><output id="reading"></output><div class="chart" id="chart"></div></section>
+    <div class="deal"><section><div class="tools">${[[22, "1M"], [63, "3M"], [125, "6M"], [250, "1Y"]].map(([n, t]) => `<button data-range="${n}" aria-pressed="${n === range}">${t}</button>`).join("")}<span class="legend"><i style="background:var(--ema20)"></i>EMA 20: ${rs(s.ema20.at(-1), 2)}<i style="background:var(--ema50)"></i>EMA 50: ${rs(s.ema50.at(-1), 2)}</span></div><output id="reading"></output><div class="chart" id="chart"></div></section>
       <aside class="ticket" aria-label="Your order">${ticket(o)}</aside></div>
     <div id="developer"></div>
     <section class="block"><h2>${VERDICT[o.action]}</h2><div class="points">${list(s.good, "good", "Good")}${list(s.watch, "watch", "Watch out for")}</div><p class="small soft">The order follows the price rules. Company numbers and news are for your information.</p></section>
@@ -154,10 +154,10 @@ async function stockPage(code) {
 
 // Developer mode: the five agents, the sum they make, and the backtest --------------------------------
 function growthChart(box, d) {
-  const names = { buy_and_hold: ["Keeping the ten stocks", "#131722"], nifty: ["Nifty 50", "#9aa1ad"], strategy: ["Fivefold", "#2962d9"] }, W = box.clientWidth, H = 280, right = 74, foot = 24, n = d.dates.length;
+  const names = { buy_and_hold: ["Keeping the ten stocks", "var(--ink)"], nifty: ["Nifty 50", "var(--nifty)"], strategy: ["Fivefold", "var(--own)"] }, W = box.clientWidth, H = 280, right = 74, foot = 24, n = d.dates.length;
   const high = Math.max(...Object.keys(names).flatMap((k) => d.value[k])), X = (i) => (i / (n - 1)) * (W - right), Y = (v) => 8 + (1 - v / high) * (H - foot - 8);
   let out = "", last = -99;
-  for (let v = 0; v <= high; v += 2500000) out += `<line x1="0" x2="${W - right}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef0f3"/><text x="${W - right + 8}" y="${Y(v) + 4}">₹${v / 100000} lakh</text>`;
+  for (let v = 0; v <= high; v += 2500000) out += `<line x1="0" x2="${W - right}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${W - right + 8}" y="${Y(v) + 4}">₹${v / 100000} lakh</text>`;
   d.dates.forEach((x, i) => { const year = x.slice(0, 4); if (i && d.dates[i - 1].slice(0, 4) !== year && X(i) - last > 56) { out += `<text x="${X(i)}" y="${H - 6}">${year}</text>`; last = X(i); } });
   for (const [k, [, color]] of Object.entries(names)) out += `<path d="${d.value[k].map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join("")}" fill="none" stroke="${color}" stroke-width="${k === "strategy" ? 2.5 : 1.5}"/>`;
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Value of 10 lakh since 2010">${out}</svg><p class="legend">${Object.values(names).reverse().map(([name, color]) => `<span><i style="background:${color}"></i>${name}</span>`).join("")}</p>`;
@@ -255,5 +255,17 @@ async function show() {
   try { await ({ mine: minePage, telegram: telegramPage, how: howPage, stock: () => stockPage(code) }[page] ?? todayPage)(); }
   catch (problem) { main.innerHTML = `<p class="problem">${esc(problem.message)}</p>`; }
 }
+// Dark or light. The first visit follows the computer's own setting.
+const theme = () => document.documentElement.dataset.theme;
+function paintTheme(name) {
+  document.documentElement.dataset.theme = name;
+  const button = $("theme"), other = name === "dark" ? "light" : "dark";
+  button.setAttribute("aria-label", `Switch to ${other} mode`); button.title = `Switch to ${other} mode`;
+  button.innerHTML = name === "dark" ? '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+    : '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>';
+}
+paintTheme(theme());
+$("theme").addEventListener("click", () => { const name = theme() === "dark" ? "light" : "dark"; localStorage.setItem("theme", name); paintTheme(name); });
+
 addEventListener("hashchange", show);
 loadDay().then(show).catch((problem) => { main.innerHTML = `<p class="problem">${esc(problem.message)} Please start the site again.</p>`; });
