@@ -1,0 +1,103 @@
+# What the website shows. No strategy rule lives here: those stay in the frozen config files.
+# To add a new version, add one entry to `versions` and its runs to `runs`. The screens do not change.
+
+port: 8600
+
+versions:
+  v2:
+    name: V2
+    config: config_v2_frozen.yaml
+    hash: config_v2_frozen.sha256
+    summary: Decides once a week. Three factors choose the stock, two set the size.
+    proofs: v2/proofs.json
+    luck_final: v2/luck_final.json
+    checks_final: v2/checks_final.json
+    headline_run: v2_fresh
+  v1:
+    name: V1
+    config: config_frozen.yaml
+    hash: config_frozen.sha256
+    summary: Decides every day. All five factors share one score.
+    proofs: proofs.json
+    headline_run: v1_unseen
+
+groups:
+  original: {name: Original ten stocks, folder: raw, universe: universe, periods: [development, validation, unseen]}
+  fresh: {name: Ten new stocks, folder: fresh, universe: fresh_universe, periods: [unseen], versions: [v2]}
+
+# `tag` says how much a result can prove. It is always shown next to the numbers.
+runs:
+  v2_fresh:
+    {version: v2, group: fresh, period: unseen, folder: v2/fresh_stocks/unseen, short: New stocks 2024-26, tag: Main test,
+     note: "Run once, after the freeze, on ten stocks never used before. This is the V2 result that counts."}
+  v2_second:
+    {version: v2, group: original, period: unseen, folder: v2/second_look/unseen, short: Second look 2024-26, tag: Not unseen,
+     note: "The original ten stocks. V1's result for these years was already known when V2 was designed, so this proves little."}
+  v2_validation:
+    {version: v2, group: original, period: validation, folder: v2/A_and_B/validation, short: Validation 2022-23, tag: Used to accept,
+     note: "Used to accept or reject V2, so it is not an independent test."}
+  v2_development:
+    {version: v2, group: original, period: development, folder: v2/A_and_B/development, short: Development 2016-21, tag: Used to build,
+     note: "Used to choose the V2 rules. Good numbers here are expected and prove nothing."}
+  v1_unseen:
+    {version: v1, group: original, period: unseen, folder: unseen, short: Unseen 2024-26, tag: Main test,
+     note: "Run once, after the freeze. This is the V1 result that counts."}
+  v1_validation:
+    {version: v1, group: original, period: validation, folder: validation, short: Validation 2022-23, tag: Checked once,
+     note: "Used once, to check the rules chosen on the development years."}
+  v1_development:
+    {version: v1, group: original, period: development, folder: development, short: Development 2016-21, tag: Used to build,
+     note: "Used to build the rules. Good numbers here are expected and prove nothing."}
+
+compare:   # V1 next to V2, on the same stocks and years
+  - {name: "Development, 2016-2021", v1: v1_development, v2: v2_development, note: "Used to choose the rules"}
+  - {name: "Validation, 2022-2023", v1: v1_validation, v2: v2_validation, note: "Used to accept V2"}
+  - {name: "Original ten, 2024-2026", v1: v1_unseen, v2: v2_second, note: "Unseen for V1. A second look for V2"}
+  - {name: "Ten new stocks, 2024-2026", v1: null, v2: v2_fresh, note: "The V2 test that counts. V1 was not run here"}
+
+moments:   # shortcuts in the Time Machine; the best and worst trades are added from the trade log
+  - {name: Covid crash, date: "2020-03-13", stock: HDFCBANK, group: original}
+  - {name: Recession headlines, date: "2022-08-01", stock: INFY, group: original}
+
+# Where the words "helped", "weak" and "did not help" begin. These only label the saved results.
+verdicts:
+  factor_helped: 0.10   # Calmar must be better by at least this much to say "helped"; a smaller gain is "weak"
+  luck_helped: 0.95     # share of random strategies that we must beat to call it skill
+  luck_weak: 0.50
+  cost_kept: 0.50       # share of the normal return that must survive every cost test
+
+stock_names:
+  {RELIANCE: Reliance Industries, HDFCBANK: HDFC Bank, ICICIBANK: ICICI Bank, SBIN: State Bank of India, INFY: Infosys,
+   TCS: Tata Consultancy Services, ITC: ITC, HINDUNILVR: Hindustan Unilever, LT: Larsen & Toubro, BHARTIARTL: Bharti Airtel,
+   AXISBANK: Axis Bank, KOTAKBANK: Kotak Mahindra Bank, MARUTI: Maruti Suzuki, SUNPHARMA: Sun Pharma, TITAN: Titan,
+   ASIANPAINT: Asian Paints, NTPC: NTPC, ULTRACEMCO: UltraTech Cement, BAJFINANCE: Bajaj Finance, TATASTEEL: Tata Steel}
+
+factors:
+  trend: {what: "Is the price in a long climb, with more volume on the days it rises?", weakness: "Slow. It still says up near the top."}
+  strength: {what: "Has the stock beaten the Nifty over about six months?", weakness: "Often repeats what Trend already says."}
+  delivery: {what: "Are buyers taking shares home, instead of selling them the same day?", weakness: "Silent on most days."}
+  fear: {what: "How nervous are option traders, compared with the past year?", weakness: "Stays negative during fast recoveries."}
+  panic: {what: "Are people suddenly reading crash pages on Wikipedia?", weakness: "The pages are read worldwide, so foreign news can trigger it."}
+
+glossary:
+  Calmar: "Yearly return divided by the maximum drawdown. Higher means more return for each unit of pain."
+  Maximum drawdown: "The largest fall from a peak to a later low."
+  Drawdown: "How far the account is below its highest value so far."
+  Yearly return: "The steady yearly growth that would give the same total return."
+  Stop: "If the price touches this level, the shares are sold. It can move up but never down."
+  Target: "Entry plus twice the planned risk. A guide only: the rules do not sell here."
+  Entry: "The buying price. Before the order is filled, it is an estimate from the last close."
+  ATR: "Average True Range: how much the price usually moves in one day."
+  Votes: "Each factor votes +1, 0 or -1. Missing data votes 0."
+  India VIX: "An index of how much movement option traders expect in the Nifty."
+  Z-score: "How far a number is from its recent average, measured in standard deviations."
+  RSI: "A 0 to 100 score of how fast a price rose lately."
+  EMA: "An average price that gives recent days more weight."
+  Delivery: "The share of traded volume that buyers really took into their demat account."
+  Slippage: "The small difference between the expected price and the price you really get."
+  Win rate: "The share of finished trades that made money after costs."
+  Backtest: "Replaying fixed rules on old prices."
+  Unseen: "Data that nobody looked at while the rules were being made."
+  Planned loss: "What the trade loses if it is sold exactly at the first stop, before costs."
+  Same cash share: "Holding the same stocks with only as much money as Fivefold had invested on average, the rest in cash."
+  Interest: "The RBI repo rate minus one point, earned on idle cash. It is not trading skill, so it is shown separately."

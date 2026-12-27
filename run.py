@@ -216,7 +216,10 @@ def today():
 
 
 def app():
-    subprocess.run([sys.executable, "-m", "streamlit", "run", str(ROOT / "app.py")], cwd=ROOT)
+    from web.server import app as site
+    from web.settings import SITE
+    print(f"Fivefold is open at http://localhost:{SITE['port']}  (press Ctrl+C to stop)")
+    site.run(host="127.0.0.1", port=SITE["port"])  # only this computer can open it
 
 
 def everything():
