@@ -1,0 +1,417 @@
+[
+  {
+    "check": "File fingerprints match the manifest",
+    "status": "pass",
+    "detail": "16 files"
+  },
+  {
+    "check": "NSE delivery file exists for every day",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "Repairs to Yahoo prices (corrections.csv)",
+    "status": "look",
+    "detail": "2 found: 2025-03-18 replace 9 stocks; 2026-01-15 drop 10 stocks"
+  },
+  {
+    "check": "RELIANCE: dates in order, no repeats",
+    "status": "pass",
+    "detail": "2957 rows, 2015-01-01 to 2026-12-24"
+  },
+  {
+    "check": "RELIANCE: no missing trading days",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "RELIANCE: high and low fit open and close",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "HDFCBANK: dates in order, no repeats",
+    "status": "pass",
+    "detail": "2957 rows, 2015-01-01 to 2026-12-24"
+  },
+  {
+    "check": "HDFCBANK: no missing trading days",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "HDFCBANK: high and low fit open and close",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "ICICIBANK: dates in order, no repeats",
+    "status": "pass",
+    "detail": "2957 rows, 2015-01-01 to 2026-12-24"
+  },
+  {
+    "check": "ICICIBANK: no missing trading days",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "ICICIBANK: high and low fit open and close",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "SBIN: dates in order, no repeats",
+    "status": "pass",
+    "detail": "2957 rows, 2015-01-01 to 2026-12-24"
+  },
+  {
+    "check": "SBIN: no missing trading days",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "SBIN: high and low fit open and close",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "INFY: dates in order, no repeats",
+    "status": "pass",
+    "detail": "2957 rows, 2015-01-01 to 2026-12-24"
+  },
+  {
+    "check": "INFY: no missing trading days",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "INFY: high and low fit open and close",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "TCS: dates in order, no repeats",
+    "status": "pass",
+    "detail": "2957 rows, 2015-01-01 to 2026-12-24"
+  },
+  {
+    "check": "TCS: no missing trading days",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "TCS: high and low fit open and close",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "ITC: dates in order, no repeats",
+    "status": "pass",
+    "detail": "2957 rows, 2015-01-01 to 2026-12-24"
+  },
+  {
+    "check": "ITC: no missing trading days",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "ITC: high and low fit open and close",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "HINDUNILVR: dates in order, no repeats",
+    "status": "pass",
+    "detail": "2957 rows, 2015-01-01 to 2026-12-24"
+  },
+  {
+    "check": "HINDUNILVR: no missing trading days",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "HINDUNILVR: high and low fit open and close",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "LT: dates in order, no repeats",
+    "status": "pass",
+    "detail": "2957 rows, 2015-01-01 to 2026-12-24"
+  },
+  {
+    "check": "LT: no missing trading days",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "LT: high and low fit open and close",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "BHARTIARTL: dates in order, no repeats",
+    "status": "pass",
+    "detail": "2957 rows, 2015-01-01 to 2026-12-24"
+  },
+  {
+    "check": "BHARTIARTL: no missing trading days",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "BHARTIARTL: high and low fit open and close",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "nifty: dates in order, no repeats",
+    "status": "pass",
+    "detail": "2949 rows, 2015-01-02 to 2026-12-24"
+  },
+  {
+    "check": "nifty: no missing trading days",
+    "status": "look",
+    "detail": "8 found: 2015-01-01; 2015-04-15; 2016-01-01; 2016-08-12; 2018-01-01; 2019-01-01; 2019-10-27; 2020-11-14"
+  },
+  {
+    "check": "nifty: high and low fit open and close",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "vix: dates in order, no repeats",
+    "status": "pass",
+    "detail": "2938 rows, 2015-01-01 to 2026-12-24"
+  },
+  {
+    "check": "vix: no missing trading days",
+    "status": "look",
+    "detail": "19 found: 2019-10-27; 2020-01-01; 2020-11-14; 2021-01-01; 2021-01-22; 2021-02-15; 2021-02-17; 2021-05-05; 2021-05-11; 2021-05-20; 2021-05-25; 2021-05-31; 2021-07-05; 2022-12-26; 2024-01-01"
+  },
+  {
+    "check": "vix: high and low fit open and close",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "sp500: dates in order, no repeats",
+    "status": "pass",
+    "detail": "3013 rows, 2015-01-02 to 2026-12-24"
+  },
+  {
+    "check": "sp500: high and low fit open and close",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "RELIANCE: volume above zero",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "RELIANCE: one-day moves above 15%",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "RELIANCE: delivery percent between 0 and 100 and adds up",
+    "status": "pass",
+    "detail": "median 52.4%"
+  },
+  {
+    "check": "RELIANCE: delivery number for every day",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "HDFCBANK: volume above zero",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "HDFCBANK: one-day moves above 15%",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "HDFCBANK: delivery percent between 0 and 100 and adds up",
+    "status": "pass",
+    "detail": "median 59.7%"
+  },
+  {
+    "check": "HDFCBANK: delivery number for every day",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "ICICIBANK: volume above zero",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "ICICIBANK: one-day moves above 15%",
+    "status": "look",
+    "detail": "1 found: 2020-03-23 -17.8%"
+  },
+  {
+    "check": "ICICIBANK: delivery percent between 0 and 100 and adds up",
+    "status": "pass",
+    "detail": "median 53.4%"
+  },
+  {
+    "check": "ICICIBANK: delivery number for every day",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "SBIN: volume above zero",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "SBIN: one-day moves above 15%",
+    "status": "look",
+    "detail": "1 found: 2017-10-25 +27.7%"
+  },
+  {
+    "check": "SBIN: delivery percent between 0 and 100 and adds up",
+    "status": "pass",
+    "detail": "median 36.3%"
+  },
+  {
+    "check": "SBIN: delivery number for every day",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "INFY: volume above zero",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "INFY: one-day moves above 15%",
+    "status": "look",
+    "detail": "1 found: 2019-10-22 -16.2%"
+  },
+  {
+    "check": "INFY: delivery percent between 0 and 100 and adds up",
+    "status": "pass",
+    "detail": "median 61.6%"
+  },
+  {
+    "check": "INFY: delivery number for every day",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "TCS: volume above zero",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "TCS: one-day moves above 15%",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "TCS: delivery percent between 0 and 100 and adds up",
+    "status": "pass",
+    "detail": "median 58.8%"
+  },
+  {
+    "check": "TCS: delivery number for every day",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "ITC: volume above zero",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "ITC: one-day moves above 15%",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "ITC: delivery percent between 0 and 100 and adds up",
+    "status": "pass",
+    "detail": "median 60.7%"
+  },
+  {
+    "check": "ITC: delivery number for every day",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "HINDUNILVR: volume above zero",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "HINDUNILVR: one-day moves above 15%",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "HINDUNILVR: delivery percent between 0 and 100 and adds up",
+    "status": "pass",
+    "detail": "median 61.9%"
+  },
+  {
+    "check": "HINDUNILVR: delivery number for every day",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "LT: volume above zero",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "LT: one-day moves above 15%",
+    "status": "look",
+    "detail": "1 found: 2020-03-23 -16.3%"
+  },
+  {
+    "check": "LT: delivery percent between 0 and 100 and adds up",
+    "status": "pass",
+    "detail": "median 54.4%"
+  },
+  {
+    "check": "LT: delivery number for every day",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "BHARTIARTL: volume above zero",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "BHARTIARTL: one-day moves above 15%",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "BHARTIARTL: delivery percent between 0 and 100 and adds up",
+    "status": "pass",
+    "detail": "median 56.2%"
+  },
+  {
+    "check": "BHARTIARTL: delivery number for every day",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "vix: between 5 and 100",
+    "status": "pass",
+    "detail": "lowest 9.1, highest 83.6"
+  },
+  {
+    "check": "Wikipedia: every page has a number every day",
+    "status": "look",
+    "detail": "356 found: 2015-07-01; 2015-07-02; 2015-07-03; 2015-07-04; 2015-07-05; 2015-07-06; 2015-07-07; 2015-07-08; 2015-07-09; 2015-07-10; 2015-07-11; 2015-07-12; 2015-07-13; 2015-07-14; 2015-07-15"
+  }
+]

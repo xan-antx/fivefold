@@ -1,0 +1,103 @@
+{
+  "start": "2015-01-01",
+  "end": "2026-12-24",
+  "files": {
+    "RELIANCE.csv": {
+      "source": "Yahoo Finance RELIANCE.NS, adjusted",
+      "downloaded_at": "2026-12-27T23:47:57+05:30",
+      "rows": 2958,
+      "sha256": "5e9b649ddddef6c9cd0292e43995bcdd4231d50199d0530b4ab7e1587c3b67b5"
+    },
+    "HDFCBANK.csv": {
+      "source": "Yahoo Finance HDFCBANK.NS, adjusted",
+      "downloaded_at": "2026-12-27T23:47:57+05:30",
+      "rows": 2958,
+      "sha256": "2d83c78f38acc2fdd1fb5745fd34344d7a95584e51e3e49f4dd9821e0d9026b5"
+    },
+    "ICICIBANK.csv": {
+      "source": "Yahoo Finance ICICIBANK.NS, adjusted",
+      "downloaded_at": "2026-12-27T23:47:58+05:30",
+      "rows": 2958,
+      "sha256": "ec1a3ce4afc6dbcb46f524f350d4db5a49e1248fa66d89958e5e0973aece813e"
+    },
+    "SBIN.csv": {
+      "source": "Yahoo Finance SBIN.NS, adjusted",
+      "downloaded_at": "2026-12-27T23:47:58+05:30",
+      "rows": 2958,
+      "sha256": "2691f2813ec06fa9719d5ac938e1d085894f61586b11331b9768382874fc24a7"
+    },
+    "INFY.csv": {
+      "source": "Yahoo Finance INFY.NS, adjusted",
+      "downloaded_at": "2026-12-27T23:47:59+05:30",
+      "rows": 2958,
+      "sha256": "cfa909ce834ddc3c63530eafd4555d3b0aebec835f395e1a8fb833190cc5097f"
+    },
+    "TCS.csv": {
+      "source": "Yahoo Finance TCS.NS, adjusted",
+      "downloaded_at": "2026-12-27T23:47:59+05:30",
+      "rows": 2958,
+      "sha256": "e6f2da4ba5c073fdaac63220a5a57ed8fa1165677effc40fa2c90ac4f9576e72"
+    },
+    "ITC.csv": {
+      "source": "Yahoo Finance ITC.NS, adjusted",
+      "downloaded_at": "2026-12-27T23:47:59+05:30",
+      "rows": 2958,
+      "sha256": "06e435cd494312f56029410eb23d1c6f5994b022f8ff936097039acda5a35a96"
+    },
+    "HINDUNILVR.csv": {
+      "source": "Yahoo Finance HINDUNILVR.NS, adjusted",
+      "downloaded_at": "2026-12-27T23:48:00+05:30",
+      "rows": 2958,
+      "sha256": "60d8a716852da1c3c646b4b8143dd96675a959242fa43d018a48090ca159e650"
+    },
+    "LT.csv": {
+      "source": "Yahoo Finance LT.NS, adjusted",
+      "downloaded_at": "2026-12-27T23:48:00+05:30",
+      "rows": 2958,
+      "sha256": "bfba133b44c2166dcd354091d54eac90d7055fe8636969d3e5ef99333549d884"
+    },
+    "BHARTIARTL.csv": {
+      "source": "Yahoo Finance BHARTIARTL.NS, adjusted",
+      "downloaded_at": "2026-12-27T23:48:01+05:30",
+      "rows": 2958,
+      "sha256": "d5dc80bde83e99ff33e8c0a2e086bd8d02234a894dd35eeb66959bc730f9fb2e"
+    },
+    "nifty.csv": {
+      "source": "Yahoo Finance ^NSEI",
+      "downloaded_at": "2026-12-27T23:48:01+05:30",
+      "rows": 2949,
+      "sha256": "5cd7b43c4d7340978edec79ae0c9293469a122c0cec645572a420f59f01c5151"
+    },
+    "vix.csv": {
+      "source": "Yahoo Finance ^INDIAVIX",
+      "downloaded_at": "2026-12-27T23:48:01+05:30",
+      "rows": 2938,
+      "sha256": "4ed4c0551c3c0112b4704d3842f3941528969ef530fc102d5f156240aa235a54"
+    },
+    "sp500.csv": {
+      "source": "Yahoo Finance ^GSPC",
+      "downloaded_at": "2026-12-27T23:48:01+05:30",
+      "rows": 3013,
+      "sha256": "7a51cc878bd9ffa79e70abb098169d3f517ae0775b98ed42f3bd201ae2adbfb9"
+    },
+    "corrections.csv": {
+      "source": "Our repairs, checked against NSE sec_bhavdata_full files",
+      "downloaded_at": "2026-12-27T23:48:03+05:30",
+      "rows": 19,
+      "sha256": "8e2bdf55539e909ae74b3e5b5547f5ca4f1dd70e9c2dd8eeed09db708e65cb25"
+    },
+    "views.csv": {
+      "source": "Wikimedia pageviews API, en.wikipedia, user traffic",
+      "downloaded_at": "2026-12-27T23:48:09+05:30",
+      "rows": 24814,
+      "sha256": "a60e8a7c63ebe7af71b87052d7bfd461a8e4770da9f8e65bd7d4e2b7fb3c113c"
+    },
+    "delivery.csv": {
+      "source": "NSE archives, MTO_DDMMYYYY.DAT",
+      "downloaded_at": "2026-12-27T23:48:24+05:30",
+      "rows": 29570,
+      "sha256": "97745bf54fed75fff6af9be044bc25c8a673c0a6ca06da97de4b7b7a6909885f"
+    }
+  },
+  "delivery_days_missing": []
+}

@@ -1,0 +1,153 @@
+"""Fivefold: python run.py pull | check | test | backtest | proofs | final | report | today | app | all
+
+pull      download all raw data (needs the internet)
+check     look for errors in the saved data
+test      run the automatic tests
+backtest  run the strategy on development data, and on validation data once the config is frozen
+proofs    run the six proofs on 2016 to 2023
+final     run the unseen test. It works only once
+report    write BACKTEST_REPORT.md from the saved results
+today     download fresh data to data/live and print today's cards (needs the internet)
+app       open the dashboard
+all       check, test, backtest, proofs and report. Offline; never repeats the unseen test
+"""
+import hashlib
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "src"))
+
+from fivefold.config import RAW, RESULTS, load_config  # noqa: E402
+from fivefold.pipeline import load_json, run_period, save_json, save_run  # noqa: E402
+
+FROZEN = ROOT / "config_frozen.yaml"
+FROZEN_HASH = ROOT / "config_frozen.sha256"
+
+
+def pull():
+    from fivefold.download import pull as download
+    download(load_config(), RAW)
+
+
+def check():
+    from fivefold.data import check_data
+    rows = check_data()
+    save_json(rows, RESULTS / "data_checks.json")
+    for row in rows:
+        if row["status"] != "pass":
+            print(f"LOOK  {row['check']}: {row['detail']}")
+    print(f"{sum(row['status'] == 'pass' for row in rows)} of {len(rows)} data checks passed without remarks.")
+
+
+def test():
+    outcome = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=ROOT, capture_output=True, text=True)
+    print(outcome.stdout[-3000:])
+    summary = outcome.stdout.strip().splitlines()[-1]
+    save_json({"passed": outcome.returncode == 0, "summary": summary}, RESULTS / "tests.json")
+    if outcome.returncode:
+        sys.exit("Some tests failed.")
+
+
+def show(name, metrics):
+    print(f"\n{name}: {metrics['period'][0]} to {metrics['period'][1]}")
+    for who in ("strategy", "buy_and_hold", "nifty"):
+        m = metrics[who]
+        print(f"  {who:13} return {m['total_return']:+8.1%}  per year {m['yearly_return']:+6.1%}  "
+              f"max drawdown {m['max_drawdown']:6.1%}  Calmar {m['calmar']:.2f}")
+    m = metrics["strategy"]
+    print(f"  {m['trades']} trades, win rate {m['win_rate']:.0%}, invested {m['average_invested']:.0%} on average, "
+          f"{m['pauses']} pauses")
+
+
+def backtest():
+    from fivefold.factors import vote_overlap, vote_summary
+    config = load_config()
+    names = ["development"] + (["validation"] if FROZEN.exists() else [])
+    for name in names:
+        run = run_period(config, *config["periods"][name])
+        save_run(run, name)
+        show(name, run.metrics)
+        if name == "development":
+            votes = vote_summary(run.signals.factors, *config["periods"][name])
+            overlap = vote_overlap(run.signals.factors, *config["periods"][name])
+            save_json({"votes": votes.to_dict("index"), "overlap": overlap.to_dict("index")},
+                      RESULTS / "factor_votes.json")
+
+
+def proofs():
+    from fivefold.proofs import run_all_proofs
+    results = run_all_proofs()
+    save_json(results, RESULTS / "proofs.json")
+    for row in results["factor_removal"]:
+        print(f"without {row['removed']:9} return {row['total_return']:+.1%}  drawdown {row['max_drawdown']:.1%}  "
+              f"Calmar {row['calmar']:.2f}  trades {row['trades']}")
+    print("leak test passed:", results["leak_test"]["passed"])
+    print("luck test percentiles:", results["luck_test"]["percentile"])
+    for row in results["cost_stress"]:
+        print(f"{row['case']:30} return {row['total_return']:+.1%}  Calmar {row['calmar']:.2f}")
+    for row in results["refused_trades"]["rows"]:
+        print(row)
+    print("trade log checks passed:", results["checks"]["passed"])
+
+
+def final():
+    """The unseen test. It refuses to run twice, or when anything has changed since the freeze."""
+    folder = RESULTS / "unseen"
+    if (folder / "metrics.json").exists():
+        sys.exit("The unseen test has already been run. It will not run again.")
+    if not FROZEN.exists():
+        sys.exit("Freeze first: config_frozen.yaml does not exist.")
+    digest = hashlib.sha256(FROZEN.read_bytes()).hexdigest()
+    if digest != FROZEN_HASH.read_text(encoding="utf-8").strip() or load_config() != load_config(FROZEN):
+        sys.exit("The config is not the frozen one.")
+    test()
+    evidence = load_json(RESULTS / "proofs.json")
+    if not evidence["leak_test"]["passed"] or not evidence["checks"]["passed"]:
+        sys.exit("The leak test or the trade log checks did not pass.")
+
+    def git(*words):
+        return subprocess.run(["git", *words], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    if git("status", "--porcelain", "--", "src", "run.py", "config.yaml", FROZEN.name, "data/raw"):
+        sys.exit("Commit all code, config and data changes first.")
+
+    config = load_config(FROZEN)
+    run = run_period(config, *config["periods"]["unseen"])
+    run.metrics.update(config_sha256=digest, commit=git("rev-parse", "HEAD"),
+                       run_at=datetime.now().astimezone().isoformat(timespec="seconds"))
+    save_run(run, "unseen")
+    show("unseen", run.metrics)
+
+
+def report():
+    from fivefold.report import write_report
+    write_report(ROOT / "BACKTEST_REPORT.md")
+    print("Wrote BACKTEST_REPORT.md")
+
+
+def today():
+    from fivefold.live import print_today
+    print_today(load_config(FROZEN))
+
+
+def app():
+    subprocess.run([sys.executable, "-m", "streamlit", "run", str(ROOT / "app.py")], cwd=ROOT)
+
+
+def everything():
+    for step in (check, test, backtest, proofs, report):
+        print(f"\n=== {step.__name__} ===")
+        step()
+
+
+COMMANDS = {"pull": pull, "check": check, "test": test, "backtest": backtest, "proofs": proofs,
+            "final": final, "report": report, "today": today, "app": app, "all": everything}
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # so that the rupee sign prints on Windows
+    if len(sys.argv) != 2 or sys.argv[1] not in COMMANDS:
+        sys.exit(__doc__)
+    COMMANDS[sys.argv[1]]()

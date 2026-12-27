@@ -1,0 +1,2 @@
+# Keep bytes identical on Windows and Mac, so SHA-256 checks always match.
+* -text

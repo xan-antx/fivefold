@@ -1,0 +1,22 @@
+"""Reads config.yaml and knows where the project folders are."""
+import copy
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+RAW = ROOT / "data" / "raw"
+LIVE = ROOT / "data" / "live"
+CACHE = ROOT / "data" / "cache"
+RESULTS = ROOT / "results"
+
+
+def load_config(path=ROOT / "config.yaml"):
+    return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+
+
+def changed(config, section, **values):
+    """A copy of the config with some values of one section replaced."""
+    new = copy.deepcopy(config)
+    new[section].update(values)
+    return new
