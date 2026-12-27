@@ -31,7 +31,7 @@ Words in quotes are spoken. Words in *italics* are clicks.
 
 *Click **Reveal** in the chart.*
 
-> "ICICI Bank fell 45 percent in three months. What went wrong? Mostly the whole market. The next day the level was touched, and we sold half, before most of the fall."
+> "ICICI Bank fell 45 percent in three months. What went wrong? Mostly the whole market. The level broke three times, and each time we sold half. Twice we bought back. After the last one, on 28 February, we held only about half when the crash came."
 
 **1:05 Factor Lab**
 
