@@ -10,6 +10,8 @@ LIVE = ROOT / "data" / "live"
 CACHE = ROOT / "data" / "cache"
 RESULTS = ROOT / "results"
 FRESH = ROOT / "data" / "fresh"
+OLD = ROOT / "data" / "old"
+OLD_PERIOD = ["2010-01-01", "2015-12-31"]  # the test of the frozen V3 on years before its design
 WEEK_ENDS = ROOT / "data" / "calendar" / "week_ends.csv"
 REPO_RATES = ROOT / "data" / "rates" / "repo_rate.csv"
 

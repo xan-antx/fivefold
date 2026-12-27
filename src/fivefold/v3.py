@@ -5,7 +5,8 @@ import numpy as np
 import pandas as pd
 
 from . import proofs
-from .config import RESULTS, ROOT, changed, load_config
+from .config import OLD, OLD_PERIOD, RESULTS, ROOT, changed, load_config
+from .data import load_dataset
 from .pipeline import run_period, save_json, save_run
 from .robust import sweep
 from .v2 import compare_run
@@ -62,9 +63,10 @@ def compare():
 
 
 def run_frozen(period):
-    """The frozen V3 on one period, with every comparison, saved in results/v3/."""
+    """The frozen V3 on one period, with every comparison, saved in results/v3/. "old" means 2010-2015."""
     config = load_config(FROZEN_V3)
-    run = run_period(config, *config["periods"][period])
+    dates = OLD_PERIOD if period == "old" else config["periods"][period]
+    run = run_period(config, *dates, load_dataset(dates[1], OLD, config) if period == "old" else None)
     table, curves = compare_run(run, config)
     run.metrics["comparisons"] = table
     save_run(run, f"v3/{period}")
@@ -81,6 +83,18 @@ def prove():
         luck = {period: proofs.luck_test(pool, 8, "v3", "original", period) for period in (*PERIODS, "unseen")}
     save_json(luck, FOLDER / "luck.json")
     return results, luck
+
+
+def old_years(record):
+    """The single run on 2010-2015, with random strategies, data checks and trade-log checks."""
+    metrics = run_frozen("old")
+    metrics.update(record)
+    save_json(metrics, FOLDER / "old" / "metrics.json")
+    with ProcessPoolExecutor(8) as pool:
+        luck = proofs.luck_test(pool, 8, "v3", "old", "old")
+    save_json(luck, FOLDER / "old" / "luck.json")
+    save_json(proofs.data_and_log_checks("v3", "old", "old"), FOLDER / "old" / "checks.json")
+    return metrics, luck
 
 
 def next_year_range(simulations=5000, block=20, sessions=250):

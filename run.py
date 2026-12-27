@@ -10,6 +10,8 @@ v2-pull   download the ten new stocks for the fresh V2 test (needs the internet)
 v2-final  run the fresh V2 test. It works only once
 v3        compare V2 with the four V3 candidates on 2016-2023 and apply the choice rule
 v3-check  run the frozen V3 on every past period, and its proofs
+old-pull  download 2008-2015 for the test on older years (needs the internet)
+old-final run the frozen V3 on 2010-2015. It works only once
 forward   write dated predictions for the next open and score the forward test (needs the internet)
 proofs    run the six proofs on 2016 to 2023
 final     run the unseen test. It works only once
@@ -27,7 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from fivefold.config import FRESH, RAW, RESULTS, load_config  # noqa: E402
+from fivefold.config import FRESH, OLD, RAW, RESULTS, load_config  # noqa: E402
 from fivefold.pipeline import load_json, run_period, save_json, save_run  # noqa: E402
 
 FROZEN = ROOT / "config_frozen.yaml"
@@ -239,6 +241,33 @@ def v3_check():
     print(next_year_range())
 
 
+def old_pull():
+    from fivefold.data import check_data
+    from fivefold.download import pull_old
+    frozen_v3_hash()
+    config = load_config(FROZEN_V3)
+    pull_old(config)
+    for row in check_data(OLD, config):
+        if row["status"] != "pass":
+            print(f"LOOK  {row['check']}: {row['detail']}")
+
+
+def old_final():
+    """The frozen V3 on 2010-2015. It refuses to run twice."""
+    from fivefold.v3 import old_years
+    if (RESULTS / "v3" / "old" / "metrics.json").exists():
+        sys.exit("The 2010-2015 test has already been run. It will not run again.")
+    digest = frozen_v3_hash()
+    if git("status", "--porcelain", "--", "src", "run.py", "data", FROZEN_V3.name):
+        sys.exit("Commit all code and data first.")
+    test()
+    metrics, luck = old_years({"config_sha256": digest, "commit": git("rev-parse", "HEAD"),
+                               "run_at": datetime.now().astimezone().isoformat(timespec="seconds")})
+    show("frozen V3 on years before its design", metrics)
+    print("  same stocks, same cash share:", metrics["comparisons"]["same_exposure"]["without_interest"])
+    print("  share of random strategies beaten:", luck["percentile"])
+
+
 def forward():
     from fivefold.live import forward as run_forward
     run_forward({"V3": frozen_v3_hash(), "V2": hashlib.sha256(FROZEN_V2.read_bytes()).hexdigest()})
@@ -270,7 +299,7 @@ def everything():
 
 COMMANDS = {"pull": pull, "check": check, "test": test, "backtest": backtest, "proofs": proofs,
             "final": final, "v2": v2, "v2-proofs": v2_proofs, "v2-pull": v2_pull, "v2-final": v2_final,
-            "v3": v3, "v3-check": v3_check, "forward": forward, "report": report, "today": today, "app": app, "all": everything}
+            "v3": v3, "v3-check": v3_check, "old-pull": old_pull, "old-final": old_final, "forward": forward, "report": report, "today": today, "app": app, "all": everything}
 
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):

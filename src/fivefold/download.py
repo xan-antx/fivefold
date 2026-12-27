@@ -11,7 +11,7 @@ import pandas as pd
 import requests
 import yfinance as yf
 
-from .config import CACHE, FRESH, RAW
+from .config import CACHE, FRESH, OLD, OLD_PERIOD, RAW, WEEK_ENDS
 
 USER_AGENT = "fivefold-student-project/1.0 (python-requests)"
 MTO_URL = "https://nsearchives.nseindia.com/archives/equities/mto/MTO_{:%d%m%Y}.DAT"
@@ -19,6 +19,7 @@ BHAV_URL = "https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_
 VIEWS_URL = ("https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/"
              "en.wikipedia/all-access/user/{}/daily/{:%Y%m%d}/{:%Y%m%d}")
 WORKERS = 4  # few enough to be polite to the servers
+OLD_SYMBOLS = {"INFOSYSTCH": "INFY"}  # Infosys traded under this name until mid-2011
 FRESH_DELIVERY_START = "2023-01-01"  # the fresh test starts in 2024 and the factor needs 60 sessions
 
 
@@ -48,8 +49,9 @@ def parse_mto(text, day, symbols):
     rows = []
     for line in text.splitlines():
         parts = line.split(",")
-        if len(parts) == 7 and parts[0] == "20" and parts[3] == "EQ" and parts[2] in symbols:
-            rows.append((parts[2], int(parts[4]), int(parts[5]), float(parts[6])))
+        symbol = OLD_SYMBOLS.get(parts[2], parts[2]) if len(parts) == 7 else None
+        if symbol in symbols and parts[0] == "20" and parts[3] == "EQ":
+            rows.append((symbol, int(parts[4]), int(parts[5]), float(parts[6])))
     return rows
 
 
@@ -203,3 +205,41 @@ def pull_fresh(config):
     manifest["delivery_days_missing"] = missing
     (FRESH / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8", newline="\n")
     print(f"Saved {len(manifest['files'])} files in {FRESH}. Delivery days missing: {len(missing)}")
+
+
+def pull_old(config):
+    """2008-2015 for the original ten stocks. 2008 and 2009 only warm up the averages."""
+    start, end, stocks = "2008-01-01", OLD_PERIOD[1], config["universe"]
+    manifest = {"start": start, "end": end, "files": {}}
+
+    def record(name, frame, source):
+        save_csv(frame, OLD / name)
+        manifest["files"][name] = {"source": source, "rows": len(frame),
+                                   "downloaded_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+                                   "sha256": hashlib.sha256((OLD / name).read_bytes()).hexdigest()}
+
+    prices = {}
+    for stock in stocks:
+        frame = download_prices(f"{stock}.NS", start, end)
+        prices[stock] = frame.set_index("date")
+        record(f"{stock}.csv", frame, f"Yahoo Finance {stock}.NS, adjusted")
+    for name, ticker in config["data"]["indexes"].items():
+        record(f"{name}.csv", download_prices(ticker, start, end), f"Yahoo Finance {ticker}")
+    corrections = find_corrections(prices)
+    record("corrections.csv", corrections, "Our repairs")
+    views = pd.read_csv(RAW / "views.csv")
+    record("views.csv", views[views["date"] <= end], "Copied from data/raw. It starts in July 2015")
+
+    days = pd.DatetimeIndex(sorted(set().union(*(frame.index for frame in prices.values()))))
+    days = days.difference(pd.DatetimeIndex(corrections.loc[corrections["action"] == "drop", "date"]))
+    # The weekly rule needs the last session of each week. Add the weeks before the list begins.
+    listed = pd.read_csv(WEEK_ENDS, parse_dates=["date"])["date"]
+    ends = pd.Series(days).groupby(days.to_period("W-SUN")).max()
+    earlier = ends[ends.dt.to_period("W-SUN") < listed.min().to_period("W-SUN")]
+    save_csv(pd.concat([earlier, listed]).to_frame("date"), WEEK_ENDS)
+
+    delivery, missing = download_delivery(days[days >= "2009-07-01"], set(stocks), cache="mto_old")
+    record("delivery.csv", delivery, "NSE archives, MTO_DDMMYYYY.DAT")
+    manifest["delivery_days_missing"] = missing
+    (OLD / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8", newline="\n")
+    print(f"Saved {len(manifest['files'])} files in {OLD}. Delivery days missing: {len(missing)} {missing[:10]}")
