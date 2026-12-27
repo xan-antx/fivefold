@@ -45,10 +45,14 @@ def trend(data, settings):
     up = (data.close > slow) & (fast > slow) & (balance > 0)
     down = (data.close < slow) & (fast < slow) & (balance < 0)
     known = slow.notna() & balance.notna() & rsi.notna() & data.close.notna()
-    vote = make_votes(up & (rsi <= settings["rsi_max"]) & known, down & known)
+    if settings.get("steady"):  # V3: only the two averages count, because volume and RSI flip too often
+        up, down = (data.close > slow) & (fast > slow), (data.close < slow) & (fast < slow)
+        vote = make_votes(up & known, down & known)
+    else:
+        vote = make_votes(up & (rsi <= settings["rsi_max"]) & known, down & known)
     gap = (data.close / slow - 1).where(known)
     details = {"above": data.close > slow, "cross": fast > slow, "balance": balance, "rsi": rsi}
-    return Factor("Trend", vote, gap, explain_trend, details)
+    return Factor("Trend", vote, gap, explain_steady_trend if settings.get("steady") else explain_trend, details)
 
 
 def explain_trend(vote, value, above, cross, balance, rsi):
@@ -62,6 +66,13 @@ def explain_trend(vote, value, above, cross, balance, rsi):
     if above and cross and balance > 0:
         return f"Uptrend, but it rose too fast (RSI {rsi:.0f}), so the vote is cancelled."
     return f"Trend is mixed: {base}, and {volume}."
+
+
+def explain_steady_trend(vote, value, above, cross, balance, rsi):
+    price = f"price is {abs(value):.1%} {'above' if value > 0 else 'below'} its 200-day average"
+    average = f"the 50-day average is {'above' if cross else 'not above'} the 200-day"
+    word = {1: "Uptrend", -1: "Downtrend", 0: "Trend is mixed"}[int(vote)]
+    return f"{word}: {price}, and {average}."
 
 
 # 2. Relative strength -------------------------------------------------------------------------

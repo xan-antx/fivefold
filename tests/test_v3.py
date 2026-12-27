@@ -1,0 +1,45 @@
+import pandas as pd
+import pytest
+from helpers import flat_market
+
+from fivefold import factors, v3
+from fivefold.config import load_config
+from fivefold.robust import weekday_decisions
+
+
+# price, EMA50, EMA200 -> steady vote. Volume and RSI point the other way on purpose.
+@pytest.mark.parametrize("close, fast, slow, expected", [(110, 105, 100, 1), (100, 105, 100, 0), (110, 100, 100, 0),
+                                                         (90, 95, 100, -1), (90, 105, 100, 0)])
+def test_steady_trend_ignores_volume_and_rsi(monkeypatch, close, fast, slow, expected):
+    data = flat_market(days=3, price=close)
+    table = lambda value: data.close * 0 + value
+    monkeypatch.setattr(factors.ind, "ema", lambda prices, days: table(slow if days == 200 else fast))
+    monkeypatch.setattr(factors.ind, "volume_balance", lambda *args: table(-0.5 if expected > 0 else 0.5))
+    monkeypatch.setattr(factors.ind, "rsi", lambda *args: table(90))
+    factor = factors.trend(data, {**load_config()["factors"]["trend"], "steady": True})
+    assert factor.vote.iloc[-1, 0] == expected
+    assert factor.reason(data.days[-1], "AAA").endswith(".")
+
+
+def test_weekday_decisions_move_back_over_a_holiday():
+    days = pd.DatetimeIndex(["2020-01-06", "2020-01-07", "2020-01-09", "2020-01-10", "2020-01-13"])  # no Wednesday
+    assert weekday_decisions(days, 2).tolist() == [False, True, False, False, True]
+    assert weekday_decisions(days, 4).tolist() == [False, False, False, True, True]
+
+
+def test_choice_needs_all_eight_wins():
+    good = {label: 1.0 for label in v3.MEASURES}
+    better = {label: 2.0 for label in v3.MEASURES}
+    rows = {"V2": {p: dict(good) for p in v3.PERIODS}, "S1": {p: dict(better) for p in v3.PERIODS}}
+    assert v3.choose(rows)["accepted"]
+    rows["S1"]["validation"]["worst weekday's return"] = 1.0  # equal is not better
+    assert not v3.choose(rows)["accepted"]
+
+
+def test_candidates_change_one_thing_at_a_time():
+    c = v3.candidates()
+    assert c["S1"]["risk"]["tight_stop_atr"] == 4 and c["S1"]["risk"]["max_positions"] == 5
+    assert c["S2"]["risk"]["max_positions"] == 10 and "steady" not in c["S2"]["factors"]["trend"]
+    assert c["S3"]["factors"]["trend"]["steady"] and "strength" in c["S3"]["factors"]["active"]
+    assert "strength" not in c["S4"]["factors"]["active"]
+    assert all(x["risk"]["risk_per_trade"] == 0.01 and x["risk"]["drawdown_limit"] == 0.12 for x in c.values())
