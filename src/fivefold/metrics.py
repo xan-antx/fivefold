@@ -1,6 +1,5 @@
 """Turns an equity curve and a trade log into the numbers we report."""
 import numpy as np
-import pandas as pd
 
 
 def drawdown(equity, start_capital):

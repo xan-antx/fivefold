@@ -1,6 +1,5 @@
 """Standard indicators. Each value uses only that day and earlier days."""
 import numpy as np
-import pandas as pd
 
 
 def ema(prices, days):

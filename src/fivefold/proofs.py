@@ -9,7 +9,7 @@ import pandas as pd
 from .config import changed, load_config
 from .costs import buy_fees, buy_price, sell_fees, sell_price
 from .data import check_data, load_dataset
-from .decision import build_signals, wants_buy, wants_sell
+from .decision import build_signals, wants_sell
 from .engine import close_position, equity_from_trades, fill_stop, run_backtest, Position
 from .metrics import curve_metrics, summarise
 from .risk import position_size, raise_stop

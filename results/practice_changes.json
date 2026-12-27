@@ -1,0 +1,92 @@
+[
+  {
+    "change": "no change",
+    "development": {
+      "total_return": 0.22285876511118552,
+      "max_drawdown": 0.0957953762537459,
+      "calmar": 0.35605412218007076,
+      "trades": 372
+    },
+    "validation": {
+      "total_return": 0.017458521744901034,
+      "max_drawdown": 0.08750888751913632,
+      "calmar": 0.10007798577790088,
+      "trades": 142
+    }
+  },
+  {
+    "change": "max_positions 3",
+    "development": {
+      "total_return": 0.21713269465931395,
+      "max_drawdown": 0.09393576404404125,
+      "calmar": 0.35449261701429846,
+      "trades": 225
+    },
+    "validation": {
+      "total_return": 0.027460609343519904,
+      "max_drawdown": 0.05555991622446532,
+      "calmar": 0.24732721904333058,
+      "trades": 89
+    }
+  },
+  {
+    "change": "buy_score 0.6",
+    "development": {
+      "total_return": 0.4648726320586014,
+      "max_drawdown": 0.06799000264068589,
+      "calmar": 0.9664864083413596,
+      "trades": 298
+    },
+    "validation": {
+      "total_return": 0.020437430990975836,
+      "max_drawdown": 0.08862096939941955,
+      "calmar": 0.11559966275772772,
+      "trades": 105
+    }
+  },
+  {
+    "change": "Crowd Panic switched off",
+    "development": {
+      "total_return": 0.26381749255882525,
+      "max_drawdown": 0.09365302657787422,
+      "calmar": 0.42500993866993275,
+      "trades": 332
+    },
+    "validation": {
+      "total_return": -0.004800798249382288,
+      "max_drawdown": 0.09016459696638468,
+      "calmar": -0.026856403078753727,
+      "trades": 131
+    }
+  },
+  {
+    "change": "costs multiplier 2",
+    "development": {
+      "total_return": 0.12445854342261908,
+      "max_drawdown": 0.10501018288942543,
+      "calmar": 0.1880501294037667,
+      "trades": 358
+    },
+    "validation": {
+      "total_return": -0.07883514661859459,
+      "max_drawdown": 0.13539404378079967,
+      "calmar": -0.29931571438413046,
+      "trades": 136
+    }
+  },
+  {
+    "change": "rank by strength before score",
+    "development": {
+      "total_return": 0.27121762436891506,
+      "max_drawdown": 0.08008651653135768,
+      "calmar": 0.5096484882006366,
+      "trades": 376
+    },
+    "validation": {
+      "total_return": -0.010380508559732493,
+      "max_drawdown": 0.10518525556694724,
+      "calmar": -0.04984698066907725,
+      "trades": 142
+    }
+  }
+]

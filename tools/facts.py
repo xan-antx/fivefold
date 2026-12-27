@@ -41,6 +41,7 @@ if __name__ == "__main__":
     trades = pd.read_csv(RESULTS / "unseen" / "trades.csv", parse_dates=["signal_date", "entry_date", "exit_date"])
     closed = trades[trades["exit_reason"] != "open at end"]
     best, worst = closed.loc[closed["profit"].idxmax()], closed.loc[closed["profit"].idxmin()]
+    crash = pd.read_csv(RESULTS / "development" / "curves.csv").set_index("date").loc["2020-01-01":"2020-04-30"]
     delivery_votes = signals.factors["delivery"].vote
     kept = next(t for _, t in trades.iterrows() if delivery_votes.at[t["signal_date"], t["stock"]] == 1)
     facts = {
@@ -49,6 +50,7 @@ if __name__ == "__main__":
         "same_cash_share": {name: cash_mix(name) for name in ("development", "validation", "unseen")},
         "best_unseen_trade": story(best, data, signals),
         "worst_unseen_trade": {**story(worst, data, signals), "explained": what_went_wrong(worst, signals, data, CONFIG)},
+        "crash_2020_drawdown": {name: float((curve / curve.cummax() - 1).min()) for name, curve in crash.items()},
         "factor_examples": {name: factor_rows(signals, CONFIG["factors"]["active"], pd.Timestamp(day), "RELIANCE")
                             for name, day in EXAMPLES.items()},
         "example_days": EXAMPLES,

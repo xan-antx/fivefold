@@ -7,11 +7,13 @@ Started 27 Dec 2026, 23:29 IST.
 | 0 Setup and data | Done |
 | 1 Factors | Done |
 | 2 Engine | Done |
-| 3 Proofs | In progress |
-| 4 Freeze and final test | Not started |
-| 5 Dashboard | Written, not yet tested |
-| 6 Extras | Not started |
-| 7 Clean-up and reports | Not started |
+| 3 Proofs | Done |
+| 4 Freeze and final test | Done. Frozen in commit `244ceef`, unseen test run once at 23:51 IST on 27 Dec 2026 |
+| 5 Dashboard | Done. Every tab opened in a browser and by an automatic test |
+| 6 Extras | Done. Live cards work. Telegram is dry-run only, nothing was sent |
+| 7 Clean-up and reports | Done |
+
+Next: nothing left to build. See section 8 of `BUILD_REPORT.md` for what the student must do.
 
 ## Decisions I made
 
@@ -31,9 +33,17 @@ Started 27 Dec 2026, 23:29 IST.
 14. "Fills one day late" is tested by letting every buy and sell signal act one session late. Stops are resting orders and are not delayed.
 15. A stock refused many days in a row counts once in the refused-trades proof.
 16. Before seeing any result after 2021, three alternatives and the choice rule were written in `tools/try_settings.py`. Reason: costs took about 95% of the profit before costs on development data.
+17. The highest Calmar on 2016-2021 was alternative 2, a stop of 4 x ATR, so it was chosen. The position size uses the same stop distance, so the planned risk stays at 1%. The tight stop stays at 1 x ATR.
+18. A bug was fixed before the freeze: the tightened stop was still used at the first open of a new month. The three alternatives were run again after the fix, and the choice stayed the same. `results/proofs_starting_rules.json` and commit `a9ccf48` show the starting rules before this fix.
+19. The monthly loss limit looks at the day of the decision. So the first new order comes after the first close of the next month.
+20. The dashboard and `today` always use `config_frozen.yaml`. `backtest` and `proofs` use `config.yaml`, so practice changes show there.
+21. `today` counts the current day only after 7 PM IST, when the NSE files are complete.
+22. Telegram settings come from environment variables, not from the config, because the config is frozen.
+23. After the unseen test, one comparison was added: the same stocks with the same share of cash. It changed no rule.
+24. The first quick test of the NSE links used a browser-like User-Agent. After that, every request used an honest project name. Both worked.
 
 ## Problems found
 
-- Starting rules, development 2016-2021: +1.7% against +195.1% for holding the same stocks. Checked: this is the rules, not a bug.
+- Starting rules, development 2016-2021, before the bug fix: +1.7% against +195.1% for holding the same stocks. Checked: this is the rules, not a bug.
 - The Wikipedia page `NIFTY_50` has data only from 2016-06-21, so Crowd Panic is "missing" until about 20 August 2016.
 - Yahoo has no India VIX value on 19 days and no Nifty value on 8 days. The factors vote 0 on those days.
