@@ -37,7 +37,7 @@ def load_prices(end_date, folder, stocks):
     for fix in read_until(folder / "corrections.csv", end_date).itertuples():
         if fix.action == "drop":
             prices[fix.stock] = prices[fix.stock].drop(fix.date, errors="ignore")
-        else:
+        elif fix.action == "replace":
             bar = [fix.open, fix.high, fix.low, fix.close, int(fix.volume)]
             prices[fix.stock].loc[fix.date, ["open", "high", "low", "close", "volume"]] = bar
     return prices

@@ -109,8 +109,14 @@ def find_corrections(prices):
             reply.raise_for_status()
             nse = pd.read_csv(io.StringIO(reply.text), skipinitialspace=True)
             nse = nse[(nse["SERIES"] == "EQ") & (nse["DATE1"] == f"{day:%d-%b-%Y}")].set_index("SYMBOL")
+        nobody_traded = all(frame["volume"].get(day, 0) == 0 for frame in prices.values())
         for stock, frame in prices.items():
-            if nse is None or nse.empty:
+            if nse is None and not nobody_traded:
+                # NSE has no such file for older years. Others traded, so the market was open: change nothing.
+                if frame["volume"].get(day, 1) == 0:
+                    rows.append({"date": day, "stock": stock, "action": "keep",
+                                 "why": "Yahoo had an empty bar; NSE has no file to repair it, so it was left as it is"})
+            elif nse is None or nse.empty:
                 rows.append({"date": day, "stock": stock, "action": "drop", "why": "NSE was closed that day"})
             elif frame.at[day, "volume"] == 0:
                 bar, before = nse.loc[stock], frame.loc[:day].iloc[-2]
