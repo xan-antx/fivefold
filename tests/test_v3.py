@@ -4,6 +4,9 @@ from helpers import flat_market
 
 from fivefold import explain, factors, proofs, v3
 from fivefold.config import ROOT, load_config
+from fivefold.data import load_dataset
+from fivefold.decision import build_signals
+from fivefold.engine import run_backtest
 from fivefold.robust import weekday_decisions
 
 
@@ -57,3 +60,14 @@ def test_v3_has_no_leak_and_follows_its_rules():
         assert row["cut"] == [] and row["scrambled"] == []
     config, data, signals, result = proofs.baseline("v3", "original", "proofs")
     assert all(explain.broken_rules(t, signals, data, config) == [] for _, t in result.trades.iterrows())
+
+
+def test_a_new_account_with_no_history_still_gets_cards():
+    """The first forward prediction is made before the account has lived a single day."""
+    config = load_config(ROOT / "config_v3_frozen.yaml")
+    data = load_dataset("2019-12-27")
+    signals = build_signals(data, config)
+    result = run_backtest(data, signals, config, "2019-12-30", "2019-12-27")
+    cards = [explain.make_card(data, signals, result, config, data.days[-1], stock) for stock in config["universe"]]
+    assert result.equity.empty and {card["action"] for card in cards} <= {"BUY", "STAY OUT"}
+    assert any(card["action"] == "BUY" for card in cards)

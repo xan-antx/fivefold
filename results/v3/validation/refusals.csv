@@ -1,0 +1,49 @@
+date,stock,reason
+2022-01-21,INFY,waiting after a stop-out
+2022-01-28,LT,waiting after a stop-out
+2022-01-28,TCS,waiting after a stop-out
+2022-01-28,RELIANCE,waiting after a stop-out
+2022-01-28,INFY,waiting after a stop-out
+2022-02-18,ICICIBANK,waiting after a stop-out
+2022-02-25,BHARTIARTL,monthly loss limit was hit
+2022-02-25,SBIN,monthly loss limit was hit
+2022-02-25,ICICIBANK,monthly loss limit was hit
+2022-02-25,TCS,monthly loss limit was hit
+2022-04-13,INFY,waiting after a stop-out
+2022-04-22,TCS,waiting after a stop-out
+2022-05-06,SBIN,waiting after a stop-out
+2022-05-13,RELIANCE,waiting after a stop-out
+2022-06-24,RELIANCE,waiting after a stop-out
+2022-09-09,BHARTIARTL,waiting after a stop-out
+2022-09-30,ICICIBANK,waiting after a stop-out
+2022-09-30,SBIN,waiting after a stop-out
+2022-09-30,LT,waiting after a stop-out
+2022-10-07,ITC,waiting after a stop-out
+2022-11-18,HINDUNILVR,waiting after a stop-out
+2022-11-25,ITC,waiting after a stop-out
+2022-12-23,ICICIBANK,waiting after a stop-out
+2022-12-23,SBIN,waiting after a stop-out
+2022-12-23,ITC,waiting after a stop-out
+2022-12-30,BHARTIARTL,waiting after a stop-out
+2022-12-30,HINDUNILVR,waiting after a stop-out
+2023-01-13,HDFCBANK,waiting after a stop-out
+2023-02-03,LT,waiting after a stop-out
+2023-02-03,HDFCBANK,waiting after a stop-out
+2023-03-03,TCS,waiting after a stop-out
+2023-03-17,HDFCBANK,waiting after a stop-out
+2023-05-05,HDFCBANK,waiting after a stop-out
+2023-05-12,LT,waiting after a stop-out
+2023-06-30,SBIN,waiting after a stop-out
+2023-07-21,HINDUNILVR,waiting after a stop-out
+2023-07-28,ITC,waiting after a stop-out
+2023-08-04,SBIN,waiting after a stop-out
+2023-08-04,HDFCBANK,waiting after a stop-out
+2023-09-01,RELIANCE,waiting after a stop-out
+2023-09-29,ICICIBANK,waiting after a stop-out
+2023-09-29,INFY,waiting after a stop-out
+2023-10-06,INFY,waiting after a stop-out
+2023-10-27,LT,waiting after a stop-out
+2023-10-27,BHARTIARTL,waiting after a stop-out
+2023-10-27,ITC,waiting after a stop-out
+2023-10-27,TCS,waiting after a stop-out
+2023-12-22,BHARTIARTL,waiting after a stop-out
