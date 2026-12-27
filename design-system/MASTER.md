@@ -18,11 +18,12 @@ Layouts were studied; no logo, text, artwork or exact design was copied.
 - **Zerodha Kite:** plain rows with aligned numbers beat a wall of boxes. Colour is rare.
 - **Stripe:** one clear sentence first, then the evidence. Long explanations are folded away.
 - **Linear:** a quiet rail, hairline borders, small type with strong contrast steps, instant response.
+- **Kwala Intel:** answer the questions a person really asks, in order: levels, plan, what proves it wrong, why it moved. Its look was not used.
 - **ui-vault** (MIT, a list of links): used only to find reference systems for dense data and paired light and dark scales.
 
 ## The signature: the vote mark
 
-Five bars on one line, one per factor. A bar above the line is a +1 vote, below is -1, a dot is no vote. It is the logo, it is on every card, and it always means the same thing. Votes are never green or red, because a vote is not a gain.
+Five bars on one line, one per factor. A bar above the line is a +1 vote, below is -1, a dot is no vote. It is the logo, it is on every card of V1 to V3, and it always means the same thing. V4 has no votes: its cards show a place bar, filled to the share held now, with a mark at the share wanted. Votes are never green or red, because a vote is not a gain.
 
 ## Colour
 

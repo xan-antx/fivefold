@@ -35,6 +35,14 @@ def read_xray(stock):
     return page
 
 
+def made_at():
+    """When the X-ray files were written. A new time means new pages."""
+    index = load_json(XRAY / "index.json")
+    if index is None:
+        raise NotFound("There are no X-ray files yet. Run python run.py xray.")
+    return index["made_at"]
+
+
 def answer_parts(line):
     """Splits "SBIN: Add: from 6% ... It is in ... No clear edge ..." into the answer, how it looks, and the past."""
     answer, looks, past = line.split(": ", 1)[1].split(". ", 2)

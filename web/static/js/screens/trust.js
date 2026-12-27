@@ -50,10 +50,10 @@ const trustPlaces = (d) => html`<div>
     ${check("The rules did not change after the freeze", d.frozen.passed, `${d.frozen.file} ${d.frozen.passed ? "still matches" : "does not match"} its saved fingerprint. Checked just now.`, html`<p class="note code">SHA-256 ${d.frozen.sha256}</p>`)}
     ${d.tests ? check("The program passes its own tests", d.tests.passed, `Last run: ${d.tests.summary.replace(/ in [\d.]+s/g, "").replace(" + ", " and ")}.`, html`<p class="note">Run them again with “python run.py test”.</p>`) : ""}</ul></section>
   <section class="section"><div class="section-head"><h2>Is the strategy any good?</h2><p class="note">Findings on all years, 2010 to 2026.</p></div><ul class="proofs">
-    ${finding("Did it pass its own marks?", { word: d.marks.word, sentence: `${d.marks.passed} of ${d.marks.total}. It always fell less than holding. It never earned 80% of what holding made.` }, marksTable(d.marks))}
+    ${finding("Did it help, by its own pass marks?", { word: d.marks.word, sentence: `${d.marks.passed} of ${d.marks.total}. It always fell less than holding. It never earned 80% of what holding made.` }, marksTable(d.marks))}
     ${finding("Did each rule help?", d.rules, rulesTable(d.rules))}
     ${finding("Do the signals matter?", d.signals, signalsTable(d.signals))}
-    ${finding("Is there a loss limit?", { word: "weak", sentence: d.limits.sentence }, html`<p class="note">The first plan promised a monthly limit and an account limit. V4 only reports them. Higher costs and late trades were tested for V1 to V3, not for V4.</p>`)}</ul></section>
+    ${finding("Do its limits protect the whole account?", { word: "weak", sentence: d.limits.sentence }, html`<p class="note">The first plan promised a monthly limit and an account limit. V4 only reports them. Higher costs and late trades were tested for V1 to V3, not for V4.</p>`)}</ul></section>
   ${d.forward ? html`<section class="section"><div class="section-head"><h2>Predictions you can check later</h2><p class="note">${plural(d.forward.count, "prediction")} saved so far</p></div>
     <p>The latest was saved on <b>${clock(d.forward.written_at)}</b>, with data until ${day(d.forward.uses_data_until)}. ${d.forward.score ? "" : `The forward test starts at the open of ${day(d.forward.start)}, so there is no result yet.`}</p>
     ${d.forward.score ? html`<dl class="lines forward">${Object.entries(d.forward.score.value_of_10_lakh).map(([name, value]) => html`<div><dt>${name}, from ₹10,00,000</dt><dd>₹${number(value)}</dd></div>`)}</dl>` : ""}

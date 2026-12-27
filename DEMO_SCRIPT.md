@@ -1,31 +1,52 @@
 # Demo script, 2 minutes
 
-It is built around the X-ray. Check the "Show" lines against your new dashboard before recording. The spoken numbers are from data until 24 December 2026. Run `xray` again and check them if you record later.
+**Before recording**
 
-**0:00 Show: the list of ten stocks**
+1. Run `.venv\Scripts\python run.py app` and open http://localhost:8600.
+2. Use a window about 1440 pixels wide, the dark theme, and **V4** at the top.
+3. Open each screen once, so that everything is loaded. Then go back to **Today**.
+4. The numbers below are from data until 24 December 2026. If you run `xray` again, check them first.
 
-> "This is Fivefold: an X-ray for ten of India's best known stocks. Pick one, and in a few seconds you see what to do, why, and how often that has worked before."
+Words in quotes are spoken. Words in *italics* are clicks.
 
-**0:15 Show: SBIN, the answer and the levels**
+**0:00 Today**
 
-> "State Bank of India. The answer is: add, from 6 percent of the account towards 9. Below it are the levels: support, resistance, and how much the stock usually moves in a day."
+> "This is Fivefold, an X-ray for ten large Indian stocks. After the last close of the week it says one clear thing: add State Bank of India and Bharti Airtel, keep the other eight."
 
-**0:35 Show: the plan, "What proves it wrong"**
+**0:12 The X-ray**
 
-> "Every plan says what would prove it wrong. If SBIN touches 1,016 rupees, we sell half. Not everything, because our tests showed that selling everything in a dip and buying back higher was the most expensive mistake."
+*Click **State Bank of India**.*
 
-**0:55 Show: why it moved**
+> "Here is why. The plan is to go from 6 to 9 percent of the account. And this box matters most: what proves it wrong. If the price touches 1,016 rupees, we sell half."
 
-> "It also explains the big moves. On 16 December the stock fell 4 percent while the Nifty fell less than 1. So that was about the bank, not the market."
+*Scroll to **When it looked like this before**.*
 
-**1:10 Show: the track record**
+> "It looked like this in 154 weeks since 2010. A month later the average was flat, against plus 1.5 in an ordinary week. So the tool says: no clear edge. It does not pretend to know."
 
-> "This is the part I am most proud of. It looked like this in 154 weeks since 2010. After those weeks the average month was flat, against plus 1.5 percent normally. So the tool says: no clear edge. It does not pretend to know."
+**0:42 Time Machine, and a losing stock**
 
-**1:30 Show: the results of V4 against holding**
+*Click **Time Machine**. Click **Half sale that helped the most**.*
 
-> "We tested the rules on 17 years, with all costs. They fall less than simply holding: 20 percent instead of 34 in our longest test. They also earn less. You see both on the same screen."
+> "Now it is 7 January 2020. The future is not covered up. Python has not loaded it."
 
-**1:50 Close**
+*Click **Reveal** in the chart.*
 
-> "And from today, every prediction is saved before the market opens. So you never have to trust us. You can check. Thank you."
+> "ICICI Bank fell 45 percent in three months. What went wrong? Mostly the whole market. The next day the level was touched, and we sold half, before most of the fall."
+
+**1:05 Factor Lab**
+
+*Click **Factor Lab**. Switch off **Sell half when the level breaks**.*
+
+> "Is that rule worth it? Without it, 160 percent becomes 288. But the largest fall grows from 20 to 33 percent. That is a choice about risk, not a trick."
+
+**1:22 Trust Centre**
+
+*Click **Trust Centre**.*
+
+> "Is the test honest? Yes: hiding the future changes no decision. Is the strategy good? It passed only 4 of 9 marks I wrote down first. Copies with signals on random dates did about as well."
+
+**1:40 The honest result**
+
+*Point at the table at the top.*
+
+> "So version 4 fell less than simply holding, and earned less, in every period. It is a calmer way to own these stocks, not a way to beat them. From today, every prediction is saved before the market opens. You do not have to trust us. You can check. Thank you."

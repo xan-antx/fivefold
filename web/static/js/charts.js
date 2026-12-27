@@ -25,6 +25,7 @@ function create(box, priceFormatter, extra = {}) {
   return {
     chart,
     style(apply) { item.styles.push(apply); apply(); },
+    alive: () => live.has(item),
     remove() { if (live.delete(item)) chart.remove(); },
   };
 }
@@ -37,7 +38,7 @@ document.addEventListener("themechange", () => {
 });
 
 // Arrow keys move the crosshair, so the values can be read without a mouse.
-function withKeys(box, chart, series, times, valueAt, show) {
+function withKeys(box, chart, alive, series, times, valueAt, show) {
   let place = null;
   box.tabIndex = 0;
   box.setAttribute("role", "group");
@@ -51,7 +52,7 @@ function withKeys(box, chart, series, times, valueAt, show) {
     chart.setCrosshairPosition(valueAt(place), all[place], series);
     show(all[place]);
   });
-  box.addEventListener("blur", () => { place = null; chart.clearCrosshairPosition(); show(null); });
+  box.addEventListener("blur", () => { if (!alive()) return; place = null; chart.clearCrosshairPosition(); show(null); });
 }
 
 // Growth and drawdown ------------------------------------------------------------------------
@@ -65,7 +66,7 @@ export const KEYS = { strategy: "", buy_and_hold: "ink", nifty: "grey", experime
 
 export function lines(box, series, field, onMove) {
   const isFall = field === "fall", format = isFall ? (v) => percent(v, 0) : lakh;
-  const { chart, style, remove } = create(box, format);
+  const { chart, style, remove, alive } = create(box, format);
   const maps = {}, drawn = {};
   for (const item of [...series].reverse()) {   // our own line is drawn last, on top
     const { color, ...rest } = LINES[item.id];
@@ -79,15 +80,15 @@ export function lines(box, series, field, onMove) {
   const main = series[0];
   const show = (time) => onMove(time, Object.fromEntries(series.map((s) => [s.id, time ? maps[s.id].get(time) : s[field].at(-1)[1]])));
   chart.subscribeCrosshairMove((move) => show(move.time ?? null));
-  withKeys(box, chart, drawn[main.id], () => main[field].map(([time]) => time), (n) => main[field][n][1], show);
+  withKeys(box, chart, alive, drawn[main.id], () => main[field].map(([time]) => time), (n) => main[field][n][1], show);
   show(null);
-  return { chart, remove };
+  return { chart, remove, alive };
 }
 
 // Two charts with the same dates show the same day under the pointer.
 export function link(a, b) {
   for (const [from, to] of [[a, b], [b, a]]) {
-    from.chart.timeScale().subscribeVisibleLogicalRangeChange((range) => range && to.chart.timeScale().setVisibleLogicalRange(range));
+    from.chart.timeScale().subscribeVisibleLogicalRangeChange((range) => range && to.alive() && to.chart.timeScale().setVisibleLogicalRange(range));
   }
 }
 
@@ -113,7 +114,7 @@ function markers(marks, detailed) {
 }
 
 export function prices(box, { candles, view, averages = [], onMove, futureBars = 0, move = false }) {
-  const { chart, style, remove } = create(box, (v) => number(v, v < 100 ? 1 : 0), { move, timeScale: futureBars ? { fixRightEdge: false } : {} });
+  const { chart, style, remove, alive } = create(box, (v) => number(v, v < 100 ? 1 : 0), { move, timeScale: futureBars ? { fixRightEdge: false } : {} });
   const candle = chart.addSeries(LC.CandlestickSeries, { priceLineVisible: false, lastValueVisible: true });
   let rows = [], known = new Map(), pathLines = [], pathKey = "", shown = view, detailed = true, levels = [];
   // Hollow means the day closed higher, filled means lower, so the candles also work without colour.
@@ -156,7 +157,7 @@ export function prices(box, { candles, view, averages = [], onMove, futureBars =
     onMove?.(row, known.get(row?.[0]), !time);
   };
   chart.subscribeCrosshairMove((event) => show(event.time ?? null));
-  withKeys(box, chart, candle, () => rows.map(([time]) => time), (n) => rows[n][4], show);
+  withKeys(box, chart, alive, candle, () => rows.map(([time]) => time), (n) => rows[n][4], show);
   show(null);
 
   return {
@@ -173,7 +174,7 @@ export function prices(box, { candles, view, averages = [], onMove, futureBars =
       levels = items.map(({ name, price }) => candle.createPriceLine({ price, title: name, color: css("--soft"), lineWidth: 1, lineStyle: 2, axisLabelVisible: true }));
     },
     axis: () => chart.priceScale("right").width(),
-    edge: () => chart.timeScale().timeToCoordinate(rows.at(-1)[0]),   // where the known past ends
+    edge: () => alive() ? chart.timeScale().timeToCoordinate(rows.at(-1)[0]) : null,   // where the known past ends
   };
 }
 

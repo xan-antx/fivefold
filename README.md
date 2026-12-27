@@ -96,18 +96,20 @@ python3 -m venv .venv
 
 ## The website
 
-| Screen | What it shows |
+It opens on **V4 and the X-ray**. The switch at the top shows V3, V2 or V1 instead.
+
+| Screen | What it shows with V4 |
 | --- | --- |
-| Today | What to do at the next open, the market mood, and one card per stock |
-| Stocks | Candles with our trades and stop, the five votes explained, and the risk numbers |
-| Time Machine | Any past day with the future not loaded. Step, play, then reveal. Losing trades answer "What went wrong?" |
-| Performance | One test at a time: growth, falls, months, years against the target, and a searchable trade log. Also V1 next to V2 |
-| Factor Lab | Switch factors off or move a limit, on 2016-2023 only. An experiment, never saved |
-| Trust Centre | The honest result, the checks that pass or fail, and what the strategy could not show |
+| Today | The ten stocks: add, keep or reduce, how much, what proves it wrong, and what happened after similar weeks |
+| Stocks | The X-ray of one stock: answer, plan, chart, levels, track record, why it moved, company news (information only), and an honest line |
+| Time Machine | Any day since 2010 with the future not loaded. Step, play, then reveal. A fall answers "What went wrong?" |
+| Performance | One period at a time, every buy and sale, and all four versions next to holding |
+| Factor Lab | Switch a rule off or move a limit, on 2016-2023 only. An experiment, never saved |
+| Trust Centre | The honest result, checks that pass or fail, what the rules could not show, and the saved predictions |
 
-The switch at the top changes between V2 and V1. Python does every calculation. The JavaScript only draws. The cards use the saved data up to 24 December 2026, not live prices. For fresh cards, use `python run.py today`.
+Python does every calculation. The JavaScript only draws. Prices are not live: the X-ray shows the day it was made. To refresh it, run `python run.py xray` after 7 PM, then restart `python run.py app`.
 
-A new version needs one entry in `web/site.yaml`, which lists the versions and their result folders. The screens stay the same.
+A new version needs one entry in `web/site.yaml`, which lists the versions and their result folders. If it works like an older version, the screens stay the same.
 
 The site uses [TradingView Lightweight Charts](https://www.tradingview.com/) (Apache 2.0), Lucide icons (ISC), and the fonts Geist and Schibsted Grotesk (OFL). All are stored in `web/static/` with their licences.
 

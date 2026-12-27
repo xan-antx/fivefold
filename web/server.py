@@ -94,7 +94,7 @@ def today():
 @app.get("/api/stock/<name>")
 def stock(name):
     if kind_of(version()) == "places":
-        return send(places.stock_page(name.upper(), places.read_xray(name.upper())["5_company_today"]["fetched_at"]))
+        return send(places.stock_page(name.upper(), places.made_at()))
     return send(replay.stock_page(version(), name.upper()))
 
 

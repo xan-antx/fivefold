@@ -42,3 +42,7 @@ An AI assistant (Claude, in Claude Code) wrote the code, tests and documents fro
 | Stock charts | A change to the stop lines broke the stock page completely. | Found by the next screenshot run and fixed. |
 | Time Machine | The first trading day of 2016 crashed, and one extra day slipped in after pressing Pause. | Found by clicking through it with a script. Both fixed. |
 | Trust Centre | It left out that V2 beat only 23.5% of random strategies in 2022-2023. | Found by comparing with the guides. Added. |
+| Website for V4 | The big number said +1.5% and the sentence under it +1.4%, because a rounded number was rounded again. | Found by looking at the page. The site now shows the exact number, and a test compares both. |
+| Factor Lab | It said that holding made +281.9% in 2016-2023. The right number is +282.3%. | It measured from the first evening, not from the starting money. Fixed, with a test. |
+| Time Machine for V4 | It said "It rose" about a stock that fell 45% in the three months shown. | The headline now uses the same three months as the chart. |
+| Trade log | A name used twice in the code broke the trade log of V1 to V3. | A script that clicks through the site found it. Fixed. |

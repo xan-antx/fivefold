@@ -404,8 +404,9 @@ legend { padding: 0 0 6px; font-weight: 600; }
   .table.log tbody th { grid-column: 1; font-size: var(--t-15); }
   .table.log td { grid-column: 1; color: var(--soft); }
   .table.log td::before { content: none; }
-  .table.log td:nth-child(2)::before { content: "Bought "; display: inline; font-size: inherit; }
+  .table.log td:nth-child(2)::before { content: attr(data-label) " "; display: inline; font-size: inherit; }
   .table.log td:nth-child(3)::before { content: attr(data-label) " "; display: inline; font-size: inherit; }
+  .table.log-places td:nth-child(3)::before { content: none; }
   .table.log td:nth-child(5) { display: none; }
   .table.log td:nth-child(n+6) { grid-column: 2; text-align: right; }
   .table.log td:nth-child(7) { grid-row: 1; font-size: var(--t-15); font-weight: 600; }

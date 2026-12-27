@@ -101,7 +101,7 @@ export async function render(main, { site, version, info, query, still }) {
         put(document.getElementById("legend"), row ? html`<span><b>${day(row[0])}</b></span>${ohlc(row).slice(3).map(([n, v]) => html`<span>${n} <b>${v}</b></span>`)}${level ? html`<span>${places ? "Level" : "Stop"} <b>${money(level, 2)}</b></span>` : ""}` : "");
       } });
       chart.chart.timeScale().subscribeVisibleLogicalRangeChange(() => requestAnimationFrame(cover));
-      chart.chart.timeScale().subscribeSizeChange(() => { chart.range(0); requestAnimationFrame(cover); });
+      chart.chart.timeScale().subscribeSizeChange(() => requestAnimationFrame(() => { if (chart?.edge() == null) return; if (!revealed) chart.range(0); cover(); }));
     }
     chart.range(0);
     chart.lines(places || card.entry == null ? [] : [{ name: "Entry", price: card.entry }]);
@@ -224,5 +224,5 @@ export async function render(main, { site, version, info, query, still }) {
   drawShortcuts();
   drawPlay();
   await load();
-  return () => { clearInterval(timer); cancelAnimationFrame(drawing); request++; chart?.remove(); document.removeEventListener("keydown", onKey); main.removeEventListener("click", onClick); };
+  return () => { clearInterval(timer); cancelAnimationFrame(drawing); request++; chart?.remove(); chart = null; document.removeEventListener("keydown", onKey); main.removeEventListener("click", onClick); };
 }

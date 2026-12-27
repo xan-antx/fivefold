@@ -40,7 +40,7 @@ Finished on 28 December 2026, on branch `v2`. V1 is protected by the tag `v1-fin
 | Freeze | Done at 00:55 IST, commit `edb7112`, before any new stock data |
 | Fresh test on ten new stocks | Run once at 01:00 IST. **V2 lost 2.0%** |
 | Second look on the original ten | +9.8%, not unseen |
-| Website | Done on the branch `ui`, on 28 December 2026. It replaces the Streamlit dashboard and shows V1 and V2 |
+| Website | Done on the branch `ui`, on 28 December 2026. It replaces the Streamlit dashboard and shows V1 to V4 and the X-ray |
 | Results as files | Done, in `reports/` |
 
 ### Website decisions I made
@@ -50,8 +50,11 @@ Finished on 28 December 2026, on branch `v2`. V1 is protected by the tag `v1-fin
 3. The stop lines in the charts are rebuilt from the rules. A test checks that each one ends at the stop saved in the trade log.
 4. Buy, sell and votes are never green or red. Those colours only mean gain and loss.
 5. The design skill UI/UX Pro Max was used and is not in git. Its green accent, glow and web fonts were rejected. See `design-system/MASTER.md`.
-6. No link was given for the reference site "Kwala", so it was not studied.
-7. V3 is on its own branch and is not in the website.
+6. The reference site is Kwala Intel. Only its order of questions was used: levels, plan, what proves it wrong, why it moved. No text, colour or picture was copied.
+7. The branch `v4` was merged into `ui`. The site opens on V4, because the X-ray is the product now.
+8. The X-ray files round their averages, and their sentences do not. The site shows the number from the sentence, so both agree.
+9. In the Time Machine, the track record is counted again with only the weeks known on that day. It starts in 2016, because the older years are in another file.
+10. V4 passed 4 of its 9 marks. The site calls that "did not help", because it is fewer than half.
 
 ### V2 decisions I made
 
