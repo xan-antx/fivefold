@@ -32,6 +32,21 @@ def comparison(periods):
     return table(["Period", "What", "Total return", "Yearly return", "Maximum drawdown", "Calmar"], rows)
 
 
+def cash_mix_text(periods):
+    """Is our smaller drawdown just the result of holding cash? The numbers come from tools/facts.py."""
+    facts = load_json(RESULTS / "facts.json")
+    if not facts:
+        return ""
+    rows = [[TITLES[name], f"{mix['share_in_stocks']:.0%}", pct(mix["total_return"]), f"-{mix['max_drawdown']:.1%}",
+             f"{mix['calmar']:.2f}", pct(periods[name]["strategy"]["total_return"]),
+             f"-{periods[name]['strategy']['max_drawdown']:.1%}"]
+            for name, mix in facts["same_cash_share"].items() if name in periods]
+    return ("A fair question is whether the smaller drawdown comes only from holding cash. This table buys the same "
+            "10 stocks with only the share of money that Fivefold had invested on average, and leaves the rest in cash. "
+            "It was added after the unseen test and changed no rule.\n\n"
+            + table(["Period", "In stocks", "Mix return", "Mix drawdown", "Mix Calmar", "Fivefold return", "Fivefold drawdown"], rows))
+
+
 def targets(periods, risk):
     def row(label, function):
         return [label] + [function(metrics["strategy"]) for metrics in periods.values()]
@@ -59,8 +74,8 @@ def trading(periods):
         row("Money invested, average", lambda m: f"{m['average_invested']:.0%}"),
         row("Fees and taxes", lambda m: rupees(m["fees"])),
         row("Slippage", lambda m: rupees(m["slippage"])),
-        row("Profit before costs", lambda m: rupees(m["final_equity"] - 1_000_000 + m["fees"] + m["slippage"])),
-        row("Profit after costs", lambda m: rupees(m["final_equity"] - 1_000_000)),
+        row("Profit before costs", lambda m: rupees(m["final_equity"] - m["final_equity"] / (1 + m["total_return"]) + m["fees"] + m["slippage"])),
+        row("Profit after costs", lambda m: rupees(m["final_equity"] - m["final_equity"] / (1 + m["total_return"]))),
     ])
 
 
@@ -139,6 +154,7 @@ def write_report(path=ROOT / "BACKTEST_REPORT.md"):
         "**Calmar** is the yearly return divided by the maximum drawdown. Each period starts with ₹10,00,000.",
         "## Results against both comparisons", comparison(periods),
         "Our stock prices include dividends. The Nifty 50 here does not, and it has no costs.",
+        cash_mix_text(periods),
         "## Targets and limits", targets(periods, config["risk"]),
         "## Trades and costs", trading(periods),
         "## Profit and loss by month and year"]

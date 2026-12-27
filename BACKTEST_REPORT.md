@@ -20,6 +20,14 @@ A **backtest** replays the rules on old prices. **Drawdown** is the fall from th
 
 Our stock prices include dividends. The Nifty 50 here does not, and it has no costs.
 
+A fair question is whether the smaller drawdown comes only from holding cash. This table buys the same 10 stocks with only the share of money that Fivefold had invested on average, and leaves the rest in cash. It was added after the unseen test and changed no rule.
+
+| Period | In stocks | Mix return | Mix drawdown | Mix Calmar | Fivefold return | Fivefold drawdown |
+| --- | --- | --- | --- | --- | --- | --- |
+| Development 2016-2021 | 41% | +80.0% | -19.8% | 0.52 | +22.3% | -9.6% |
+| Validation 2022-2023 | 49% | +19.1% | -6.4% | 1.45 | +1.7% | -8.8% |
+| Unseen 2024-2026 | 41% | +7.1% | -8.8% | 0.26 | +4.9% | -9.6% |
+
 ## Targets and limits
 
 | Target or limit | Development 2016-2021 | Validation 2022-2023 | Unseen 2024-2026 |

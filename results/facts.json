@@ -1,0 +1,300 @@
+{
+  "delivery_example": {
+    "stock": "SBIN",
+    "day": "2024-01-16 00:00:00",
+    "profit": -92.31138164390609,
+    "votes": [
+      {
+        "factor": "Trend",
+        "vote": 0,
+        "reason": "Trend is mixed: price is 8.9% above its 200-day average, and volume favours down days.",
+        "counted": true
+      },
+      {
+        "factor": "Relative strength",
+        "vote": 0,
+        "reason": "It moved about as much as the Nifty over 6 months (-4.7 points).",
+        "counted": true
+      },
+      {
+        "factor": "Delivery",
+        "vote": 1,
+        "reason": "Delivery is 1.12 times normal while the price rose 1.8%: buyers are keeping shares.",
+        "counted": true
+      },
+      {
+        "factor": "Fear",
+        "vote": 0,
+        "reason": "Market fear is ordinary: India VIX is higher than on 78% of days in the past year.",
+        "counted": true
+      },
+      {
+        "factor": "Crowd Panic",
+        "vote": 1,
+        "reason": "No public panic: crash-related Wikipedia reading is at or below normal (z -0.5).",
+        "counted": true
+      }
+    ]
+  },
+  "same_cash_share": {
+    "development": {
+      "share_in_stocks": 0.4101603035719584,
+      "final_equity": 1800023.0538414246,
+      "total_return": 0.8000230538414246,
+      "yearly_return": 0.10295058126995693,
+      "max_drawdown": 0.19834254863272693,
+      "calmar": 0.5190544438379263
+    },
+    "validation": {
+      "share_in_stocks": 0.48565863849633795,
+      "final_equity": 1190988.1188887584,
+      "total_return": 0.19098811888875833,
+      "yearly_return": 0.09204777731204694,
+      "max_drawdown": 0.0636191564717995,
+      "calmar": 1.446856299530614
+    },
+    "unseen": {
+      "share_in_stocks": 0.4126315611526725,
+      "final_equity": 1071199.3459450358,
+      "total_return": 0.07119934594503574,
+      "yearly_return": 0.02335823791473035,
+      "max_drawdown": 0.08841798512558485,
+      "calmar": 0.26417971277623414
+    }
+  },
+  "best_unseen_trade": {
+    "stock": "ICICIBANK",
+    "signal_date": "2026-09-18 00:00:00",
+    "entry_date": "2026-09-21 00:00:00",
+    "entry_price": 1348.473948852539,
+    "shares": 120,
+    "first_stop": 1262.2185499013149,
+    "exit_date": "2026-11-23 00:00:00",
+    "exit_price": 1608.1375253672375,
+    "exit_reason": "stop",
+    "last_stop": 1608.94199636542,
+    "entry_fees": 215.417722276376,
+    "exit_fees": 223.40787125182854,
+    "slippage": 177.40452271158574,
+    "profit": 30720.80358823561,
+    "return": 0.1898491971509532,
+    "planned_loss": 10350.647874146898,
+    "equity_at_entry": 1043386.7042819624,
+    "sessions_held": 42,
+    "atr_at_signal": 21.563849737806024,
+    "close_at_signal": 1338.9000244140625,
+    "score": 0.4,
+    "highest_close": 1640.0,
+    "open_on_exit_day": 1639.0,
+    "votes": [
+      {
+        "factor": "Trend",
+        "vote": 0,
+        "reason": "Trend is mixed: price is 1.5% below its 200-day average, and volume favours down days.",
+        "counted": true
+      },
+      {
+        "factor": "Relative strength",
+        "vote": 1,
+        "reason": "It beat the Nifty by 6.3 points over 6 months.",
+        "counted": true
+      },
+      {
+        "factor": "Delivery",
+        "vote": 0,
+        "reason": "Delivery is normal (1.07 times its average), so it does not vote.",
+        "counted": true
+      },
+      {
+        "factor": "Fear",
+        "vote": 1,
+        "reason": "Market fear is low: India VIX is higher than on 29% of days in the past year.",
+        "counted": true
+      },
+      {
+        "factor": "Crowd Panic",
+        "vote": 0,
+        "reason": "Crash-related Wikipedia reading is a little above normal (z +1.3), so it does not vote.",
+        "counted": true
+      }
+    ]
+  },
+  "worst_unseen_trade": {
+    "stock": "HINDUNILVR",
+    "signal_date": "2024-10-01 00:00:00",
+    "entry_date": "2024-10-03 00:00:00",
+    "entry_price": 2769.8802213140048,
+    "shares": 48,
+    "first_stop": 2539.400040842621,
+    "exit_date": "2024-10-23 00:00:00",
+    "exit_price": 2493.3731258933103,
+    "exit_reason": "stop",
+    "last_stop": 2542.880366541169,
+    "entry_fees": 181.20396868858984,
+    "exit_fees": 147.5186496583968,
+    "slippage": 126.31479382651742,
+    "profit": -13601.06319854032,
+    "return": -0.10229882184887482,
+    "planned_loss": 11063.048662626425,
+    "equity_at_entry": 1120816.935745441,
+    "sessions_held": 14,
+    "atr_at_signal": 57.620045117845926,
+    "close_at_signal": 2782.7724609375,
+    "score": 0.8,
+    "highest_close": 2753.838623046875,
+    "open_on_exit_day": 2494.620436111366,
+    "votes": [
+      {
+        "factor": "Trend",
+        "vote": 1,
+        "reason": "Uptrend: price is 12.9% above its 200-day average, the 50-day average is above the 200-day, and volume favours up days.",
+        "counted": true
+      },
+      {
+        "factor": "Relative strength",
+        "vote": 1,
+        "reason": "It beat the Nifty by 15.2 points over 6 months.",
+        "counted": true
+      },
+      {
+        "factor": "Delivery",
+        "vote": 0,
+        "reason": "Delivery is normal (1.07 times its average), so it does not vote.",
+        "counted": true
+      },
+      {
+        "factor": "Fear",
+        "vote": 1,
+        "reason": "Market fear is low: India VIX is higher than on 23% of days in the past year.",
+        "counted": true
+      },
+      {
+        "factor": "Crowd Panic",
+        "vote": 1,
+        "reason": "No public panic: crash-related Wikipedia reading is at or below normal (z -0.6).",
+        "counted": true
+      }
+    ],
+    "explained": [
+      "Rules followed: yes, checked against the data. The order was given after the close on 01 Oct 2024, filled at the next open, and closed because the stop was hit.",
+      "Planned loss at the first stop: ₹11,063. Actual loss with costs: ₹13,601 (1.21% of the account).",
+      "The stock opened at ₹2,494.62, already below the stop of ₹2,542.88. A stop cannot protect against a fall that happens overnight.",
+      "Factors that voted against the buy: none. Factors that did not vote: Delivery."
+    ]
+  },
+  "factor_examples": {
+    "fear": [
+      {
+        "factor": "Trend",
+        "vote": 0,
+        "reason": "Trend is mixed: price is 19.9% below its 200-day average, and volume favours down days.",
+        "counted": true
+      },
+      {
+        "factor": "Relative strength",
+        "vote": 0,
+        "reason": "It moved about as much as the Nifty over 6 months (-0.0 points).",
+        "counted": true
+      },
+      {
+        "factor": "Delivery",
+        "vote": 0,
+        "reason": "Delivery is normal (1.07 times its average), so it does not vote.",
+        "counted": true
+      },
+      {
+        "factor": "Fear",
+        "vote": -1,
+        "reason": "Market fear is high: India VIX is higher than on 100% of days in the past year.",
+        "counted": true
+      },
+      {
+        "factor": "Crowd Panic",
+        "vote": -1,
+        "reason": "Public panic: crash-related Wikipedia reading has spiked (z +2.7).",
+        "counted": true
+      }
+    ],
+    "panic": [
+      {
+        "factor": "Trend",
+        "vote": 0,
+        "reason": "Trend is mixed: price is 26.2% below its 200-day average, and volume favours down days.",
+        "counted": true
+      },
+      {
+        "factor": "Relative strength",
+        "vote": 0,
+        "reason": "It moved about as much as the Nifty over 6 months (-1.1 points).",
+        "counted": true
+      },
+      {
+        "factor": "Delivery",
+        "vote": 0,
+        "reason": "Delivery is normal (1.02 times its average), so it does not vote.",
+        "counted": true
+      },
+      {
+        "factor": "Fear",
+        "vote": -1,
+        "reason": "Market fear is high: India VIX is higher than on 100% of days in the past year.",
+        "counted": true
+      },
+      {
+        "factor": "Crowd Panic",
+        "vote": 0,
+        "reason": "Crash-related Wikipedia reading is a little above normal (z +1.7), so it does not vote.",
+        "counted": true
+      }
+    ],
+    "panic_us_news": [
+      {
+        "factor": "Trend",
+        "vote": 1,
+        "reason": "Uptrend: price is 4.4% above its 200-day average, the 50-day average is above the 200-day, and volume favours up days.",
+        "counted": true
+      },
+      {
+        "factor": "Relative strength",
+        "vote": 1,
+        "reason": "It beat the Nifty by 8.8 points over 6 months.",
+        "counted": true
+      },
+      {
+        "factor": "Delivery",
+        "vote": 0,
+        "reason": "Delivery is normal (1.06 times its average), so it does not vote.",
+        "counted": true
+      },
+      {
+        "factor": "Fear",
+        "vote": 0,
+        "reason": "Market fear is ordinary: India VIX is higher than on 40% of days in the past year.",
+        "counted": true
+      },
+      {
+        "factor": "Crowd Panic",
+        "vote": -1,
+        "reason": "Public panic: crash-related Wikipedia reading has spiked (z +3.0).",
+        "counted": true
+      }
+    ]
+  },
+  "example_days": {
+    "fear": "2020-03-13",
+    "panic": "2020-03-16",
+    "panic_us_news": "2022-08-01"
+  },
+  "profit_by_stock_unseen": {
+    "BHARTIARTL": 11456.0,
+    "HDFCBANK": 21651.0,
+    "HINDUNILVR": -14008.0,
+    "ICICIBANK": 34286.0,
+    "INFY": 22997.0,
+    "ITC": -28203.0,
+    "LT": 973.0,
+    "RELIANCE": -1343.0,
+    "SBIN": 28856.0,
+    "TCS": -28037.0
+  }
+}
