@@ -1,0 +1,131 @@
+{
+  "about": "Hand-picked by size: the 6 sales that helped most and the 6 that hurt most. Always show the totals with them.",
+  "all_sales": 566,
+  "stock_was_lower_later": 0.4382,
+  "average_move_after": 0.0162,
+  "sum_saved_rupees": -556603,
+  "helped_most": [
+    {
+      "stock": "HDFCBANK",
+      "date": "2020-02-28",
+      "xray_date": "2020-02-27",
+      "period": "2016-2023",
+      "sold_at": 545.11,
+      "price_20_sessions_later": 387.45,
+      "move_after": -0.2892,
+      "saved_rupees": 22229
+    },
+    {
+      "stock": "ICICIBANK",
+      "date": "2020-02-28",
+      "xray_date": "2020-02-27",
+      "period": "2016-2023",
+      "sold_at": 480.84,
+      "price_20_sessions_later": 300.58,
+      "move_after": -0.3749,
+      "saved_rupees": 21992
+    },
+    {
+      "stock": "INFY",
+      "date": "2022-04-12",
+      "xray_date": "2022-04-11",
+      "period": "2016-2023",
+      "sold_at": 1504.84,
+      "price_20_sessions_later": 1292.3,
+      "move_after": -0.1412,
+      "saved_rupees": 16791
+    },
+    {
+      "stock": "LT",
+      "date": "2020-02-26",
+      "xray_date": "2020-02-25",
+      "period": "2016-2023",
+      "sold_at": 1086.79,
+      "price_20_sessions_later": 765.88,
+      "move_after": -0.2953,
+      "saved_rupees": 15083
+    },
+    {
+      "stock": "INFY",
+      "date": "2019-09-23",
+      "xray_date": "2019-09-20",
+      "period": "2016-2023",
+      "sold_at": 635.22,
+      "price_20_sessions_later": 522.41,
+      "move_after": -0.1776,
+      "saved_rupees": 11733
+    },
+    {
+      "stock": "BHARTIARTL",
+      "date": "2015-08-11",
+      "xray_date": "2015-08-10",
+      "period": "2010-2015",
+      "sold_at": 338.61,
+      "price_20_sessions_later": 293.18,
+      "move_after": -0.1342,
+      "saved_rupees": 10858
+    }
+  ],
+  "hurt_most": [
+    {
+      "stock": "RELIANCE",
+      "date": "2022-03-07",
+      "xray_date": "2022-03-04",
+      "period": "2016-2023",
+      "sold_at": 1014.5,
+      "price_20_sessions_later": 1189.39,
+      "move_after": 0.1724,
+      "saved_rupees": -18363
+    },
+    {
+      "stock": "TCS",
+      "date": "2013-06-25",
+      "xray_date": "2013-06-24",
+      "period": "2010-2015",
+      "sold_at": 509.73,
+      "price_20_sessions_later": 640.64,
+      "move_after": 0.2568,
+      "saved_rupees": -17935
+    },
+    {
+      "stock": "HDFCBANK",
+      "date": "2020-09-24",
+      "xray_date": "2020-09-23",
+      "period": "2016-2023",
+      "sold_at": 479.13,
+      "price_20_sessions_later": 575.74,
+      "move_after": 0.2016,
+      "saved_rupees": -13429
+    },
+    {
+      "stock": "BHARTIARTL",
+      "date": "2022-09-07",
+      "xray_date": "2022-09-06",
+      "period": "2016-2023",
+      "sold_at": 671.83,
+      "price_20_sessions_later": 764.55,
+      "move_after": 0.138,
+      "saved_rupees": -13351
+    },
+    {
+      "stock": "RELIANCE",
+      "date": "2019-09-19",
+      "xray_date": "2019-09-18",
+      "period": "2016-2023",
+      "sold_at": 523.17,
+      "price_20_sessions_later": 629.71,
+      "move_after": 0.2036,
+      "saved_rupees": -12785
+    },
+    {
+      "stock": "SBIN",
+      "date": "2021-04-12",
+      "xray_date": "2021-04-09",
+      "period": "2016-2023",
+      "sold_at": 293.22,
+      "price_20_sessions_later": 333.28,
+      "move_after": 0.1366,
+      "saved_rupees": -12779
+    }
+  ]
+}

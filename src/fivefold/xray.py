@@ -13,7 +13,7 @@ from .config import OLD, RAW, ROOT, load_config
 from .data import load_dataset
 from .engine import equal_parts
 from .pipeline import save_json
-from .v4 import FROZEN_V4, build_v4_signals, run_v4
+from .v4 import FROZEN_V4, PERIODS, build_v4_signals, run_v4
 
 OUT = ROOT / "reports" / "xray"
 MODEL_START = "2024-01-01"
@@ -80,7 +80,10 @@ def track_record(cases, stock, look):
     words = list(look)
     if alike["one month"].count() < ENOUGH:  # drop the least important word to find more cases
         alike, words = own[(own["trend"] == look[0]) & (own["fast"] == look[1])], words[:2]
-    record = {"looks_like": ", ".join(words), "since": "2010", "periods": {}}
+    done = alike.dropna(subset=["one month"])
+    record = {"looks_like": ", ".join(words), "since": "2010", "periods": {},
+              # one dot per similar week, for the picture: the date and the return of the month after it
+              "dots": [[str(day.date()), number(value)] for day, value in zip(done["date"], done["one month"])]}
     for name, sessions in AHEAD.items():
         past, ordinary = alike[name].dropna(), own[name].dropna()
         level, sentence = confidence(past, ordinary, sessions)
@@ -194,19 +197,21 @@ def headline(stock, action, now, wanted, look, record):
     return f"{stock}: {words} It is in {'an' if look[0][0] == 'u' else 'a'} {look[0]}, {look[1]}, with {look[2]}. {month['in_words']}"
 
 
-def build_all(folder=RAW, end=None, with_company=True):
-    """Writes one file for each of the ten stocks and an index. Returns the index."""
+def make_pages(folder=RAW, end=None, with_company=True):
+    """The ten X-ray pages and the index, using nothing after `end`. This also makes the X-ray of any past day from 2016 on."""
     config = load_config(FROZEN_V4)
     end = end or config["data"]["end"]
     data = load_dataset(end, folder, config)
     signals = build_v4_signals(data, config)
-    model = run_v4(data, signals, config, MODEL_START, end)
+    start = MODEL_START if pd.Timestamp(end) >= pd.Timestamp(MODEL_START) else "2016-01-01"
+    model = run_v4(data, signals, config, start, end)
     day, decided = data.days[-1], model.decisions["date"].max()
     trend, fast, fear = looks(data, signals)
     cases = past_cases(config, folder, end)
     index = {"made_at": datetime.now().astimezone().isoformat(timespec="seconds"), "uses_data_until": str(day.date()),
              "last_decision_day": str(decided.date()),
              "about": "V4 rules. A learning project, not investment advice. V4 missed its own pass marks, see V4_REPORT.md.", "stocks": []}
+    pages = {}
     for stock in config["universe"]:
         row = model.decisions[(model.decisions["date"] == decided) & (model.decisions["stock"] == stock)].iloc[0].copy()
         holding = model.holdings[stock]
@@ -224,13 +229,46 @@ def build_all(folder=RAW, end=None, with_company=True):
                 "chart": {"dates": [str(d.date()) for d in data.days[-250:]], "close": data.close[stock].iloc[-250:].round(2).tolist(),
                           "average_50": ind.ema(data.close[stock], 50).iloc[-250:].round(2).tolist(),
                           "average_200": ind.ema(data.close[stock], 200).iloc[-250:].round(2).tolist()}}
-        save_json(page, OUT / f"{stock}.json")
+        pages[stock] = page
         index["stocks"].append({"stock": stock, "file": f"{stock}.json", "action": row["action"], "close": page["2_levels"]["close"],
                                 "place_now": number(row["now"]), "place_wanted": number(row["target"]),
                                 "what_proves_it_wrong": number(row["level"], 2), "level_broken": bool(row["broken"]),
                                 "confidence": record["periods"]["one month"]["confidence"], "in_one_line": page["1_answer"]["in_one_line"]})
+    return pages, index
+
+
+def build_all(folder=RAW, end=None, with_company=True):
+    """Writes one file for each of the ten stocks and an index. Returns the index."""
+    pages, index = make_pages(folder, end, with_company)
+    for stock, page in pages.items():
+        save_json(page, OUT / f"{stock}.json")
     save_json(index, OUT / "index.json")
     return index
+
+
+def broken_levels():
+    """Every time V4 sold half since 2010, and what the stock did in the next 20 sessions.
+
+    `saved_rupees` is what the sold half would have lost (or made, if negative) in those 20 sessions.
+    """
+    config, rows = load_config(FROZEN_V4), []
+    for period, (start, end, folder) in PERIODS.items():
+        data = load_dataset(end, folder, config)
+        fills = run_v4(data, build_v4_signals(data, config), config, start, end).fills
+        for sale in fills[fills["reason"] == "level broken, half sold"].itertuples():
+            i = data.days.get_loc(sale.date)
+            if i + 20 < len(data.days):
+                later = data.close[sale.stock].iloc[i + 20]
+                before = data.days[i - 1]
+                rows.append({"stock": sale.stock, "date": str(sale.date.date()), "xray_date": str(before.date()), "period": period,
+                             "sold_at": number(sale.price, 2), "price_20_sessions_later": number(later, 2),
+                             "move_after": number(later / sale.price - 1), "saved_rupees": round(sale.shares * (sale.price - later))})
+    table = pd.DataFrame(rows)
+    best, worst = table.nlargest(6, "saved_rupees"), table.nsmallest(6, "saved_rupees")
+    return {"about": "Hand-picked by size: the 6 sales that helped most and the 6 that hurt most. Always show the totals with them.",
+            "all_sales": len(table), "stock_was_lower_later": number((table["saved_rupees"] > 0).mean()),
+            "average_move_after": number(table["move_after"].mean()), "sum_saved_rupees": int(table["saved_rupees"].sum()),
+            "helped_most": best.to_dict("records"), "hurt_most": worst.to_dict("records")}
 
 
 def score_forward(data, config, start, end):

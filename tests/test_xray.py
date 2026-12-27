@@ -55,3 +55,19 @@ def test_track_record_uses_only_finished_cases():
     cases = xray.past_cases(load_config(FROZEN_V4), RAW, "2023-06-30")
     assert cases["date"].max() <= pd.Timestamp("2023-06-30")
     assert cases[cases["date"] > "2023-06-02"]["one month"].isna().all()  # their month was not over yet
+
+
+def test_xray_of_a_past_day_never_contains_the_future():
+    pages, index = xray.make_pages(RAW, "2020-03-06", with_company=False)
+    assert index["uses_data_until"] == "2020-03-06"
+    for page in pages.values():
+        dots = page["6_track_record"]["dots"]
+        assert page["chart"]["dates"][-1] == "2020-03-06"
+        assert len(dots) == page["6_track_record"]["periods"]["one month"]["similar_weeks"]
+        assert all(day <= "2020-02-07" for day, _ in dots)  # a month must be over before it can be counted
+
+
+def test_broken_levels_show_help_and_harm():
+    moments = xray.broken_levels()
+    assert moments["helped_most"][0]["saved_rupees"] > 0 > moments["hurt_most"][0]["saved_rupees"]
+    assert moments["all_sales"] > 500 and 0 < moments["stock_was_lower_later"] < 1

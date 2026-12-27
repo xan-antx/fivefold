@@ -88,10 +88,11 @@ def forward(hashes):
 def xray_and_forward_v4(digest):
     """Fresh X-ray files, and a dated V4 prediction that is never changed later."""
     from .v4 import FROZEN_V4
-    from .xray import build_all, score_forward
+    from .xray import OUT, broken_levels, build_all, score_forward
     config = load_config(FROZEN_V4)
     end = fresh_data(config)
     index = build_all(LIVE, end)
+    save_json(broken_levels(), OUT / "moments.json")
     for row in index["stocks"]:
         print(f"  {row['action']:7} {row['in_one_line']}")
     data = load_dataset(end, LIVE, config)
