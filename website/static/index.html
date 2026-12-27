@@ -1,11 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fivefold</title>
 <meta name="description" content="Fivefold publishes a position, a risk level and the historical record for ten large companies listed on the NSE.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
+<script>try { if (localStorage.getItem("fivefold-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch { /* storage is off: stay light */ }</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -16,7 +19,9 @@
     <a href="#/">Coverage</a>
     <a href="#/review">Historical review</a>
     <a href="#/performance">Performance</a>
+    <a href="#/lab">Factor Lab</a>
     <a href="#/methodology">Methodology</a>
+    <button type="button" id="theme">Dark theme</button>
   </nav>
 </header>
 <main id="main" tabindex="-1" aria-live="polite"></main>

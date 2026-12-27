@@ -12,7 +12,7 @@ V4 AND X-RAY COMPLETE (28 December 2026, branch `v4`)
 | X-ray | `reports/xray/`, one file per stock |
 | Forward test | `forward/v4/`, first prediction written before the open of 28 December 2026 |
 
-| Website | `website/`, opened with `python run.py app`. It replaces the Streamlit dashboard, which is still in the tag `v1-final` |
+| Website | `website/`, opened with `python run.py app`. It replaces the Streamlit dashboard, which is still in the tag `v1-final`. Factor Lab and dark theme added on the branch `formal` |
 
 V4 decisions: one design only. On the first day all ten are bought, so V4 starts together with holding. A stock whose level broke is whole again after a weekly close above that level.
 

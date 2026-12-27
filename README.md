@@ -66,7 +66,7 @@ python3 -m venv .venv
 .venv/bin/python run.py app
 ```
 
-`all` works offline from the saved data. `app` opens the website at http://localhost:8700.
+`all` works offline from the saved data. `app` opens the website at http://localhost:8700. Its pages are Coverage, Historical review, Performance, Factor Lab and Methodology.
 
 ## Commands
 
@@ -114,7 +114,7 @@ The V1 settings are in `config.yaml`, with a frozen copy in `config_frozen.yaml`
 | `data/fresh/`, `data/old/` | The same for the ten new stocks, and for 2008-2015 |
 | `data/rates/`, `data/calendar/` | RBI repo rate history with its source, and the last trading day of each week |
 | `results/` | Every number used in the reports. V2 is in `results/v2/` |
-| `website/` | The website: a small server in plain Python, one page, one style sheet and one script |
+| `website/` | The website: a small server in plain Python, one page, one style sheet and one script. It has a light and a dark theme |
 | `reports/` | All V1 and V2 results as plain CSV and JSON files |
 | `tools/` | The three stop settings we tried, the V1 diagnosis, and the real examples used in the guides |
 

@@ -164,7 +164,7 @@ All are in `src/fivefold/`.
 | `pipeline.py` | Joins all steps for one period. Saves the results. | `run_period`, `save_run` |
 | `report.py`, `report_v2.py`, `export.py` | Write `BACKTEST_REPORT.md` and the files in `reports/`. | `write_report`, `v2_sections`, `export_all` |
 | `v4.py`, `xray.py` | The current rules, and the data of each company page. | `place`, `run_v4`, `track_record` |
-| `website/server.py` | The website. It uses only Python's own web server. | `answer`, `review`, `outcome` |
+| `website/server.py` | The website. It uses only Python's own web server. The Factor Lab runs the rules again with one switched off, on 2016 to 2023 only, and saves nothing. | `answer`, `review`, `outcome`, `trial`, `lab_result` |
 | `live.py`, `telegram.py` | Fresh cards, and an optional sender that is off by default. | `latest_cards`, `offer_to_send` |
 
 **Learn `v4.py` first. It holds the rules that the website shows.**

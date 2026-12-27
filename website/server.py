@@ -12,16 +12,18 @@ from urllib.parse import parse_qs, urlparse
 import numpy as np
 import pandas as pd
 
-from fivefold.config import RAW, ROOT, load_config
+from fivefold.config import RAW, ROOT, changed, load_config
 from fivefold.data import load_dataset
 from fivefold.pipeline import load_json
-from fivefold.v4 import FROZEN_V4, build_v4_signals, run_v4
+from fivefold.metrics import period_returns
+from fivefold.v4 import CASES, FROZEN_V4, build_v4_signals, compare, run_v4
 from fivefold.xray import make_pages
 
 STATIC = Path(__file__).parent / "static"
 XRAY = ROOT / "reports" / "xray"
 PORT = 8700
-TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
+TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+         ".svg": "image/svg+xml"}
 COMPANIES = {
     "RELIANCE": ("Reliance Industries", "Energy, retail and telecom"), "HDFCBANK": ("HDFC Bank", "Private sector bank"),
     "ICICIBANK": ("ICICI Bank", "Private sector bank"), "SBIN": ("State Bank of India", "Public sector bank"),
@@ -175,9 +177,79 @@ def published():
     return rows
 
 
+# Factor Lab ------------------------------------------------------------------------------------
+LAB_RULES = {"half": ("Sell half at the risk level", "no half sale when the level breaks"), "volatility": ("Raise weights when volatility is high", "no fear rule"),
+             "dip": ("Raise the weight below the 50-day average in a rising trend", "no dip rule"), "delivery": ("Follow delivery", "no delivery rule")}
+LAB_LIMITS = {"weight": ("Standard weight", "%", 5, 10, 0.5), "distance": ("Risk level, times the average daily range", "", 2, 8, 0.5)}
+
+
+def lab():
+    """The rules that can be switched off and the limits that can be moved, with their published values."""
+    config = load_config(FROZEN_V4)
+    published = {"weight": config["places"]["normal"] * 100, "distance": config["places"]["level_atr"]}
+    return {"rules": [{"id": key, "name": name} for key, (name, _) in LAB_RULES.items()], "until": str(lab_dataset()[1].days[-1].date()),
+            "limits": [{"id": key, "name": name, "unit": unit, "low": low, "high": high, "step": step, "value": round(published[key], 2)}
+                       for key, (name, unit, low, high, step) in LAB_LIMITS.items()]}
+
+
+@lru_cache(maxsize=1)
+def lab_dataset():
+    """Prices up to the end of 2023 only. Nothing later is loaded, so the lab cannot use it."""
+    config = load_config(FROZEN_V4)
+    data = load_dataset(config["periods"]["proofs"][1], RAW, config)
+    return config, data, build_v4_signals(data, config)
+
+
+@lru_cache(maxsize=64)
+def trial(off, weight, distance):
+    """The rules with some of them switched off, exactly as in the saved proofs. Nothing is written to disk."""
+    config, data, signals = lab_dataset()
+    places = {"normal": weight / 100, "level_atr": distance}
+    for key in off:
+        places.update(CASES[LAB_RULES[key][1]])
+    config = changed(config, "places", **places)
+    start, end = config["periods"]["proofs"]
+    result = run_v4(data, signals, config, start, end)
+    table, curves, invested = compare(data, result, config, start, end)
+    numbers = {name: part["without_interest"] for name, part in table.items()}
+    years = period_returns(curves["strategy"], config["places"]["start_capital"], "YE")
+    return numbers, {"orders": len(result.fills), "invested": invested}, curves["strategy"], years
+
+
+def lab_limit(query, key):
+    name, unit, low, high, _ = LAB_LIMITS[key]
+    try:
+        value = float(query[key])
+    except ValueError as error:
+        raise BadRequest(f"{name} must be a number.") from error
+    if not low <= value <= high:
+        raise BadRequest(f"{name} must be between {low}{unit} and {high}{unit}.")
+    return round(value, 2)
+
+
+def lab_result(query):
+    """The tested rules beside the published ones, 2016 to 2023."""
+    off = tuple(key for key in query.get("off", "").split(",") if key)
+    if any(key not in LAB_RULES for key in off):
+        raise BadRequest("That is not one of the rules.")
+    wanted = (tuple(sorted(set(off))), lab_limit(query, "weight"), lab_limit(query, "distance"))
+    normal = ((), *(limit["value"] for limit in lab()["limits"]))
+    (before, count, curve, years), (after, new_count, new_curve, new_years) = trial(*normal), trial(*wanted)
+    rows = [("Total return", "return", before["strategy"]["total_return"], after["strategy"]["total_return"]),
+            ("Largest decline", "decline", before["strategy"]["max_drawdown"], after["strategy"]["max_drawdown"]),
+            ("Yearly return divided by largest decline", "ratio", before["strategy"]["calmar"], after["strategy"]["calmar"]),
+            ("Purchases and sales", "count", count["orders"], new_count["orders"]),
+            ("Average share invested", "share", count["invested"], new_count["invested"])]
+    weeks = curve[::-1].iloc[::5][::-1].index  # one point for every five sessions, counted back from the last day
+    return {"changed": wanted != normal, "measures": [{"name": name, "kind": kind, "published": old, "tested": new, "difference": new - old} for name, kind, old, new in rows],
+            "held": {key: before["buy_and_hold"][key] for key in ("total_return", "max_drawdown")}, "dates": [str(day.date()) for day in weeks],
+            "value": {"published": curve.loc[weeks].round(0).tolist(), "tested": new_curve.loc[weeks].round(0).tolist()},
+            "years": [{"year": day.year, "published": float(old), "tested": float(new)} for (day, old), new in zip(years.items(), new_years)]}
+
+
 ROUTES = {"/api/coverage": lambda q: coverage(), "/api/company": lambda q: company_page(q["symbol"]), "/api/cases": lambda q: cases(),
           "/api/review": lambda q: review(q["date"], q["symbol"]), "/api/outcome": lambda q: outcome(q["date"], q["symbol"]),
-          "/api/performance": lambda q: performance()}
+          "/api/performance": lambda q: performance(), "/api/lab": lambda q: lab(), "/api/lab-result": lab_result}
 
 
 def answer(address):

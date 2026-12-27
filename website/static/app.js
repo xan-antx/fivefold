@@ -45,6 +45,8 @@ function seal(closes, size, rings) {
   return `<svg class="seal" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><path d="${path}Z" fill="none" stroke="currentColor" stroke-width="${size > 100 ? 0.6 : 0.5}"/></svg>`;
 }
 
+const ink = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();  // a colour of the chosen theme, for canvas
+
 // A plait of fine lines, as on a share certificate. `unit` is the length of one repeat, so that ends always meet.
 function plait(ctx, length, height, lines) {
   const repeats = Math.max(1, Math.round(length / 88)), unit = length / repeats;
@@ -64,7 +66,7 @@ function paintBand() {
   const canvas = document.createElement("canvas"), scale = 3, length = 88;
   canvas.width = length * scale; canvas.height = 22 * scale;
   const ctx = canvas.getContext("2d");
-  ctx.scale(scale, scale); ctx.strokeStyle = "#17594a"; ctx.lineWidth = 0.55;
+  ctx.scale(scale, scale); ctx.strokeStyle = ink("--green"); ctx.lineWidth = 0.55;
   plait(ctx, length, 22, 10);
   document.querySelector(".band").style.backgroundImage = `url(${canvas.toDataURL()})`;
 }
@@ -74,7 +76,7 @@ function paintFrame() {
   if (!canvas) return;
   const { width, height } = canvas.getBoundingClientRect(), edge = parseFloat(getComputedStyle(canvas.parentElement).borderTopWidth), ctx = canvas.getContext("2d");
   canvas.width = width * 2; canvas.height = height * 2;
-  ctx.scale(2, 2); ctx.strokeStyle = "#17594a"; ctx.lineWidth = 0.65;
+  ctx.scale(2, 2); ctx.strokeStyle = ink("--green"); ctx.lineWidth = 0.65;
   const sides = [[0, 0, 0, width], [width, 0, 90, height], [width, height, 180, width], [0, height, 270, height]];
   for (const [x, y, turn, length] of sides) {
     ctx.save(); ctx.translate(x, y); ctx.rotate((turn * Math.PI) / 180); ctx.translate(edge, 0);
@@ -95,12 +97,12 @@ const steps = (low, high, count) => {
 };
 
 // lines: [{values, color, width, dash, name}]. `total` leaves empty room on the right for an outcome.
-function lineChart({ dates, lines, level, marks = [], total = dates.length, format = rupees, height = 380, base }) {
+function lineChart({ dates, lines, level, marks = [], total = dates.length, format = rupees, height = 380, base, about }) {
   const narrow = innerWidth < 860, W = narrow ? Math.max(340, innerWidth - 48) : 1100, left = 4, right = narrow ? 74 : 92, top = 22, bottom = 30, inside = W - left - right;
   const all = lines.flatMap((l) => l.values).concat(level ? [level] : []).filter((v) => v !== null);
   const room = (Math.max(...all) - Math.min(...all)) * 0.06, low = base ?? Math.min(...all) - room, high = Math.max(...all) + room;
   const X = (i) => left + (i / (total - 1)) * inside, Y = (v) => top + (1 - (v - low) / (high - low)) * (height - top - bottom);
-  const grid = steps(low, high, 5).map((v) => `<line x1="${left}" x2="${W - right}" y1="${Y(v)}" y2="${Y(v)}" stroke="#dbe7e0"/><text x="${W - right + 10}" y="${Y(v) + 4}">${esc(format(v))}</text>`).join("");
+  const grid = steps(low, high, 5).map((v) => `<line x1="${left}" x2="${W - right}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--tint-deep)"/><text x="${W - right + 10}" y="${Y(v) + 4}">${esc(format(v))}</text>`).join("");
   let previous = -99;
   const labels = dates.map((d, i) => {
     const month = d.slice(0, 7);
@@ -111,7 +113,7 @@ function lineChart({ dates, lines, level, marks = [], total = dates.length, form
   const draw = lines.map((l) => {
     let pen = false;
     const path = l.values.map((v, i) => { if (v === null) { pen = false; return ""; } const p = `${pen ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`; pen = true; return p; }).join("");
-    return `<path class="${l.className ?? ""}" d="${path}" fill="none" stroke="${l.color}" stroke-width="${l.width ?? 2}" stroke-linejoin="round" ${l.dash ? `stroke-dasharray="${l.dash}"` : ""}/>`;
+    return `<path class="${l.className ?? ""}" d="${path}" fill="none" style="stroke:${l.color}" stroke-width="${l.width ?? 2}" stroke-linejoin="round" ${l.dash ? `stroke-dasharray="${l.dash}"` : ""}/>`;
   }).join("");
   // The label goes where the price is furthest from the risk level, so that they do not cross.
   const closes = lines.at(-1).values.some((v) => v === null) ? lines.at(-2).values : lines.at(-1).values, span = Math.ceil((175 / inside) * total);
@@ -120,9 +122,10 @@ function lineChart({ dates, lines, level, marks = [], total = dates.length, form
     const near = Math.min(...closes.slice(i, i + span).filter((v) => v !== null).map((v) => Math.abs(v - level)));
     if (near > best && near < Infinity) { best = near; spot = i; }
   }
-  const risk = level ? `<line x1="${left}" x2="${W - right}" y1="${Y(level)}" y2="${Y(level)}" stroke="#8c2433" stroke-width="1.5" stroke-dasharray="7 5"/>${narrow ? "" : `<text class="label-risk" x="${X(spot)}" y="${Y(level) - 7}">Risk level ${esc(price(level))}</text>`}` : "";
-  const dots = marks.map((m) => `<g class="mark"><circle cx="${X(m.index)}" cy="${Y(m.value)}" r="6" fill="${m.sell ? "#8c2433" : "#fff"}" stroke="${m.sell ? "#8c2433" : "#17594a"}" stroke-width="2.5"/><title>${esc(m.title)}</title></g>`).join("");
-  return { svg: `<svg viewBox="0 0 ${W} ${height}" role="img">${grid}${labels}${risk}${draw}${dots}<line class="cross" y1="${top}" y2="${height - bottom}" stroke="#475a52" hidden/></svg>`, X, W, left, inside, top, bottom, height, total };
+  const risk = level ? `<line x1="${left}" x2="${W - right}" y1="${Y(level)}" y2="${Y(level)}" style="stroke:var(--ox)" stroke-width="1.5" stroke-dasharray="7 5"/>` : "";
+  const riskLabel = level && !narrow ? `<text class="label-risk" x="${X(spot)}" y="${Y(level) - 7}">Risk level ${esc(price(level))}</text>` : "";  // above the lines, so it stays readable
+  const dots = marks.map((m) => `<g class="mark"><circle cx="${X(m.index)}" cy="${Y(m.value)}" r="6" style="fill:var(${m.sell ? "--ox" : "--paper"});stroke:var(${m.sell ? "--ox" : "--green"})" stroke-width="2.5"/><title>${esc(m.title)}</title></g>`).join("");
+  return { svg: `<svg viewBox="0 0 ${W} ${height}" role="img" aria-label="${esc(about)}">${grid}${labels}${risk}${draw}${riskLabel}${dots}<line class="cross" y1="${top}" y2="${height - bottom}" style="stroke:var(--soft)" hidden/></svg>`, X, W, left, inside, top, bottom, height, total };
 }
 
 function readOnHover(holder, chart, describe) {
@@ -145,11 +148,11 @@ function dotChart(record) {
   const from = Math.floor(low / size), to = Math.ceil(high / size) + 1, X = (v) => 14 + ((v / size - from) / (to - from)) * (W - 28);
   for (const dot of dots) (bins[Math.floor(dot[1] / size)] ??= []).push(dot);
   const tallest = Math.max(...Object.values(bins).map((b) => b.length)), H = top + tallest * unit + 34, ground = H - 30;
-  const circles = Object.entries(bins).flatMap(([bin, list]) => list.map((dot, n) => `<circle cx="${X((Number(bin) + 0.5) * size).toFixed(1)}" cy="${ground - (n + 0.5) * unit}" r="${r}" fill="${dot[1] < 0 ? "#8c2433" : "#17594a"}"><title>Week of ${date(dot[0])}: ${pct(dot[1])} in the following month</title></circle>`)).join("");
-  const month = record.periods["one month"], line = (value, text, y, anchor) => `<line x1="${X(value)}" x2="${X(value)}" y1="${y + 6}" y2="${ground}" stroke="#14231e" stroke-width="1.5"/><text x="${X(value) + (anchor === "end" ? -6 : 6)}" y="${y + 4}" text-anchor="${anchor}" style="fill:#14231e">${text}</text>`;
+  const circles = Object.entries(bins).flatMap(([bin, list]) => list.map((dot, n) => `<circle cx="${X((Number(bin) + 0.5) * size).toFixed(1)}" cy="${ground - (n + 0.5) * unit}" r="${r}" style="fill:var(${dot[1] < 0 ? "--ox" : "--green"})"><title>Week of ${date(dot[0])}: ${pct(dot[1])} in the following month</title></circle>`)).join("");
+  const month = record.periods["one month"], line = (value, text, y, anchor) => `<line x1="${X(value)}" x2="${X(value)}" y1="${y + 6}" y2="${ground}" style="stroke:var(--ink)" stroke-width="1.5"/><text x="${X(value) + (anchor === "end" ? -6 : 6)}" y="${y + 4}" text-anchor="${anchor}" style="fill:var(--ink)">${text}</text>`;
   const lower = month.average <= month.ordinary_week_average;
   const axis = (narrow ? [-0.2, 0, 0.2] : [-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3]).filter((v) => v / size >= from && v / size <= to).map((v) => `<text x="${X(v)}" y="${H - 8}" text-anchor="middle">${v ? pct(v, 0) : "0%"}</text>`).join("");
-  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Return in the month after each of ${dots.length} comparable weeks"><line x1="14" x2="${W - 14}" y1="${ground}" y2="${ground}" stroke="#b9ccc2"/>${circles}${line(month.average, `Comparable weeks ${pct(month.average)}`, 8, lower ? "end" : "start")}${line(month.ordinary_week_average, `All weeks ${pct(month.ordinary_week_average)}`, 8, lower ? "start" : "end")}${axis}</svg></div>`;
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Return in the month after each of ${dots.length} comparable weeks"><line x1="14" x2="${W - 14}" y1="${ground}" y2="${ground}" style="stroke:var(--line)"/>${circles}${line(month.average, `Comparable weeks ${pct(month.average)}`, 8, lower ? "end" : "start")}${line(month.ordinary_week_average, `All weeks ${pct(month.ordinary_week_average)}`, 8, lower ? "start" : "end")}${axis}</svg></div>`;
 }
 
 // Sentences built from numbers --------------------------------------------------------------------
@@ -192,8 +195,13 @@ function certificate(d, title = d.name) {
   </div>${seal(d.seal, 270, 22)}</div></div>`;
 }
 
-const priceLines = (c) => [{ values: c.average_200, color: "#8fb3a4", width: 2 }, { values: c.average_50, color: "#4d8a77", width: 1.5, dash: "3 4" }, { values: c.close, color: "#14231e", width: 2.25 }];
-const priceKey = key([["#14231e", "Closing price"], ["#4d8a77", "50-day average", true], ["#8fb3a4", "200-day average"], ["#8c2433", "Risk level", true]]);
+const priceLines = (c) => [{ values: c.average_200, color: "var(--average-200)", width: 2 }, { values: c.average_50, color: "var(--average-50)", width: 1.5, dash: "3 4" }, { values: c.close, color: "var(--ink)", width: 2.25 }];
+const priceKey = key([["var(--ink)", "Closing price"], ["var(--average-50)", "50-day average", true], ["var(--average-200)", "200-day average"], ["var(--ox)", "Risk level", true]]);
+
+// The same facts as the picture, for people who listen to the page.
+const priceStory = (name, dates, close, level) => { const known = close.filter((v) => v !== null);
+  return `Closing price of ${name} from ${date(dates[0])} to ${date(dates.at(-1))}. Lowest ${price(Math.min(...known))}, highest ${price(Math.max(...known))}, last ${price(known.at(-1))}. Risk level ${price(level)}.`; };
+const valueStory = (title, dates, names, from, format) => `${title}, from ${date(dates[0])} to ${date(dates.at(-1))}. On the last day: ${Object.keys(names).map((k) => `${names[k]} ${format(from[k].at(-1))}`).join(", ")}.`;
 
 function precedent(record, name) {
   const m = record.periods["one month"], q = record.periods["three months"];
@@ -227,7 +235,7 @@ async function coveragePage() {
 
 async function companyPage(symbol) {
   const d = await get(`company?symbol=${encodeURIComponent(symbol)}`), x = d.page, c = x.chart, l = x["2_levels"], p = x["3_plan"], today = x["5_company_today"];
-  const chart = lineChart({ dates: c.dates, lines: priceLines(c), level: p.what_proves_it_wrong });
+  const chart = lineChart({ dates: c.dates, lines: priceLines(c), level: p.what_proves_it_wrong, about: priceStory(d.name, c.dates, c.close, p.what_proves_it_wrong) });
   const labels = { "market value in rupees": (n) => `₹${(n / 1e12).toFixed(1)} lakh crore`, "price to earnings": (n) => n.toFixed(1), "price to book": (n) => n.toFixed(1) };
   main.innerHTML = `<a class="back" href="#/">All companies</a>${certificate(d)}
     <section><h2>Price and risk level</h2><div class="chart" id="price"><p class="reading"></p>${chart.svg}${priceKey}</div></section>
@@ -271,12 +279,12 @@ async function reviewPage(symbol, day) {
   try { d = await get(`review?symbol=${encodeURIComponent(symbol)}&date=${encodeURIComponent(day)}`); }
   catch (problem) { holder.innerHTML = `<p class="error">${esc(problem.message)}</p>`; return; }
   const c = d.page.chart, seen = 120, dates = c.dates.slice(-seen), past = { close: c.close.slice(-seen), average_50: c.average_50.slice(-seen), average_200: c.average_200.slice(-seen) };
-  const level = d.page["3_plan"].what_proves_it_wrong, total = seen + 60, chart = lineChart({ dates, lines: priceLines(past), level, total });
+  const level = d.page["3_plan"].what_proves_it_wrong, total = seen + 60, chart = lineChart({ dates, lines: priceLines(past), level, total, about: `${priceStory(d.name, dates, past.close, level)} Later prices have not been loaded.` });
   const start = (chart.X(seen - 1) / chart.W) * 100, width = ((chart.X(total - 1) - chart.X(seen - 1)) / chart.W) * 100;
   holder.innerHTML = `${certificate(d)}<section><h2>Price and risk level</h2><p class="prose" style="margin-top:1rem">${riskSentence(d)}</p><div class="chart" id="past"><p class="reading"></p><div style="position:relative">${chart.svg}
       <div class="cover" style="left:${start}%;width:${width}%;top:${(chart.top / chart.height) * 100}%;bottom:${(chart.bottom / chart.height) * 100}%;background:var(--tint)"><button class="button large" type="button">Show the outcome</button></div></div>${priceKey}</div><div id="after"></div></section>
     <section><h2>Comparable weeks known on that day</h2>${precedent(d.page["6_track_record"], d.name)}</section>`;
-  paintFrame();
+  paintFrame(); openWideTables();
   const read = (o) => (i) => { const n = i ?? null; if (n === null) return o ? "Filled marks are sales. Open marks are purchases." : "Prices after this date have not been loaded."; const all = o ? dates.concat(o.dates) : dates, close = o ? past.close.concat(o.close) : past.close; return all[n] ? `${date(all[n])}: close ${price(close[n])}` : ""; };
   readOnHover(document.getElementById("past"), chart, read(null));
   holder.querySelector(".cover button").addEventListener("click", async (e) => {
@@ -292,9 +300,9 @@ async function reviewPage(symbol, day) {
 function showOutcome(d, o, dates, past, level, total, read) {
   const all = dates.concat(o.dates), empty = o.dates.map(() => null), last = past.close.at(-1);
   const lines = priceLines({ close: past.close.concat(empty), average_50: past.average_50.concat(empty), average_200: past.average_200.concat(empty) });
-  lines.push({ values: dates.map((_, i) => (i === dates.length - 1 ? last : null)).concat(o.close), color: "#14231e", width: 2.75, className: "future" });
+  lines.push({ values: dates.map((_, i) => (i === dates.length - 1 ? last : null)).concat(o.close), color: "var(--ink)", width: 2.75, className: "future" });
   const marks = o.actions.filter((a) => all.includes(a.date)).map((a) => ({ index: all.indexOf(a.date), value: a.price, sell: a.side === "sell", title: `${date(a.date)}: ${a.side === "sell" ? "sold" : "bought"} at ${price(a.price)}` }));
-  const chart = lineChart({ dates: all, lines, level, marks, total }), holder = document.getElementById("past");
+  const chart = lineChart({ dates: all, lines, level, marks, total, about: `${priceStory(d.name, all, past.close.concat(o.close), level)} ${marks.map((m) => m.title).join(". ")}.` }), holder = document.getElementById("past");
   holder.querySelector("div").innerHTML = chart.svg;
   readOnHover(holder, chart, read);
   const line = holder.querySelector(".future"), length = line.getTotalLength(), dots = [...holder.querySelectorAll(".mark")];
@@ -311,9 +319,9 @@ function showOutcome(d, o, dates, past, level, total, read) {
 }
 
 async function performancePage() {
-  const d = await get("performance"), names = { strategy: "Fivefold", buy_and_hold: "Same companies, equal weight, held", nifty: "Nifty 50" }, colors = { strategy: "#17594a", buy_and_hold: "#14231e", nifty: "#9aa8a1" };
+  const d = await get("performance"), names = { strategy: "Fivefold", buy_and_hold: "Same companies, equal weight, held", nifty: "Nifty 50" }, colors = { strategy: "var(--green)", buy_and_hold: "var(--ink)", nifty: "var(--quiet)" };
   const lines = (from) => Object.keys(names).reverse().map((k) => ({ values: from[k], color: colors[k], width: k === "strategy" ? 3 : 1.75 }));
-  const growth = lineChart({ dates: d.dates, lines: lines(d.value), format: (v) => `₹${v / 100000} lakh`, base: 0 }), fall = lineChart({ dates: d.dates, lines: lines(d.fall), format: (v) => pct(v, 0), height: 280 });
+  const growth = lineChart({ dates: d.dates, lines: lines(d.value), format: (v) => `₹${v / 100000} lakh`, base: 0, about: valueStory("Value of ₹10,00,000 invested in January 2010", d.dates, names, d.value, lakh) }), fall = lineChart({ dates: d.dates, lines: lines(d.fall), format: (v) => pct(v, 0), height: 280, about: valueStory("Decline from the highest value", d.dates, names, d.fall, (v) => pct(v)) });
   const names3 = Object.keys(names), show = key(names3.map((k) => [colors[k], names[k]]));
   main.innerHTML = `<h1>Smaller declines, at the cost of a lower return.</h1>
     <p class="lead">Since 2010 the largest decline of Fivefold was ${share(-d.largest_fall.strategy)}, against ${share(-d.largest_fall.buy_and_hold)} for holding the same ten companies. ₹10 lakh became ${lakh(d.final.strategy)}, against ${lakh(d.final.buy_and_hold)}.</p>
@@ -349,9 +357,75 @@ async function methodologyPage() {
     <section><h2>Status</h2><p class="prose">Fivefold is a student research project. It is not registered with the Securities and Exchange Board of India as a research analyst or investment adviser. Nothing here is an offer, a recommendation or investment advice.</p></section>`;
 }
 
+// Factor Lab: runs the written rules again with some of them switched off, on 2016 to 2023 only.
+async function labPage() {
+  const setup = await get("lab"), start = setup.limits;
+  main.innerHTML = `<h1>What each rule contributes.</h1>
+    <p class="lead">Switch a rule off, or move one of its limits. The history from 2016 to 2023 is then calculated again and shown beside the published rules.</p>
+    <p class="finding caution" style="margin-top:1.5rem"><strong>This is an experiment.</strong> It does not change the published positions and uses no prices after 2023. A setting that looks best here has only been fitted to the past.</p>
+    <div class="trial"><form aria-label="Rules to test"><fieldset><legend>Rules</legend>${setup.rules.map((x) => `<label class="rule"><input type="checkbox" name="rule" value="${x.id}" checked><span>${esc(x.name)}</span></label>`).join("")}</fieldset>
+      <fieldset><legend>Limits</legend>${start.map((x) => `<label class="limit"><span>${esc(x.name)}</span><output class="num" data-for="${x.id}">${x.value}${x.unit}</output><input type="range" name="${x.id}" min="${x.low}" max="${x.high}" step="${x.step}" value="${x.value}"><small>Published: ${x.value}${x.unit}</small></label>`).join("")}</fieldset>
+      <button type="reset" class="button">Restore the published rules</button></form><div id="trial" aria-live="polite"></div></div>
+    <section><h2>Value of ₹10,00,000 invested in January 2016</h2><div class="chart" id="trial-chart"><p class="reading"></p><div class="picture"></div></div></section>
+    <section><h2>By calendar year</h2><div class="wide" id="trial-years"></div></section>`;
+  const form = main.querySelector("form"), result = document.getElementById("trial"), names = { published: "Published rules", tested: "Tested rules" };
+  let turn = 0, wait;
+  async function run() {
+    const mine = ++turn, chosen = new FormData(form), off = setup.rules.map((x) => x.id).filter((id) => !chosen.getAll("rule").includes(id));
+    result.classList.add("waiting");
+    try {
+      const d = await get(`lab-result?off=${off.join(",")}&${start.map((x) => `${x.id}=${chosen.get(x.id)}`).join("&")}`);
+      if (mine !== turn || !result.isConnected) return;
+      const show = { return: (v) => pct(v), decline: (v) => share(v, 1), ratio: (v) => v.toFixed(2), count: (v) => v.toLocaleString("en-IN"), share: (v) => share(v) };
+      const move = { return: points, decline: points, share: points, ratio: (v) => `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(2)}`, count: (v) => `${v > 0 ? "+" : "−"}${Math.abs(v).toLocaleString("en-IN")}` };
+      const total = d.measures[0], deep = d.measures[1];
+      result.innerHTML = `<p class="outcome">${d.changed ? `The return is ${pct(total.tested)} instead of ${pct(total.published)}. The largest decline is ${share(deep.tested, 1)} instead of ${share(deep.published, 1)}.` : `The published rules returned ${pct(total.published)}, with a largest decline of ${share(deep.published, 1)}.`}</p>
+        <div class="wide" style="margin-top:1.5rem"><table class="data"><thead><tr><th>Measure</th><th>Published</th><th>Tested</th><th>Change</th></tr></thead><tbody>${d.measures.map((m) => `<tr><td>${esc(m.name)}</td><td class="num">${show[m.kind](m.published)}</td><td class="num"><strong>${show[m.kind](m.tested)}</strong></td><td class="num">${Math.abs(m.difference) < 0.0005 ? "None" : move[m.kind](m.difference)}</td></tr>`).join("")}</tbody></table></div>
+        <p class="small soft" style="margin-top:1rem">After all costs. Holding the same ten companies returned ${pct(d.held.total_return)}, with a largest decline of ${share(d.held.max_drawdown, 1)}.</p>`;
+      const kinds = d.changed ? ["published", "tested"] : ["published"], colors = { published: "var(--green)", tested: "var(--ink)" };
+      const chart = lineChart({ dates: d.dates, lines: kinds.map((k) => ({ values: d.value[k], color: colors[k], width: k === "published" ? 3 : 1.75 })), format: (v) => `₹${v / 100000} lakh`, height: 320,
+        about: valueStory("Value of ₹10,00,000 invested in January 2016", d.dates, Object.fromEntries(kinds.map((k) => [k, names[k]])), d.value, lakh) });
+      const holder = document.getElementById("trial-chart");
+      holder.querySelector(".picture").innerHTML = chart.svg + key(kinds.map((k) => [colors[k], names[k]]));
+      readOnHover(holder, chart, (i) => { const n = Math.min(i ?? d.dates.length - 1, d.dates.length - 1); return n < 0 ? "" : `${date(d.dates[n])}: ${kinds.map((k) => `${names[k]} ${lakh(d.value[k][n])}`).join(", ")}`; });
+      document.getElementById("trial-years").innerHTML = `<table class="data"><thead><tr><th>Year</th><th>Published rules</th><th>Tested rules</th></tr></thead><tbody>${d.years.map((y) => `<tr><td>${y.year}</td><td class="num">${pct(y.published)}</td><td class="num">${pct(y.tested)}</td></tr>`).join("")}</tbody></table>`;
+      openWideTables();
+    } catch (problem) { if (mine === turn && result.isConnected) result.innerHTML = `<p class="error">${esc(problem.message)}</p>`; }
+    finally { if (mine === turn) result.classList.remove("waiting"); }
+  }
+  const label = () => start.forEach((x) => { form.querySelector(`[data-for="${x.id}"]`).textContent = `${Number(form.elements[x.id].value)}${x.unit}`; });
+  form.addEventListener("submit", (e) => e.preventDefault());
+  form.addEventListener("input", () => { label(); clearTimeout(wait); wait = setTimeout(run, 250); });
+  form.addEventListener("reset", () => setTimeout(() => { label(); run(); }));
+  await run();
+  asOf(setup.until);
+}
+
+// A table that is wider than the screen can be reached and scrolled with the keyboard.
+function openWideTables() {
+  main.querySelectorAll(".wide").forEach((box) => {
+    const wide = box.scrollWidth > box.clientWidth + 1;
+    if (!wide) { box.removeAttribute("tabindex"); box.removeAttribute("role"); box.removeAttribute("aria-label"); return; }
+    box.tabIndex = 0; box.setAttribute("role", "region");
+    box.setAttribute("aria-label", `${box.closest("section")?.querySelector("h2")?.textContent ?? "Results"}: table, scrolls sideways`);
+  });
+}
+addEventListener("resize", openWideTables);
+
+// Theme -------------------------------------------------------------------------------------------
+const themeButton = document.getElementById("theme");
+const nameTheme = () => { themeButton.textContent = document.documentElement.dataset.theme === "dark" ? "Light theme" : "Dark theme"; };
+themeButton.addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("fivefold-theme", next); } catch { /* storage is off: the choice lasts until the page is closed */ }
+  nameTheme(); paintBand(); paintFrame();
+});
+nameTheme();
+
 // Routes ------------------------------------------------------------------------------------------
 const asOf = (day) => { document.getElementById("asof").textContent = `Prices up to the close of ${date(day)}.`; };
-const TITLES = { "": "Coverage", company: "Company", review: "Historical review", performance: "Performance", methodology: "Methodology" };
+const TITLES = { "": "Coverage", company: "Company", review: "Historical review", performance: "Performance", lab: "Factor Lab", methodology: "Methodology" };
 
 async function route() {
   const [page = "", a, b] = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
@@ -359,7 +433,8 @@ async function route() {
   document.title = `${TITLES[page] ?? "Fivefold"} | Fivefold`;
   if (!page || page === "company") scrollTo(0, 0);
   try {
-    await ({ "": coveragePage, company: () => companyPage(a), review: () => reviewPage(a, b), performance: performancePage, methodology: methodologyPage }[page] ?? coveragePage)();
+    await ({ "": coveragePage, company: () => companyPage(a), review: () => reviewPage(a, b), performance: performancePage, lab: labPage, methodology: methodologyPage }[page] ?? coveragePage)();
+    openWideTables();
   } catch (problem) { main.innerHTML = `<h1>This page could not be loaded</h1><p class="error">${esc(problem.message)}</p><p style="margin-top:1rem"><a href="#/">Return to the coverage list</a></p>`; }
 }
 paintBand();
