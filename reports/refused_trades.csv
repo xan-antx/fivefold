@@ -10,3 +10,8 @@ V2,refused: already holding the maximum number of stocks,126,0.00246302300712110
 V2,refused: fear and public panic are both high,12,0.05436666602887342,0.4166666666666667
 V2,refused: monthly loss limit was hit,3,0.05771234727716704,1.0
 V2,refused: waiting after a stop-out,266,0.023708030826208964,0.4849624060150376
+V3,"taken by the strategy, same exit rules",284,0.02650333792078435,0.4507042253521127
+V3,all refused,166,0.029776322316033766,0.4939759036144578
+V3,refused: fear and public panic are both high,9,0.01945659974439733,0.5555555555555556
+V3,refused: monthly loss limit was hit,12,0.022019891924201705,0.5833333333333334
+V3,refused: waiting after a stop-out,145,0.031058768301183506,0.4827586206896552

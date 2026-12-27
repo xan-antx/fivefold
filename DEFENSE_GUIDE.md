@@ -4,6 +4,22 @@ For a 15-minute live interview. Read it aloud once. Every number comes from a fi
 
 **V1** is the first version. **V2** is V1 with two changes: decide once a week, and let three factors choose the stock while the other two only set the size.
 
+## 0. V3 in one minute (new, learn this first)
+
+> "My second version swung a lot, so I asked how much was luck. I ran the same rules, but decided on a different weekday each time. The result for 2016 to 2021 moved from 26% to 46%. The best day was Friday, the day I had used. So part of my good result was luck.
+>
+> I fixed the causes for my ten stocks. Every stock has its own place, so there is no contest. The trend vote uses only two averages. Relative strength no longer votes. And stops do not tighten after a good month. In 2016 to 2021 the swing fell from 19 points to under 6, and costs almost halved.
+>
+> But on 2024 to 2026, which I had already seen, version 3 lost 1.1%. So it is steadier, not more profitable. I stopped tuning there, because more tuning would only fit the past. Instead I froze it and started a forward test: every evening it writes its predictions to a dated file before the market opens."
+
+**V3 rules:** once a week, add Trend and Delivery. Buy at +1 or more, sell at -1 or less. Fear and Crowd Panic set the size. At most 10 stocks, 10% each. The stop stays 4 × ATR below the highest close.
+
+**If asked "why should we trust it?"** say: "Do not trust the profit. Trust the method. It told me three times that my idea was not good enough."
+
+**Never say:** "V3 predicts prices", "V3 beats holding", or "V2 made 9.8%" without adding "with another weekday the middle result was 1.8%".
+
+The rest of this guide describes V1 and V2. The factors, engine, costs and questions stay valid.
+
 ## 1. The project, spoken
 
 **In 30 seconds**

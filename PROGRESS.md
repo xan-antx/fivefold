@@ -1,6 +1,21 @@
 V2 COMPLETE
 
+V3 COMPLETE (28 December 2026, branch `v3`, only the original ten stocks)
+
 # Progress
+
+| V3 step | State |
+| --- | --- |
+| Measure V2's swing | Done. The weekday of the decision alone moves 2016-2021 from +26.3% to +45.6% |
+| Rules first | `V3_PLAN.md`, commit `456a25d` |
+| Choice | S4 picked, passed all 8 checks |
+| Freeze | Commit `2d19b97`, before running it on 2024-2026 |
+| 2024-2026, already seen | **V3 lost 1.1%** |
+| Forward test | First prediction written before the open of 28 December 2026. Run `python run.py forward` each evening after 7 PM |
+
+V3 was not changed after the 2024-2026 result.
+
+# Version 2
 
 Finished on 28 December 2026, on branch `v2`. V1 is protected by the tag `v1-final`.
 

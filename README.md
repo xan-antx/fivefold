@@ -4,7 +4,7 @@ Fivefold gives one clear card for each of ten large NSE stocks: buy, hold, sell 
 
 It also tests that exact rule on ten years of old prices. **The honest result: the rule is not good enough to trade.** This is a learning project, not investment advice.
 
-There are two versions. **V1** decided every day. **V2** decides once a week, lets three factors choose the stock, and lets the other two set the size. V2 was designed using 2016-2023 only, but V1's 2024-2026 result was already known at that time.
+There are three versions. **V1** decided every day. **V2** decides once a week, lets three factors choose the stock, and lets the other two set the size. **V3** is a steadier V2 for the original ten stocks: a place for each stock, a simpler trend vote, and stops that do not tighten. V2 and V3 were designed using 2016-2023 only, but earlier 2024-2026 results were already known at that time.
 
 ## Results
 
@@ -15,9 +15,12 @@ Each period starts with ₹10,00,000. All trading costs are included. Idle cash 
 | **V2 on ten new stocks: the main test, run once** | **-2.0%** | **-9.4%** | **-0.07** |
 | Those ten stocks, held | +26.1% | -16.9% | 0.48 |
 | V2 on the original ten: a second look, not unseen | +9.8% | -9.3% | 0.34 |
+| V3 on the original ten: already seen period, not a test | -1.1% | -10.9% | -0.03 |
 | V1 on the original ten: unseen, run once | +4.9% | -9.6% | 0.17 |
 | Original ten stocks, held | +17.3% | -18.8% | 0.29 |
 | Nifty 50 | +16.4% | -15.8% | 0.33 |
+
+V2's +9.8% needed luck: with the decision on another weekday, the middle result is +1.8%. The only real test left is the future, in `forward/`.
 
 *Maximum drawdown* is the largest fall from a peak. *Calmar* is yearly return divided by maximum drawdown. Everything else, with and without interest on idle cash, is in [BACKTEST_REPORT.md](BACKTEST_REPORT.md), and as CSV and JSON files in [reports/](reports/README.md).
 
@@ -59,8 +62,11 @@ python3 -m venv .venv
 | `python run.py v2-pull` | Downloads the ten new stocks again (about 4 minutes) |
 | `python run.py v2-final` | The fresh V2 test. It has been run and refuses to run again |
 | `python run.py final` | The unseen V1 test. It has been run and refuses to run again |
+| `python run.py v3` | Compares V2 with four steadier candidates |
+| `python run.py v3-check` | Runs the frozen V3 on all past periods, and its proofs |
+| `python run.py forward` | Writes dated predictions for the next open and scores the forward test |
 | `python run.py report` | Writes `BACKTEST_REPORT.md` and `reports/` |
-| `python run.py today` | Downloads fresh data to `data/live` and prints the latest V2 cards |
+| `python run.py today` | Downloads fresh data to `data/live` and prints the latest V3 cards |
 | `python run.py app` | Opens the dashboard |
 | `python run.py all` | check, test, both versions' backtests and proofs, report |
 

@@ -6,9 +6,12 @@ from .metrics import period_returns
 from .pipeline import load_json, save_json
 
 OUT = ROOT / "reports"
-V2 = RESULTS / "v2"
+V2, V3 = RESULTS / "v2", RESULTS / "v3"
 # run name -> (version, stocks, period, status, folder). V1's folders in results/v2 are exact replays of V1.
 RUNS = {
+    "v3_2024_2026": ("V3", "original ten", "2024-2026", "already seen period, not a test", "../v3/unseen"),
+    "v3_validation": ("V3", "original ten", "2022-2023", "used to accept or reject", "../v3/validation"),
+    "v3_development": ("V3", "original ten", "2016-2021", "used to choose", "../v3/development"),
     "v2_fresh_test": ("V2", "ten new stocks", "2024-2026", "main V2 test, run once, same market period as V1's test", "fresh_stocks/unseen"),
     "v2_second_look": ("V2", "original ten", "2024-2026", "second look, not unseen", "second_look/unseen"),
     "v1_unseen": ("V1", "original ten", "2024-2026", "V1's unseen test, run once", "V1/unseen"),
@@ -65,9 +68,13 @@ def time_tables():
 def luck_rows():
     v1, v2 = load_json(RESULTS / "proofs.json")["luck_test"], load_json(V2 / "proofs.json")["luck_test"]
     split, final = load_json(V2 / "luck.json"), load_json(V2 / "luck_final.json")
+    third = load_json(V3 / "luck.json")
     studies = {("V1", "original ten", "2016-2023"): v1, ("V2", "original ten", "2016-2023"): v2,
                ("V2", "original ten", "2016-2021"): split["development"], ("V2", "original ten", "2022-2023"): split["validation"],
-               ("V2", "ten new stocks", "2024-2026"): final["fresh_stocks"], ("V2", "original ten", "2024-2026, second look"): final["second_look"]}
+               ("V2", "ten new stocks", "2024-2026"): final["fresh_stocks"], ("V2", "original ten", "2024-2026, second look"): final["second_look"],
+               ("V3", "original ten", "2016-2023"): load_json(V3 / "proofs.json")["luck_test"],
+               ("V3", "original ten", "2016-2021"): third["development"], ("V3", "original ten", "2022-2023"): third["validation"],
+               ("V3", "original ten", "2024-2026, already seen"): third["unseen"]}
     rows = []
     for (version, stocks, period), luck in studies.items():
         for interest, part in ((False, luck), (True, luck.get("with_interest"))):
@@ -87,7 +94,7 @@ def export_all():
     trades = pd.concat(dates)
     write_csv(trades[["run"] + [c for c in trades.columns if c != "run"]], "trades.csv")
     write_csv(luck_rows(), "luck_test.csv")
-    both = {"V1": load_json(RESULTS / "proofs.json"), "V2": load_json(V2 / "proofs.json")}
+    both = {"V1": load_json(RESULTS / "proofs.json"), "V2": load_json(V2 / "proofs.json"), "V3": load_json(V3 / "proofs.json")}
     write_csv([{"version": v, **row} for v, p in both.items() for row in p["factor_removal"]], "factor_removal.csv")
     write_csv([{"version": v, **row} for v, p in both.items() for row in p["cost_stress"]], "cost_stress.csv")
     write_csv([{"version": v, **row} for v, p in both.items() for row in p["refused_trades"]["rows"]], "refused_trades.csv")
@@ -99,6 +106,10 @@ def export_all():
               "data_checks.csv")
     save_json(load_json(V2 / "diagnosis_v1.json"), OUT / "diagnosis_v1.json")
     save_json(load_json(V2 / "facts.json"), OUT / "examples_and_exits_v2.json")
+    weekdays = pd.concat([pd.read_csv(V3 / "sweep.csv"), pd.read_csv(V3 / "sweep_2024_2026.csv")])
+    write_csv(weekdays.replace({"name": {"S4": "V3 (S4)"}}), "swing_by_weekday_and_stock.csv")
+    save_json(load_json(V3 / "comparison.json"), OUT / "v3_choice.json")
+    save_json(load_json(V3 / "next_year_range.json"), OUT / "next_year_range.json")
     fresh = load_json(V2 / "fresh_stocks" / "unseen" / "metrics.json")
     save_json({
         "decision": load_json(V2 / "comparison.json")["decision"],

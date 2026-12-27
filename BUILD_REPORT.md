@@ -1,5 +1,7 @@
 # Build report
 
+**Update, 28 December 2026: V3 for the original ten stocks. Read `V3_REPORT.md` first.** It also corrects one thing below: V2's good results on the original ten were partly luck of the weekday. The rest of this file describes V1 and V2.
+
 Read this first. **V1** is the first version. **V2** is V1 with two changes: decide once a week, and let three factors choose the stock while the other two only set the size.
 
 ## 1. The result in five lines

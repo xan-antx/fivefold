@@ -247,8 +247,8 @@ def forward():
 def report():
     from fivefold.export import export_all
     from fivefold.report import write_report
-    from fivefold.report_v2 import v2_sections
-    write_report(ROOT / "BACKTEST_REPORT.md", v2_sections())
+    from fivefold.report_v2 import v2_sections, v3_sections
+    write_report(ROOT / "BACKTEST_REPORT.md", v3_sections() + "\n\n" + v2_sections())
     export_all()
     print("Wrote BACKTEST_REPORT.md and reports/")
 
@@ -263,7 +263,7 @@ def app():
 
 
 def everything():
-    for step in (check, test, backtest, proofs, v2, v2_proofs, report):
+    for step in (check, test, backtest, proofs, v2, v2_proofs, v3, report):
         print(f"\n=== {step.__name__} ===")
         step()
 

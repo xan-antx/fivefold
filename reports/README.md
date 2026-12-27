@@ -2,7 +2,7 @@
 
 Written by `python run.py report` from `results/`. Do not edit by hand. Returns, drawdowns and rates are shares: 0.05 means 5%. Money is in rupees. Each run starts with ₹10,00,000.
 
-Start with `results.csv`. The column `run` links all files. The main V2 result is `v2_fresh_test`.
+Start with `results.csv`. The column `run` links all files. The main V2 result is `v2_fresh_test`. V3 runs start with `v3_`.
 
 | File | What is inside |
 | --- | --- |
@@ -12,8 +12,11 @@ Start with `results.csv`. The column `run` links all files. The main V2 result i
 | `monthly_returns.csv`, `yearly_returns.csv` | Returns by month and by year |
 | `trades.csv` | Every trade of every run |
 | `luck_test.csv` | Share of 1,000 random strategies that we beat |
-| `factor_removal.csv`, `cost_stress.csv`, `refused_trades.csv` | Proofs on 2016-2023, for V1 and V2 |
+| `factor_removal.csv`, `cost_stress.csv`, `refused_trades.csv` | Proofs on 2016-2023, for V1, V2 and V3 |
 | `trade_log_checks.csv`, `data_checks.csv` | Quality checks |
+| `swing_by_weekday_and_stock.csv` | How much V2, V3 and the other candidates change with the weekday of the decision, and with one stock left out |
+| `v3_choice.json` | The four V3 candidates and the 8 checks |
+| `next_year_range.json` | A rough range for the next 12 months. Not a forecast |
 | `diagnosis_v1.json` | Why V1 is weak: turnover, costs, cash, exits, profit by factor |
 | `examples_and_exits_v2.json` | V2 exits, profit by stock, a winning and a losing trade, and one real card |
 

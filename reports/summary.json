@@ -27,7 +27,8 @@
   },
   "leak_test_passed": {
     "V1": true,
-    "V2": true
+    "V2": true,
+    "V3": true
   },
   "fresh_test_record": {
     "run_at": "2026-12-28T01:00:04+05:30",
@@ -36,6 +37,27 @@
   },
   "disclosure": "V1's 2024-2026 result was already known when V2 was designed. No 2024-2026 number was used to choose V2.",
   "runs": {
+    "v3_2024_2026": {
+      "run": "v3_2024_2026",
+      "version": "V3",
+      "stocks": "original ten",
+      "period": "2024-2026",
+      "status": "already seen period, not a test"
+    },
+    "v3_validation": {
+      "run": "v3_validation",
+      "version": "V3",
+      "stocks": "original ten",
+      "period": "2022-2023",
+      "status": "used to accept or reject"
+    },
+    "v3_development": {
+      "run": "v3_development",
+      "version": "V3",
+      "stocks": "original ten",
+      "period": "2016-2021",
+      "status": "used to choose"
+    },
     "v2_fresh_test": {
       "run": "v2_fresh_test",
       "version": "V2",

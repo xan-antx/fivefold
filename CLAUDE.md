@@ -5,8 +5,9 @@ Read `BUILD_PROMPT.md` (exact rules), `FIVEFOLD_PLAN.md` (idea) and `PROGRESS.md
 - Every setting lives in `config.yaml`. Code never hard-codes a rule number.
 - Each value for day t may use only day t and earlier. No `shift(-n)`, centred windows, backfill or whole-history averages.
 - `data/raw/` is never edited by hand. Proven errors are repaired through `data/raw/corrections.csv`.
-- V1 is frozen in `config_frozen.yaml` (tag `v1-final`), V2 in `config_v2_frozen.yaml`. Do not change rules because of a 2024-2026 result.
+- V1 is frozen in `config_frozen.yaml` (tag `v1-final`), V2 (tag `v2-final`) in `config_v2_frozen.yaml`, V3 in `config_v3_frozen.yaml`. Do not change rules because of a 2024-2026 result.
 - `python run.py v2-final` has run once, like `final`. Never delete `results/v2/fresh_stocks/` to run it again.
+- Files in `forward/` are dated predictions. Never edit or delete them.
 - `reports/` is written by `python run.py report`. Do not edit it by hand.
 - `python run.py final` may run once. Never delete `results/unseen/` to run it again.
 - Every number in a report must come from a file in `results/`.

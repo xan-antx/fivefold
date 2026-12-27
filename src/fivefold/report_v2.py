@@ -77,7 +77,7 @@ def v2_sections():
     removal = [[r["removed"], pct(r["total_return"]), f"{r['calmar']:.2f}", "" if r["removed"] == "nothing" else "yes" if r["helped_calmar"] else "no"]
                for r in proofs["factor_removal"]]
     return "\n\n".join([
-        "# Part 1: V2",
+        "# Part 2: V2",
         "**Open statement.** V1's result for 2024-2026 was already known when V2 was designed. No 2024-2026 number was used to choose "
         "V2. The rules for choosing were committed before any V2 version was run (`V2_PLAN.md`).",
         "**V2 is V1 with two changes.** A: decide once a week. B: factors 1 to 3 choose the stock, factors 4 and 5 only set the size.",
@@ -106,3 +106,41 @@ def v2_sections():
         "Cost stress, 2016-2023:", table(["Case", "Total return", "Maximum drawdown", "Calmar"],
                                          [[r["case"], pct(r["total_return"]), f"-{r['max_drawdown']:.1%}", f"{r['calmar']:.2f}"] for r in proofs["cost_stress"]]),
         diagnosis()])
+
+
+def v3_sections():
+    """The V3 part of the report, from results/v3/."""
+    folder = RESULTS / "v3"
+    choice, seen = load_json(folder / "comparison.json"), load_json(folder / "swing_2024_2026.json")
+    future, proofs = load_json(folder / "next_year_range.json"), load_json(folder / "proofs.json")
+
+    def swing(name, period, row):
+        worst, best = row["worst weekday's return"], row["best weekday's return"]
+        return [name, period, pct(row["middle return"]), f"{row['middle Calmar']:.2f}", pct(worst), pct(best),
+                f"{row['swing between weekdays'] * 100:.1f} points", f"{row['middle trades']:.0f}", rupees(row["middle costs"])]
+    rows = [swing(name, title, periods[key]) for key, title in (("development", "2016-2021"), ("validation", "2022-2023"))
+            for name, periods in choice["summary"].items()]
+    rows += [swing(name, "2024-2026, already seen", periods["unseen"]) for name, periods in seen.items()]
+    parts = ["# Part 1: V3, a steadier rule for the original ten stocks",
+             "V3 is candidate S4 in `V3_PLAN.md`. The plan was committed before any run. V3 has no unseen past period: every year up to "
+             "2026 was already known. Its real test is the forward test in `forward/`.",
+             "## How much does the result depend on the weekday of the decision?",
+             "The same rules, decided on each of the five weekdays. A big swing means that luck decides a lot.",
+             table(["Version", "Period", "Middle return", "Middle Calmar", "Worst weekday", "Best weekday", "Swing", "Trades", "Costs"], rows),
+             f"Picked: **{choice['decision']['pick']}**. Checks passed against V2: "
+             f"{sum(c['better'] for c in choice['decision']['checks'])} of {len(choice['decision']['checks'])}.",
+             "## The frozen V3, decided on Fridays"]
+    for period, title in (("development", "2016-2021, used to choose"), ("validation", "2022-2023, used to accept"),
+                          ("unseen", "2024-2026, already seen, not a test")):
+        parts += [f"### {title}", with_and_without(f"../v3/{period}")]
+    parts += ["## V3 proofs", f"Leak test: **{'passed' if proofs['leak_test']['passed'] else 'failed'}**. Trade-log checks: "
+              f"**{'passed' if proofs['checks']['passed'] else 'failed'}**. The luck test for V3 is in the V2 part below, with the others.",
+              table(["Case, 2016-2023", "Total return", "Calmar"], [[r.get("case") or "without " + r["removed"], pct(r["total_return"]), f"{r['calmar']:.2f}"]
+                                                                   for r in proofs["factor_removal"] + proofs["cost_stress"]]),
+              "## A rough range for the next 12 months",
+              "Past days from 2016-2026 were redrawn in blocks of 20, 5,000 times. It assumes the future behaves like the past, and most of "
+              "those years were used to choose V3, so it is probably too hopeful. It is not a forecast.",
+              table(["What", "Bad year, 1 in 10", "Middle year", "Good year, 1 in 10", "Chance of a loss", "Bad largest fall, 1 in 10"],
+                    [[WHO[name], pct(r["bad year (1 in 10)"]), pct(r["middle year"]), pct(r["good year (1 in 10)"]), f"{r['chance of a loss']:.0%}",
+                      f"-{r['bad largest fall (1 in 10)']:.1%}"] for name, r in future.items()])]
+    return "\n\n".join(parts)
