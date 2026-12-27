@@ -155,14 +155,13 @@ def performance():
         metrics = load_json(ROOT / "results" / "v4" / period / "metrics.json")
         periods.append({"period": period, "invested": metrics["average_invested"], "costs": metrics["fees"] + metrics["slippage"],
                         **{name: {key: metrics["comparisons"][name]["without_interest"][key] for key in ("total_return", "max_drawdown", "calmar")} for name in names}})
-    checks = [ok for p in daily["period"].unique() for ok in load_json(ROOT / "results" / "v4" / p / "metrics.json")["checks"].values()]
     # One point for every five sessions, counted back from the last day. The decline keeps the worst day of each group.
     group = (np.arange(len(joined))[::-1] // 5)[::-1]
     weeks, deepest = joined[::-1].iloc[::5][::-1], fall.groupby(group, sort=False).min()
     return {"dates": [str(d.date()) for d in weeks.index], "value": weeks.round(0).to_dict("list"), "fall": deepest.round(4).to_dict("list"),
             "final": joined.iloc[-1].round(0).to_dict(), "largest_fall": fall.min().round(4).to_dict(), "periods": periods,
             "years": [{"year": int(r["year"]), "strategy": r["V4"], "buy_and_hold": r["Same ten stocks, held"], "nifty": r["Nifty 50"]} for _, r in years.iterrows()],
-            "criteria_met": sum(checks), "criteria": len(checks), "published": published()}
+            "published": published()}
 
 
 def published():
