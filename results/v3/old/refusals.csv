@@ -1,0 +1,266 @@
+date,stock,reason
+2010-01-29,HDFCBANK,monthly loss limit was hit
+2010-02-11,RELIANCE,waiting after a stop-out
+2010-03-05,ITC,waiting after a stop-out
+2010-04-01,HDFCBANK,waiting after a stop-out
+2010-04-30,TCS,waiting after a stop-out
+2010-04-30,RELIANCE,waiting after a stop-out
+2010-05-07,ICICIBANK,waiting after a stop-out
+2010-05-07,ITC,waiting after a stop-out
+2010-05-14,HDFCBANK,waiting after a stop-out
+2010-05-21,INFY,monthly loss limit was hit
+2010-05-21,HDFCBANK,monthly loss limit was hit
+2010-05-28,INFY,monthly loss limit was hit
+2010-05-28,HDFCBANK,monthly loss limit was hit
+2010-06-11,ICICIBANK,waiting after a stop-out
+2010-07-23,ITC,waiting after a stop-out
+2010-07-30,LT,waiting after a stop-out
+2010-08-27,INFY,waiting after a stop-out
+2010-10-08,TCS,waiting after a stop-out
+2010-10-22,RELIANCE,monthly loss limit was hit
+2010-10-29,HDFCBANK,monthly loss limit was hit
+2010-10-29,BHARTIARTL,monthly loss limit was hit
+2010-10-29,RELIANCE,monthly loss limit was hit
+2010-11-12,SBIN,waiting after a stop-out
+2010-11-19,SBIN,waiting after a stop-out
+2010-11-26,ICICIBANK,waiting after a stop-out
+2010-11-26,LT,waiting after a stop-out
+2010-12-10,HINDUNILVR,waiting after a stop-out
+2010-12-16,HDFCBANK,waiting after a stop-out
+2011-01-14,INFY,monthly loss limit was hit
+2011-01-21,INFY,monthly loss limit was hit
+2011-01-21,ICICIBANK,monthly loss limit was hit
+2011-01-28,INFY,monthly loss limit was hit
+2011-01-28,ITC,monthly loss limit was hit
+2011-01-28,SBIN,monthly loss limit was hit
+2011-02-11,TCS,waiting after a stop-out
+2011-05-06,TCS,waiting after a stop-out
+2011-05-27,ICICIBANK,waiting after a stop-out
+2011-06-24,TCS,waiting after a stop-out
+2011-08-05,ITC,waiting after a stop-out
+2011-08-05,HINDUNILVR,waiting after a stop-out
+2011-08-05,HDFCBANK,waiting after a stop-out
+2011-08-12,BHARTIARTL,waiting after a stop-out
+2011-09-23,BHARTIARTL,waiting after a stop-out
+2011-09-30,ITC,waiting after a stop-out
+2011-11-25,ITC,waiting after a stop-out
+2012-01-20,HDFCBANK,account is paused after a large fall from its peak
+2012-01-27,TCS,account is paused after a large fall from its peak
+2012-01-27,INFY,account is paused after a large fall from its peak
+2012-01-27,ITC,account is paused after a large fall from its peak
+2012-02-03,HINDUNILVR,account is paused after a large fall from its peak
+2012-02-03,TCS,account is paused after a large fall from its peak
+2012-02-03,HDFCBANK,account is paused after a large fall from its peak
+2012-02-03,INFY,account is paused after a large fall from its peak
+2012-02-03,RELIANCE,account is paused after a large fall from its peak
+2012-02-03,SBIN,account is paused after a large fall from its peak
+2012-02-10,TCS,account is paused after a large fall from its peak
+2012-02-10,HDFCBANK,account is paused after a large fall from its peak
+2012-02-10,INFY,account is paused after a large fall from its peak
+2012-02-10,HINDUNILVR,account is paused after a large fall from its peak
+2012-02-10,RELIANCE,account is paused after a large fall from its peak
+2012-02-10,ITC,account is paused after a large fall from its peak
+2012-02-10,ICICIBANK,account is paused after a large fall from its peak
+2012-02-17,HDFCBANK,account is paused after a large fall from its peak
+2012-02-17,ITC,account is paused after a large fall from its peak
+2012-02-17,HINDUNILVR,account is paused after a large fall from its peak
+2012-02-17,INFY,account is paused after a large fall from its peak
+2012-02-17,SBIN,account is paused after a large fall from its peak
+2012-02-17,ICICIBANK,account is paused after a large fall from its peak
+2012-02-17,LT,account is paused after a large fall from its peak
+2012-02-24,TCS,account is paused after a large fall from its peak
+2012-02-24,INFY,account is paused after a large fall from its peak
+2012-02-24,HINDUNILVR,account is paused after a large fall from its peak
+2012-02-24,HDFCBANK,account is paused after a large fall from its peak
+2012-02-24,ITC,account is paused after a large fall from its peak
+2012-05-11,ITC,waiting after a stop-out
+2012-05-11,HDFCBANK,waiting after a stop-out
+2012-07-20,TCS,waiting after a stop-out
+2012-09-07,ICICIBANK,waiting after a stop-out
+2012-09-21,TCS,waiting after a stop-out
+2012-10-05,SBIN,monthly loss limit was hit
+2012-10-05,HINDUNILVR,monthly loss limit was hit
+2012-10-05,ITC,monthly loss limit was hit
+2012-10-05,ICICIBANK,monthly loss limit was hit
+2012-10-05,HDFCBANK,monthly loss limit was hit
+2012-10-05,RELIANCE,monthly loss limit was hit
+2012-10-05,TCS,monthly loss limit was hit
+2012-10-12,HINDUNILVR,monthly loss limit was hit
+2012-10-12,ITC,monthly loss limit was hit
+2012-10-12,ICICIBANK,monthly loss limit was hit
+2012-10-12,HDFCBANK,monthly loss limit was hit
+2012-10-12,TCS,monthly loss limit was hit
+2012-10-12,RELIANCE,monthly loss limit was hit
+2012-10-12,SBIN,monthly loss limit was hit
+2012-10-19,HINDUNILVR,monthly loss limit was hit
+2012-10-19,ITC,monthly loss limit was hit
+2012-10-19,ICICIBANK,monthly loss limit was hit
+2012-10-19,TCS,monthly loss limit was hit
+2012-10-19,HDFCBANK,monthly loss limit was hit
+2012-10-19,RELIANCE,monthly loss limit was hit
+2012-10-19,SBIN,monthly loss limit was hit
+2012-10-25,ICICIBANK,monthly loss limit was hit
+2012-10-25,HINDUNILVR,monthly loss limit was hit
+2012-10-25,ITC,monthly loss limit was hit
+2012-10-25,HDFCBANK,monthly loss limit was hit
+2012-10-25,TCS,monthly loss limit was hit
+2012-10-25,RELIANCE,monthly loss limit was hit
+2012-10-25,SBIN,monthly loss limit was hit
+2012-11-23,LT,waiting after a stop-out
+2012-12-21,ITC,waiting after a stop-out
+2012-12-28,ITC,waiting after a stop-out
+2013-01-11,HINDUNILVR,waiting after a stop-out
+2013-01-18,HDFCBANK,waiting after a stop-out
+2013-02-08,SBIN,waiting after a stop-out
+2013-02-08,BHARTIARTL,waiting after a stop-out
+2013-02-15,ICICIBANK,waiting after a stop-out
+2013-02-15,RELIANCE,waiting after a stop-out
+2013-02-22,ITC,waiting after a stop-out
+2013-03-01,HDFCBANK,waiting after a stop-out
+2013-03-28,HDFCBANK,waiting after a stop-out
+2013-04-05,TCS,waiting after a stop-out
+2013-04-12,ITC,waiting after a stop-out
+2013-04-26,TCS,waiting after a stop-out
+2013-05-03,TCS,waiting after a stop-out
+2013-06-14,HDFCBANK,waiting after a stop-out
+2013-06-21,TCS,account is paused after a large fall from its peak
+2013-06-21,ITC,account is paused after a large fall from its peak
+2013-06-28,RELIANCE,account is paused after a large fall from its peak
+2013-06-28,ICICIBANK,account is paused after a large fall from its peak
+2013-06-28,TCS,account is paused after a large fall from its peak
+2013-06-28,ITC,account is paused after a large fall from its peak
+2013-06-28,HDFCBANK,account is paused after a large fall from its peak
+2013-07-05,ITC,account is paused after a large fall from its peak
+2013-07-05,TCS,account is paused after a large fall from its peak
+2013-07-05,HINDUNILVR,account is paused after a large fall from its peak
+2013-07-05,RELIANCE,account is paused after a large fall from its peak
+2013-07-05,HDFCBANK,account is paused after a large fall from its peak
+2013-07-12,TCS,account is paused after a large fall from its peak
+2013-07-12,ITC,account is paused after a large fall from its peak
+2013-07-12,HINDUNILVR,account is paused after a large fall from its peak
+2013-07-12,RELIANCE,account is paused after a large fall from its peak
+2013-07-12,HDFCBANK,account is paused after a large fall from its peak
+2013-07-12,ICICIBANK,account is paused after a large fall from its peak
+2013-07-19,HINDUNILVR,account is paused after a large fall from its peak
+2013-07-19,ITC,account is paused after a large fall from its peak
+2013-07-19,TCS,account is paused after a large fall from its peak
+2013-07-19,RELIANCE,account is paused after a large fall from its peak
+2013-07-19,INFY,account is paused after a large fall from its peak
+2013-07-19,HDFCBANK,account is paused after a large fall from its peak
+2013-08-08,ITC,waiting after a stop-out
+2013-08-23,TCS,waiting after a stop-out
+2013-10-11,HINDUNILVR,waiting after a stop-out
+2013-11-08,ITC,waiting after a stop-out
+2013-12-20,RELIANCE,waiting after a stop-out
+2014-01-03,LT,waiting after a stop-out
+2014-01-03,ICICIBANK,waiting after a stop-out
+2014-02-07,INFY,waiting after a stop-out
+2014-02-07,TCS,waiting after a stop-out
+2014-03-14,INFY,waiting after a stop-out
+2014-03-21,TCS,waiting after a stop-out
+2014-04-17,ITC,waiting after a stop-out
+2014-05-23,ITC,waiting after a stop-out
+2014-05-30,HDFCBANK,waiting after a stop-out
+2014-06-27,RELIANCE,waiting after a stop-out
+2014-07-11,LT,waiting after a stop-out
+2014-07-11,SBIN,waiting after a stop-out
+2014-07-11,ICICIBANK,waiting after a stop-out
+2014-07-18,BHARTIARTL,waiting after a stop-out
+2014-08-01,LT,waiting after a stop-out
+2014-08-14,HDFCBANK,waiting after a stop-out
+2014-09-26,SBIN,waiting after a stop-out
+2014-09-26,ICICIBANK,waiting after a stop-out
+2014-09-26,LT,waiting after a stop-out
+2014-10-01,SBIN,waiting after a stop-out
+2014-10-01,ICICIBANK,waiting after a stop-out
+2014-10-17,TCS,waiting after a stop-out
+2014-10-17,ITC,waiting after a stop-out
+2014-10-22,TCS,waiting after a stop-out
+2014-10-31,HINDUNILVR,waiting after a stop-out
+2014-11-07,BHARTIARTL,waiting after a stop-out
+2014-11-28,ITC,waiting after a stop-out
+2014-12-12,INFY,waiting after a stop-out
+2014-12-12,TCS,waiting after a stop-out
+2014-12-12,LT,waiting after a stop-out
+2014-12-19,INFY,monthly loss limit was hit
+2014-12-19,ICICIBANK,monthly loss limit was hit
+2014-12-19,TCS,monthly loss limit was hit
+2014-12-19,SBIN,monthly loss limit was hit
+2014-12-19,LT,monthly loss limit was hit
+2014-12-26,INFY,monthly loss limit was hit
+2014-12-26,ICICIBANK,monthly loss limit was hit
+2014-12-26,SBIN,monthly loss limit was hit
+2014-12-26,TCS,monthly loss limit was hit
+2014-12-26,LT,monthly loss limit was hit
+2015-01-09,ITC,waiting after a stop-out
+2015-02-06,SBIN,waiting after a stop-out
+2015-02-06,ICICIBANK,waiting after a stop-out
+2015-02-13,LT,waiting after a stop-out
+2015-03-20,LT,waiting after a stop-out
+2015-03-27,LT,monthly loss limit was hit
+2015-03-27,INFY,monthly loss limit was hit
+2015-04-01,HDFCBANK,waiting after a stop-out
+2015-04-01,INFY,waiting after a stop-out
+2015-04-01,TCS,waiting after a stop-out
+2015-04-24,TCS,waiting after a stop-out
+2015-04-30,HINDUNILVR,monthly loss limit was hit
+2015-04-30,LT,monthly loss limit was hit
+2015-05-08,HDFCBANK,waiting after a stop-out
+2015-08-14,BHARTIARTL,waiting after a stop-out
+2015-08-14,RELIANCE,waiting after a stop-out
+2015-08-14,HINDUNILVR,waiting after a stop-out
+2015-08-28,INFY,account is paused after a large fall from its peak
+2015-08-28,HDFCBANK,account is paused after a large fall from its peak
+2015-08-28,TCS,account is paused after a large fall from its peak
+2015-09-04,INFY,account is paused after a large fall from its peak
+2015-09-04,TCS,account is paused after a large fall from its peak
+2015-09-11,TCS,account is paused after a large fall from its peak
+2015-09-11,INFY,account is paused after a large fall from its peak
+2015-09-11,HDFCBANK,account is paused after a large fall from its peak
+2015-09-18,INFY,account is paused after a large fall from its peak
+2015-09-18,HDFCBANK,account is paused after a large fall from its peak
+2015-09-18,TCS,account is paused after a large fall from its peak
+2015-09-24,INFY,account is paused after a large fall from its peak
+2015-09-24,HDFCBANK,account is paused after a large fall from its peak
+2015-09-24,TCS,account is paused after a large fall from its peak
+2015-10-01,INFY,account is paused after a large fall from its peak
+2015-10-01,HDFCBANK,account is paused after a large fall from its peak
+2015-10-01,TCS,account is paused after a large fall from its peak
+2015-10-09,INFY,account is paused after a large fall from its peak
+2015-10-09,HDFCBANK,account is paused after a large fall from its peak
+2015-10-09,TCS,account is paused after a large fall from its peak
+2015-10-16,HDFCBANK,account is paused after a large fall from its peak
+2015-10-16,INFY,account is paused after a large fall from its peak
+2015-10-23,ITC,account is paused after a large fall from its peak
+2015-10-23,INFY,account is paused after a large fall from its peak
+2015-10-23,HDFCBANK,account is paused after a large fall from its peak
+2015-10-23,TCS,account is paused after a large fall from its peak
+2015-10-30,INFY,account is paused after a large fall from its peak
+2015-10-30,ITC,account is paused after a large fall from its peak
+2015-11-06,RELIANCE,account is paused after a large fall from its peak
+2015-11-06,INFY,account is paused after a large fall from its peak
+2015-11-06,HDFCBANK,account is paused after a large fall from its peak
+2015-11-06,ITC,account is paused after a large fall from its peak
+2015-11-13,INFY,account is paused after a large fall from its peak
+2015-11-13,HDFCBANK,account is paused after a large fall from its peak
+2015-11-13,RELIANCE,account is paused after a large fall from its peak
+2015-11-20,ITC,account is paused after a large fall from its peak
+2015-11-20,HDFCBANK,account is paused after a large fall from its peak
+2015-11-20,INFY,account is paused after a large fall from its peak
+2015-11-20,RELIANCE,account is paused after a large fall from its peak
+2015-11-27,ITC,account is paused after a large fall from its peak
+2015-11-27,RELIANCE,account is paused after a large fall from its peak
+2015-11-27,INFY,account is paused after a large fall from its peak
+2015-11-27,HDFCBANK,account is paused after a large fall from its peak
+2015-12-04,ITC,account is paused after a large fall from its peak
+2015-12-04,RELIANCE,account is paused after a large fall from its peak
+2015-12-04,HDFCBANK,account is paused after a large fall from its peak
+2015-12-11,INFY,account is paused after a large fall from its peak
+2015-12-11,RELIANCE,account is paused after a large fall from its peak
+2015-12-18,RELIANCE,account is paused after a large fall from its peak
+2015-12-18,INFY,account is paused after a large fall from its peak
+2015-12-18,HDFCBANK,account is paused after a large fall from its peak
+2015-12-24,INFY,account is paused after a large fall from its peak
+2015-12-24,HDFCBANK,account is paused after a large fall from its peak
+2015-12-24,RELIANCE,account is paused after a large fall from its peak
+2015-12-24,HINDUNILVR,account is paused after a large fall from its peak
