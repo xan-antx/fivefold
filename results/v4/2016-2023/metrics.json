@@ -1,0 +1,136 @@
+{
+  "period": [
+    "2016-01-01",
+    "2023-12-31"
+  ],
+  "comparisons": {
+    "strategy": {
+      "without_interest": {
+        "final_equity": 2599459.346710551,
+        "total_return": 1.599459346710551,
+        "yearly_return": 0.12697343294838537,
+        "max_drawdown": 0.19603074221149863,
+        "calmar": 0.6477220435731098
+      },
+      "with_interest": {
+        "final_equity": 2767377.661046443,
+        "total_return": 1.7673776610464431,
+        "yearly_return": 0.13583525826017984,
+        "max_drawdown": 0.18591887995766443,
+        "calmar": 0.7306157303180337
+      }
+    },
+    "buy_and_hold": {
+      "without_interest": {
+        "final_equity": 3823352.6175172403,
+        "total_return": 2.8233526175172403,
+        "yearly_return": 0.18271572218225218,
+        "max_drawdown": 0.3406531946091428,
+        "calmar": 0.5363687324050954
+      },
+      "with_interest": {
+        "final_equity": 3823879.6465986986,
+        "total_return": 2.8238796465986984,
+        "yearly_return": 0.1827361207906426,
+        "max_drawdown": 0.3406020904023931,
+        "calmar": 0.5365090994443253
+      }
+    },
+    "same_exposure": {
+      "without_interest": {
+        "final_equity": 3117401.4332198948,
+        "total_return": 2.1174014332198947,
+        "yearly_return": 0.1528890869042192,
+        "max_drawdown": 0.2920687071314835,
+        "calmar": 0.523469591815571
+      },
+      "with_interest": {
+        "final_equity": 3227315.82639503,
+        "total_return": 2.22731582639503,
+        "yearly_return": 0.15789866615018422,
+        "max_drawdown": 0.2818704691493352,
+        "calmar": 0.5601816558744555
+      }
+    },
+    "nifty": {
+      "without_interest": {
+        "final_equity": 2742288.322520293,
+        "total_return": 1.742288322520293,
+        "yearly_return": 0.1345415958013334,
+        "max_drawdown": 0.38439852452742107,
+        "calmar": 0.3500054948617158
+      },
+      "with_interest": {
+        "final_equity": 2742288.322520293,
+        "total_return": 1.742288322520293,
+        "yearly_return": 0.1345415958013334,
+        "max_drawdown": 0.38439852452742107,
+        "calmar": 0.3500054948617158
+      }
+    }
+  },
+  "checks": {
+    "earns at least 80% of holding": false,
+    "smaller largest fall than holding": true,
+    "better Calmar than the same cash share": true
+  },
+  "average_invested": 0.7499599660639856,
+  "fills": 1886,
+  "fees": 122000.15726310799,
+  "slippage": 34878.929746520815,
+  "levels_broken": 278,
+  "targets": {
+    "months": 96,
+    "months_target_hit": 41,
+    "months_positive": 63,
+    "months_below_loss_limit": 5,
+    "worst_month": -0.09087812365325576,
+    "best_month": 0.08993724407505344,
+    "years": 8,
+    "years_target_hit": 2
+  },
+  "years": {
+    "2016": {
+      "strategy": -0.0038878236466363125,
+      "buy_and_hold": 0.03224850620437403,
+      "nifty": 0.032967172450032
+    },
+    "2017": {
+      "strategy": 0.2965150893570876,
+      "buy_and_hold": 0.40448732835734136,
+      "nifty": 0.2864595331640314
+    },
+    "2018": {
+      "strategy": 0.07351975410737355,
+      "buy_and_hold": 0.13118207954280092,
+      "nifty": 0.031512587313302864
+    },
+    "2019": {
+      "strategy": 0.10588402021718735,
+      "buy_and_hold": 0.18533964792753244,
+      "nifty": 0.12022042836217572
+    },
+    "2020": {
+      "strategy": 0.16304501514955683,
+      "buy_and_hold": 0.1870280721460027,
+      "nifty": 0.14901649557525531
+    },
+    "2021": {
+      "strategy": 0.22481113724945878,
+      "buy_and_hold": 0.2786719691839077,
+      "nifty": 0.24119303958731897
+    },
+    "2022": {
+      "strategy": 0.05172082286505786,
+      "buy_and_hold": 0.09214420369794629,
+      "nifty": 0.04328960480003219
+    },
+    "2023": {
+      "strategy": 0.13164825669209512,
+      "buy_and_hold": 0.1864974745983783,
+      "nifty": 0.2002783413093152
+    }
+  },
+  "worst_gap_to_rebuilt_equity_rupees": 9.313225746154785e-10,
+  "lowest_cash": 77730.43788357338
+}

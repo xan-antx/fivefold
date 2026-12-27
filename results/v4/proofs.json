@@ -1,0 +1,333 @@
+{
+  "without_one_rule": [
+    {
+      "case": "V4",
+      "period": "2010-2015",
+      "total_return": 0.4466562215757217,
+      "max_drawdown": 0.16700082371323066,
+      "calmar": 0.38089837212278016,
+      "costs": 98813.11517330664
+    },
+    {
+      "case": "no half sale when the level breaks",
+      "period": "2010-2015",
+      "total_return": 1.0157142146504037,
+      "max_drawdown": 0.18895476954349866,
+      "calmar": 0.6572861618216194,
+      "costs": 78528.45329696238
+    },
+    {
+      "case": "no fear rule",
+      "period": "2010-2015",
+      "total_return": 0.4158533144473666,
+      "max_drawdown": 0.16503257156205153,
+      "calmar": 0.3623169979275939,
+      "costs": 95595.42541581305
+    },
+    {
+      "case": "no dip rule",
+      "period": "2010-2015",
+      "total_return": 0.441804777062178,
+      "max_drawdown": 0.16069578537062812,
+      "calmar": 0.3921310387048161,
+      "costs": 88526.86608608955
+    },
+    {
+      "case": "no delivery rule",
+      "period": "2010-2015",
+      "total_return": 0.46764316788395455,
+      "max_drawdown": 0.15722279569429964,
+      "calmar": 0.4208796128743089,
+      "costs": 78000.9934311058
+    },
+    {
+      "case": "V4",
+      "period": "2016-2023",
+      "total_return": 1.599459346710551,
+      "max_drawdown": 0.19603074221149863,
+      "calmar": 0.6477220435731098,
+      "costs": 156879.0870096288
+    },
+    {
+      "case": "no half sale when the level breaks",
+      "period": "2016-2023",
+      "total_return": 2.883662814269241,
+      "max_drawdown": 0.332670672077655,
+      "calmar": 0.5562083694165699,
+      "costs": 126618.53672989749
+    },
+    {
+      "case": "no fear rule",
+      "period": "2016-2023",
+      "total_return": 1.5460528425737432,
+      "max_drawdown": 0.18353356572431534,
+      "calmar": 0.6758972879672762,
+      "costs": 151398.74842301174
+    },
+    {
+      "case": "no dip rule",
+      "period": "2016-2023",
+      "total_return": 1.5363531034379063,
+      "max_drawdown": 0.1871790755375936,
+      "calmar": 0.6598659857387156,
+      "costs": 137852.60811383786
+    },
+    {
+      "case": "no delivery rule",
+      "period": "2016-2023",
+      "total_return": 1.634364090342188,
+      "max_drawdown": 0.20125774195644108,
+      "calmar": 0.6402532784576991,
+      "costs": 117219.41424659823
+    },
+    {
+      "case": "V4",
+      "period": "2024-2026",
+      "total_return": 0.09932701740808803,
+      "max_drawdown": 0.12721186668151785,
+      "calmar": 0.25392004165678506,
+      "costs": 32742.965798553232
+    },
+    {
+      "case": "no half sale when the level breaks",
+      "period": "2024-2026",
+      "total_return": 0.13560363264346975,
+      "max_drawdown": 0.19276039651020416,
+      "calmar": 0.2262621345189294,
+      "costs": 27295.383695186152
+    },
+    {
+      "case": "no fear rule",
+      "period": "2024-2026",
+      "total_return": 0.09273679316532601,
+      "max_drawdown": 0.12615024000815722,
+      "calmar": 0.23955555760374755,
+      "costs": 30156.243858235128
+    },
+    {
+      "case": "no dip rule",
+      "period": "2024-2026",
+      "total_return": 0.09789746680351907,
+      "max_drawdown": 0.12504569635128104,
+      "calmar": 0.25471325588652316,
+      "costs": 28601.89124540229
+    },
+    {
+      "case": "no delivery rule",
+      "period": "2024-2026",
+      "total_return": 0.10262657095110361,
+      "max_drawdown": 0.12656553916778757,
+      "calmar": 0.2634268229325373,
+      "costs": 26391.042546092795
+    }
+  ],
+  "moved_signals": {
+    "2010-2015": {
+      "copies": 1000,
+      "share_beaten_return": 0.793,
+      "share_beaten_drawdown": 0.24,
+      "share_beaten_calmar": 0.598,
+      "middle_return": 0.42075941957790175,
+      "middle_calmar": 0.37287799175753916
+    },
+    "2016-2023": {
+      "copies": 1000,
+      "share_beaten_return": 0.627,
+      "share_beaten_drawdown": 0.324,
+      "share_beaten_calmar": 0.461,
+      "middle_return": 1.5786195233602138,
+      "middle_calmar": 0.651138568989208
+    },
+    "2024-2026": {
+      "copies": 1000,
+      "share_beaten_return": 0.459,
+      "share_beaten_drawdown": 0.754,
+      "share_beaten_calmar": 0.535,
+      "middle_return": 0.10049199719943691,
+      "middle_calmar": 0.24775308354008158
+    }
+  },
+  "leak_test": [
+    {
+      "period": "2010-2015",
+      "date": "2010-03-02",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2010-2015",
+      "date": "2010-06-24",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2010-2015",
+      "date": "2011-01-19",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2010-2015",
+      "date": "2012-02-09",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2010-2015",
+      "date": "2012-03-01",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2010-2015",
+      "date": "2012-03-15",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2010-2015",
+      "date": "2012-10-09",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2010-2015",
+      "date": "2013-10-21",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2010-2015",
+      "date": "2013-11-01",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2010-2015",
+      "date": "2015-01-28",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2016-03-16",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2016-08-22",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2017-06-06",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2018-10-31",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2018-11-29",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2018-12-14",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2019-09-26",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2021-02-04",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2021-02-18",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2021-08-20",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2022-04-27",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2022-08-19",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2022-10-07",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2016-2023",
+      "date": "2023-03-24",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2024-2026",
+      "date": "2024-01-30",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2024-2026",
+      "date": "2024-07-15",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2024-2026",
+      "date": "2025-01-31",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2024-2026",
+      "date": "2025-05-26",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2024-2026",
+      "date": "2025-11-25",
+      "cut": false,
+      "scrambled": false
+    },
+    {
+      "period": "2024-2026",
+      "date": "2026-07-10",
+      "cut": false,
+      "scrambled": false
+    }
+  ],
+  "leak_test_passed": true
+}
