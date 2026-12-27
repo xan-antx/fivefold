@@ -15,3 +15,7 @@ Written on 28 December 2026. The student asked for one run and no rule changes.
 - The time runs backwards: the rules were built on later years. Markets were different before 2016.
 - Today's costs are used for the old years.
 - The student and the AI both know in general how markets moved in 2010-2015. No result of this rule was known.
+
+## Outcome, added after the run
+
+Both conditions failed. V3 is not supported. The numbers are in `BACKTEST_REPORT.md` and `V3_REPORT.md`. No rule was changed.

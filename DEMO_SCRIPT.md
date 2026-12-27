@@ -12,13 +12,17 @@ The spoken text does not depend on the dashboard, which is being rebuilt separat
 
 > "My first version made 4.9 percent on unseen data. Holding the same stocks made 17.3. So I asked why, using older data only. It traded too much, costs took half the profit, and more than half of the money sat in cash."
 
-**0:55 Show: the four versions, 2016 to 2023**
+**0:55 Show: the V3 result on 2016 to 2023, then the weekday table**
 
-> "I wrote down two changes, and the rule for judging them, before running anything. Decide once a week. And let three factors choose while two set the size. Together they beat version 1 in both periods, so version 2 was accepted."
+> "I wrote down each change and the rule for judging it before running anything. Version 2 looked better, but part of that was luck: with another weekday, the result almost halved. So I built version 3, only for these ten stocks. It was steadier, and passed all eight checks."
 
-**1:20 Show: the fresh test**
+**1:15 Show: the 2010 to 2015 test**
 
-> "Then the real exam. I froze it, downloaded ten new stocks, and ran it once. It lost 2 percent. Holding those stocks made 26 percent. On my original ten it made 9.8 percent, but I had already seen that period, so I do not count it as proof."
+> "Then I tested it once on six years it had never seen. It made 3 percent. Holding the same stocks made 115. My rule only looked good on the years I had used to build it. Most backtests never show you this."
+
+**1:30 Show: the `forward/` folder**
+
+> "So now it writes its predictions to a file before the market opens, and scores them later. The future cannot be tuned."
 
 **1:45 Close**
 

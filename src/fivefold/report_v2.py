@@ -1,6 +1,9 @@
 """The V2 part of BACKTEST_REPORT.md. Every number comes from a file in results/v2/."""
+import pandas as pd
+
 from .config import RESULTS
 from .export import RUNS, WHO, luck_rows
+from .metrics import period_returns
 from .pipeline import load_json
 from .report import pct, rupees, table
 
@@ -108,6 +111,34 @@ def v2_sections():
         diagnosis()])
 
 
+def old_years_text():
+    """The single run of the frozen V3 on 2010-2015, judged by the two conditions in OLD_YEARS_PLAN.md."""
+    folder = RESULTS / "v3" / "old"
+    metrics, luck, checks = (load_json(folder / f"{name}.json") for name in ("metrics", "luck", "checks"))
+    m, compared = metrics["strategy"], metrics["comparisons"]
+    curves = pd.read_csv(folder / "curves.csv", parse_dates=["date"]).set_index("date")
+    years = period_returns(curves, 1_000_000, "YE")
+    beats_mix = m["calmar"] > compared["same_exposure"]["without_interest"]["calmar"]
+    beats_luck = luck["percentile"]["calmar"] >= 0.95
+    return "\n\n".join([
+        "## The test on 2010-2015: years before the design, run once",
+        "The plan was committed before the data was downloaded (`OLD_YEARS_PLAN.md`). No rule was changed. Crowd Panic could not vote, "
+        "because Wikipedia data starts later. The ten stocks were chosen today, so all results here are flattered, also those of holding.",
+        with_and_without("../v3/old"),
+        f"{m['trades']} trades, win rate {m['win_rate']:.0%}, {m['average_invested']:.0%} invested on average, costs "
+        f"{rupees(m['fees'] + m['slippage'])}, {m['pauses']} pauses. Months at +1.5% or more: {m['months_target_hit']} of {m['months']}. "
+        f"Years at +18% or more: {m['years_target_hit']} of {m['years']}. Trades that lost more than 1%: {m['trades_losing_over_1pct']}.",
+        table(["Year", "V3", "Same stocks, held", "Same stocks, same cash share", "Nifty 50"],
+              [[end.year] + [pct(row[name]) for name in ("strategy", "buy_and_hold", "same_exposure", "nifty")] for end, row in years.iterrows()]),
+        f"Share of 1,000 random strategies beaten: {luck['percentile']['calmar']:.1%} on Calmar, {luck['percentile']['total_return']:.1%} on "
+        f"return, {luck['percentile']['max_drawdown']:.1%} on drawdown.",
+        table(["Condition written down first", "Met?"], [
+            ["Better Calmar than the same stocks with the same cash share", "yes" if beats_mix else "no"],
+            ["Better Calmar than 95% of random strategies", "yes" if beats_luck else "no"]]),
+        f"**V3 is {'supported' if beats_mix and beats_luck else 'not supported'} by this test.** Trade-log checks: "
+        f"{'passed' if checks['passed'] else 'failed'}. Run at {metrics['run_at']} on commit `{metrics['commit'][:10]}`."])
+
+
 def v3_sections():
     """The V3 part of the report, from results/v3/."""
     folder = RESULTS / "v3"
@@ -122,8 +153,9 @@ def v3_sections():
             for name, periods in choice["summary"].items()]
     rows += [swing(name, "2024-2026, already seen", periods["unseen"]) for name, periods in seen.items()]
     parts = ["# Part 1: V3, a steadier rule for the original ten stocks",
-             "V3 is candidate S4 in `V3_PLAN.md`. The plan was committed before any run. V3 has no unseen past period: every year up to "
-             "2026 was already known. Its real test is the forward test in `forward/`.",
+             "V3 is candidate S4 in `V3_PLAN.md`. The plan was committed before any run. It was designed on 2016-2023, and "
+             "2024-2026 was already known. Its real tests are 2010-2015, below, and the forward test in `forward/`.",
+             old_years_text(),
              "## How much does the result depend on the weekday of the decision?",
              "The same rules, decided on each of the five weekdays. A big swing means that luck decides a lot.",
              table(["Version", "Period", "Middle return", "Middle Calmar", "Worst weekday", "Best weekday", "Swing", "Trades", "Costs"], rows),

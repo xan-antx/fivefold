@@ -6,7 +6,38 @@ A **backtest** replays the rules on old prices. **Drawdown** is the fall from th
 
 # Part 1: V3, a steadier rule for the original ten stocks
 
-V3 is candidate S4 in `V3_PLAN.md`. The plan was committed before any run. V3 has no unseen past period: every year up to 2026 was already known. Its real test is the forward test in `forward/`.
+V3 is candidate S4 in `V3_PLAN.md`. The plan was committed before any run. It was designed on 2016-2023, and 2024-2026 was already known. Its real tests are 2010-2015, below, and the forward test in `forward/`.
+
+## The test on 2010-2015: years before the design, run once
+
+The plan was committed before the data was downloaded (`OLD_YEARS_PLAN.md`). No rule was changed. Crowd Panic could not vote, because Wikipedia data starts later. The ten stocks were chosen today, so all results here are flattered, also those of holding.
+
+| What | Total return | Yearly return | Maximum drawdown | Calmar | Return with interest | Drawdown with interest | Calmar with interest |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Fivefold | +3.1% | +0.5% | -20.4% | 0.02 | +27.7% | -11.4% | 0.36 |
+| same stocks, held | +115.3% | +13.7% | -17.2% | 0.79 | +115.3% | -17.2% | 0.80 |
+| same stocks, same cash share | +56.8% | +7.8% | -9.6% | 0.81 | +80.1% | -7.5% | 1.38 |
+| Nifty 50 | +52.8% | +7.3% | -27.9% | 0.26 | +52.8% | -27.9% | 0.26 |
+
+214 trades, win rate 33%, 49% invested on average, costs ₹70,306, 3 pauses. Months at +1.5% or more: 18 of 72. Years at +18% or more: 0 of 6. Trades that lost more than 1%: 8.
+
+| Year | V3 | Same stocks, held | Same stocks, same cash share | Nifty 50 |
+| --- | --- | --- | --- | --- |
+| 2010 | +12.1% | +27.6% | +13.6% | +18.0% |
+| 2011 | -8.0% | -13.3% | -7.3% | -24.6% |
+| 2012 | -0.3% | +31.1% | +16.1% | +27.7% |
+| 2013 | -7.8% | +15.2% | +8.9% | +6.8% |
+| 2014 | +17.2% | +30.6% | +18.9% | +31.4% |
+| 2015 | -7.2% | -1.4% | -0.9% | -4.1% |
+
+Share of 1,000 random strategies beaten: 0.1% on Calmar, 0.2% on return, 0.2% on drawdown.
+
+| Condition written down first | Met? |
+| --- | --- |
+| Better Calmar than the same stocks with the same cash share | no |
+| Better Calmar than 95% of random strategies | no |
+
+**V3 is not supported by this test.** Trade-log checks: passed. Run at 2026-12-28T01:25:59+05:30 on commit `2f8c833fda`.
 
 ## How much does the result depend on the weekday of the decision?
 
@@ -201,6 +232,7 @@ Luck test: the share of 1,000 random strategies that did worse than ours. We ask
 | V3 | original ten | 2016-2021 | 97.0% | 23.9% | 99.9% |
 | V3 | original ten | 2022-2023 | 14.3% | 13.8% | 24.8% |
 | V3 | original ten | 2024-2026, already seen | 21.3% | 23.5% | 63.0% |
+| V3 | original ten | 2010-2015, before the design | 0.1% | 0.2% | 0.2% |
 
 Factor removal, 2016-2023:
 

@@ -10,13 +10,17 @@ For a 15-minute live interview. Read it aloud once. Every number comes from a fi
 >
 > I fixed the causes for my ten stocks. Every stock has its own place, so there is no contest. The trend vote uses only two averages. Relative strength no longer votes. And stops do not tighten after a good month. In 2016 to 2021 the swing fell from 19 points to under 6, and costs almost halved.
 >
-> But on 2024 to 2026, which I had already seen, version 3 lost 1.1%. So it is steadier, not more profitable. I stopped tuning there, because more tuning would only fit the past. Instead I froze it and started a forward test: every evening it writes its predictions to a dated file before the market opens."
+> Then I tested it on six years it had never seen, 2010 to 2015. It made 3%, while holding the same stocks made 115%. On 2024 to 2026 it lost 1.1%. So it only looked good on the years I used to build it. That is overfitting, and my own test caught it. I changed nothing afterwards. Instead I froze it and started a forward test: every evening it writes its predictions to a dated file before the market opens."
 
 **V3 rules:** once a week, add Trend and Delivery. Buy at +1 or more, sell at -1 or less. Fear and Crowd Panic set the size. At most 10 stocks, 10% each. The stop stays 4 × ATR below the highest close.
 
-**If asked "why should we trust it?"** say: "Do not trust the profit. Trust the method. It told me three times that my idea was not good enough."
+**If asked "why should we trust it?"** say: "Do not trust the profit. Trust the method. It told me again and again that my idea was not good enough."
 
-**Never say:** "V3 predicts prices", "V3 beats holding", or "V2 made 9.8%" without adding "with another weekday the middle result was 1.8%".
+**If asked "did you test on years before you built it?"** say: "Yes, 2010 to 2015, once, with the plan written first. It beat only 0.1% of random strategies on Calmar. I show that result."
+
+**If asked "why did it fail there?"** say: "Only one trade in three won. It bought after a rise and was stopped out in the next dip. And it paused three times and missed part of the recovery."
+
+**Never say:** "V3 protects you in bad times" (its largest fall in 2010-2015 was 20.4%, more than holding), "V3 predicts prices", "V3 beats holding", or "V2 made 9.8%" without adding "with another weekday the middle result was 1.8%".
 
 The rest of this guide describes V1 and V2. The factors, engine, costs and questions stay valid.
 

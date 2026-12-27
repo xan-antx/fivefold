@@ -12,8 +12,9 @@ V3 COMPLETE (28 December 2026, branch `v3`, only the original ten stocks)
 | Freeze | Commit `2d19b97`, before running it on 2024-2026 |
 | 2024-2026, already seen | **V3 lost 1.1%** |
 | Forward test | First prediction written before the open of 28 December 2026. Run `python run.py forward` each evening after 7 PM |
+| 2010-2015, years before the design | Plan first (`61478f8`), then one run. **V3 made +3.1%, holding made +115.3%. Not supported** |
 
-V3 was not changed after the 2024-2026 result.
+V3 was not changed after any of these results. Ideas that were not tried: removing Crowd Panic, because the rules stay frozen, and using today's news as a vote, because there is no record of what was known on each past date.
 
 # Version 2
 

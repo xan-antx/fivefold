@@ -165,3 +165,86 @@ ten new stocks,TATASTEEL: delivery percent between 0 and 100 and adds up,pass,me
 ten new stocks,TATASTEEL: delivery number for every day,pass,
 ten new stocks,vix: between 5 and 100,pass,"lowest 9.1, highest 83.6"
 ten new stocks,Wikipedia: every page has a number every day,look,356 found: 2015-07-01; 2015-07-02; 2015-07-03; 2015-07-04; 2015-07-05; 2015-07-06; 2015-07-07; 2015-07-08; 2015-07-09; 2015-07-10; 2015-07-11; 2015-07-12; 2015-07-13; 2015-07-14; 2015-07-15
+"original ten, 2008-2015",File fingerprints match the manifest,pass,16 files
+"original ten, 2008-2015",NSE delivery file exists for every day,pass,
+"original ten, 2008-2015",Repairs to Yahoo prices (corrections.csv),look,5 found: 2008-11-27 drop 10 stocks; 2009-04-30 drop 10 stocks; 2009-10-13 drop 10 stocks; 2014-04-24 drop 10 stocks; 2014-10-15 drop 10 stocks
+"original ten, 2008-2015","RELIANCE: dates in order, no repeats",pass,"1963 rows, 2008-01-01 to 2015-12-31"
+"original ten, 2008-2015",RELIANCE: no missing trading days,pass,
+"original ten, 2008-2015",RELIANCE: high and low fit open and close,pass,
+"original ten, 2008-2015","HDFCBANK: dates in order, no repeats",pass,"1963 rows, 2008-01-01 to 2015-12-31"
+"original ten, 2008-2015",HDFCBANK: no missing trading days,pass,
+"original ten, 2008-2015",HDFCBANK: high and low fit open and close,pass,
+"original ten, 2008-2015","ICICIBANK: dates in order, no repeats",pass,"1963 rows, 2008-01-01 to 2015-12-31"
+"original ten, 2008-2015",ICICIBANK: no missing trading days,pass,
+"original ten, 2008-2015",ICICIBANK: high and low fit open and close,pass,
+"original ten, 2008-2015","SBIN: dates in order, no repeats",pass,"1963 rows, 2008-01-01 to 2015-12-31"
+"original ten, 2008-2015",SBIN: no missing trading days,pass,
+"original ten, 2008-2015",SBIN: high and low fit open and close,pass,
+"original ten, 2008-2015","INFY: dates in order, no repeats",pass,"1963 rows, 2008-01-01 to 2015-12-31"
+"original ten, 2008-2015",INFY: no missing trading days,pass,
+"original ten, 2008-2015",INFY: high and low fit open and close,pass,
+"original ten, 2008-2015","TCS: dates in order, no repeats",pass,"1963 rows, 2008-01-01 to 2015-12-31"
+"original ten, 2008-2015",TCS: no missing trading days,pass,
+"original ten, 2008-2015",TCS: high and low fit open and close,pass,
+"original ten, 2008-2015","ITC: dates in order, no repeats",pass,"1963 rows, 2008-01-01 to 2015-12-31"
+"original ten, 2008-2015",ITC: no missing trading days,pass,
+"original ten, 2008-2015",ITC: high and low fit open and close,pass,
+"original ten, 2008-2015","HINDUNILVR: dates in order, no repeats",pass,"1963 rows, 2008-01-01 to 2015-12-31"
+"original ten, 2008-2015",HINDUNILVR: no missing trading days,pass,
+"original ten, 2008-2015",HINDUNILVR: high and low fit open and close,pass,
+"original ten, 2008-2015","LT: dates in order, no repeats",pass,"1963 rows, 2008-01-01 to 2015-12-31"
+"original ten, 2008-2015",LT: no missing trading days,pass,
+"original ten, 2008-2015",LT: high and low fit open and close,pass,
+"original ten, 2008-2015","BHARTIARTL: dates in order, no repeats",pass,"1963 rows, 2008-01-01 to 2015-12-31"
+"original ten, 2008-2015",BHARTIARTL: no missing trading days,pass,
+"original ten, 2008-2015",BHARTIARTL: high and low fit open and close,pass,
+"original ten, 2008-2015","nifty: dates in order, no repeats",pass,"1951 rows, 2008-01-01 to 2015-12-31"
+"original ten, 2008-2015",nifty: no missing trading days,look,12 found: 2011-05-31; 2011-07-14; 2011-11-24; 2011-12-26; 2012-01-02; 2012-05-21; 2012-08-28; 2013-01-01; 2014-01-01; 2014-02-17; 2015-01-01; 2015-04-15
+"original ten, 2008-2015",nifty: high and low fit open and close,pass,
+"original ten, 2008-2015","vix: dates in order, no repeats",pass,"1917 rows, 2008-03-03 to 2015-12-31"
+"original ten, 2008-2015",vix: no missing trading days,look,46 found: 2008-01-01; 2008-01-02; 2008-01-03; 2008-01-04; 2008-01-07; 2008-01-08; 2008-01-09; 2008-01-10; 2008-01-11; 2008-01-14; 2008-01-15; 2008-01-16; 2008-01-17; 2008-01-18; 2008-01-21
+"original ten, 2008-2015",vix: high and low fit open and close,pass,
+"original ten, 2008-2015","sp500: dates in order, no repeats",pass,"2015 rows, 2008-01-02 to 2015-12-31"
+"original ten, 2008-2015",sp500: high and low fit open and close,pass,
+"original ten, 2008-2015",RELIANCE: volume above zero,pass,
+"original ten, 2008-2015",RELIANCE: one-day moves above 15%,look,2 found: 2008-10-24 -16.3%; 2009-05-18 +21.4%
+"original ten, 2008-2015",RELIANCE: delivery percent between 0 and 100 and adds up,pass,median 53.5%
+"original ten, 2008-2015",RELIANCE: delivery number for every day,pass,
+"original ten, 2008-2015",HDFCBANK: volume above zero,pass,
+"original ten, 2008-2015",HDFCBANK: one-day moves above 15%,look,1 found: 2009-05-18 +16.3%
+"original ten, 2008-2015",HDFCBANK: delivery percent between 0 and 100 and adds up,pass,median 60.8%
+"original ten, 2008-2015",HDFCBANK: delivery number for every day,pass,
+"original ten, 2008-2015",ICICIBANK: volume above zero,pass,
+"original ten, 2008-2015",ICICIBANK: one-day moves above 15%,look,4 found: 2008-10-10 -19.9%; 2008-10-13 +16.9%; 2008-10-31 +15.5%; 2009-05-18 +23.0%
+"original ten, 2008-2015",ICICIBANK: delivery percent between 0 and 100 and adds up,pass,median 49.5%
+"original ten, 2008-2015",ICICIBANK: delivery number for every day,pass,
+"original ten, 2008-2015",SBIN: volume above zero,pass,
+"original ten, 2008-2015",SBIN: one-day moves above 15%,look,1 found: 2009-05-18 +20.0%
+"original ten, 2008-2015",SBIN: delivery percent between 0 and 100 and adds up,pass,median 32.7%
+"original ten, 2008-2015",SBIN: delivery number for every day,pass,
+"original ten, 2008-2015",INFY: volume above zero,pass,
+"original ten, 2008-2015",INFY: one-day moves above 15%,look,2 found: 2013-01-11 +16.8%; 2013-04-12 -21.3%
+"original ten, 2008-2015",INFY: delivery percent between 0 and 100 and adds up,pass,median 63.0%
+"original ten, 2008-2015",INFY: delivery number for every day,pass,
+"original ten, 2008-2015",TCS: volume above zero,pass,
+"original ten, 2008-2015",TCS: one-day moves above 15%,look,2 found: 2009-05-18 +15.5%; 2009-07-20 +15.3%
+"original ten, 2008-2015",TCS: delivery percent between 0 and 100 and adds up,pass,median 58.9%
+"original ten, 2008-2015",TCS: delivery number for every day,pass,
+"original ten, 2008-2015",ITC: volume above zero,pass,
+"original ten, 2008-2015",ITC: one-day moves above 15%,pass,
+"original ten, 2008-2015",ITC: delivery percent between 0 and 100 and adds up,pass,median 66.9%
+"original ten, 2008-2015",ITC: delivery number for every day,pass,
+"original ten, 2008-2015",HINDUNILVR: volume above zero,pass,
+"original ten, 2008-2015",HINDUNILVR: one-day moves above 15%,look,1 found: 2013-04-30 +17.4%
+"original ten, 2008-2015",HINDUNILVR: delivery percent between 0 and 100 and adds up,pass,median 65.5%
+"original ten, 2008-2015",HINDUNILVR: delivery number for every day,pass,
+"original ten, 2008-2015",LT: volume above zero,pass,
+"original ten, 2008-2015",LT: one-day moves above 15%,look,1 found: 2009-05-18 +24.5%
+"original ten, 2008-2015",LT: delivery percent between 0 and 100 and adds up,pass,median 48.1%
+"original ten, 2008-2015",LT: delivery number for every day,pass,
+"original ten, 2008-2015",BHARTIARTL: volume above zero,pass,
+"original ten, 2008-2015",BHARTIARTL: one-day moves above 15%,look,1 found: 2009-05-18 +25.4%
+"original ten, 2008-2015",BHARTIARTL: delivery percent between 0 and 100 and adds up,pass,median 58.8%
+"original ten, 2008-2015",BHARTIARTL: delivery number for every day,look,5 found: 2009-07-24; 2009-07-27; 2009-07-28; 2009-07-29; 2009-07-30
+"original ten, 2008-2015",vix: between 5 and 100,pass,"lowest 11.6, highest 85.1"
+"original ten, 2008-2015",Wikipedia: every page has a number every day,pass,184 days

@@ -1,0 +1,105 @@
+{
+  "worst_daily_equity_gap_rupees": 6.984919309616089e-10,
+  "stops_that_differ_from_a_rebuild": 0,
+  "trades_that_broke_a_rule": 0,
+  "profit_before_costs": 100820.61112923299,
+  "costs": 70305.89115617325,
+  "profit_after_costs": 30514.71997305973,
+  "exits": {
+    "account pause": {
+      "trades": 8,
+      "profit_after_costs": 14421.32792975433,
+      "costs": 2655.493243569936,
+      "average_return": 0.03449093271538799,
+      "win_rate": 0.5,
+      "median_sessions": 31.5
+    },
+    "sell signal": {
+      "trades": 18,
+      "profit_after_costs": -45291.03452746658,
+      "costs": 5676.081008574775,
+      "average_return": -0.03146932927759238,
+      "win_rate": 0.05555555555555555,
+      "median_sessions": 10.0
+    },
+    "stop": {
+      "trades": 188,
+      "profit_after_costs": 61384.42657077199,
+      "costs": 61974.31690402853,
+      "average_return": 0.0018108026294630932,
+      "win_rate": 0.34574468085106386,
+      "median_sessions": 30.0
+    }
+  },
+  "full_and_half_size": {
+    "0.5": {
+      "trades": 35,
+      "profit_after_costs": -28208.55640202372,
+      "costs": 6547.069631735503,
+      "average_return": -0.020180882505490615,
+      "win_rate": 0.2571428571428571,
+      "median_sessions": 34.0
+    },
+    "1.0": {
+      "trades": 179,
+      "profit_after_costs": 58723.276375083435,
+      "costs": 63758.821524437735,
+      "average_return": 0.004224811825461867,
+      "win_rate": 0.3407821229050279,
+      "median_sessions": 27.0
+    }
+  },
+  "profit_by_stock": {
+    "BHARTIARTL": -44970.0,
+    "HDFCBANK": 10292.0,
+    "HINDUNILVR": 56685.0,
+    "ICICIBANK": -5553.0,
+    "INFY": 26374.0,
+    "ITC": -1825.0,
+    "LT": 42174.0,
+    "RELIANCE": -63452.0,
+    "SBIN": 19623.0,
+    "TCS": -8832.0
+  },
+  "refusals": {
+    "account is paused after a large fall from its peak": 108,
+    "waiting after a stop-out": 100,
+    "monthly loss limit was hit": 57
+  },
+  "events": [
+    {
+      "date": "2012-01-20",
+      "event": "paused"
+    },
+    {
+      "date": "2012-02-28",
+      "event": "resumed"
+    },
+    {
+      "date": "2013-06-20",
+      "event": "paused"
+    },
+    {
+      "date": "2013-07-25",
+      "event": "resumed"
+    },
+    {
+      "date": "2015-08-24",
+      "event": "paused"
+    }
+  ],
+  "share_of_days_paused": 0.09207853757616791,
+  "ten_stocks_return_while_paused": 0.14496886150656274,
+  "profit_by_vote_total_at_entry": {
+    "1": {
+      "trades": 195,
+      "profit": -28952.276186644463,
+      "win_rate": 0.31794871794871793
+    },
+    "2": {
+      "trades": 19,
+      "profit": 59466.99615970421,
+      "win_rate": 0.42105263157894735
+    }
+  }
+}

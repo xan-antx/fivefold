@@ -25,5 +25,6 @@ An AI assistant (Claude, in Claude Code) wrote the code, tests and documents fro
 | An extra idea, "relative strength only ranks" | It was suggested after the fresh test had already run. | Not tried, because the result was known by then. |
 | V2 result | The AI first reported V2 as better on old data. Running the same rules on other weekdays showed that a good part was Friday luck. | Documents corrected. V3 is judged by the middle and worst weekday, not by one lucky day. |
 | V3 | It passed all 8 checks on 2016-2023 and then lost 1.1% on 2024-2026. | Not tuned further, because that would only fit the past. A forward test was started instead. |
+| Unseen years | The AI said that no unseen past data was left for the ten stocks. The student asked about 2014 and 2015, and the AI saw that it was wrong. | The frozen V3 was run once on 2010-2015. It failed, and this is reported. |
 | Forward test | The first run crashed, because a new account has no history yet. | Fixed with a test before the first prediction was written. |
 | Dashboard | A new V1 against V2 screen was drafted. | Dropped at the student's request. The dashboard is being rebuilt separately. |

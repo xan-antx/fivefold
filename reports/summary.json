@@ -37,6 +37,13 @@
   },
   "disclosure": "V1's 2024-2026 result was already known when V2 was designed. No 2024-2026 number was used to choose V2.",
   "runs": {
+    "v3_2010_2015": {
+      "run": "v3_2010_2015",
+      "version": "V3",
+      "stocks": "original ten",
+      "period": "2010-2015",
+      "status": "years before the design, run once, Crowd Panic missing"
+    },
     "v3_2024_2026": {
       "run": "v3_2024_2026",
       "version": "V3",

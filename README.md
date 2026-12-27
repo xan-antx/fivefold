@@ -20,7 +20,15 @@ Each period starts with ₹10,00,000. All trading costs are included. Idle cash 
 | Original ten stocks, held | +17.3% | -18.8% | 0.29 |
 | Nifty 50 | +16.4% | -15.8% | 0.33 |
 
-V2's +9.8% needed luck: with the decision on another weekday, the middle result is +1.8%. The only real test left is the future, in `forward/`.
+V2's +9.8% needed luck: with the decision on another weekday, the middle result is +1.8%. The test that continues is the future, in `forward/`.
+
+**V3 was also run once on 2010-2015, years before its design. It failed:**
+
+| January 2010 to December 2015 | Total return | Maximum drawdown | Calmar |
+| --- | --- | --- | --- |
+| **V3 on the original ten** | **+3.1%** | **-20.4%** | **0.02** |
+| Same ten stocks, held | +115.3% | -17.2% | 0.79 |
+| Nifty 50 | +52.8% | -27.9% | 0.26 |
 
 *Maximum drawdown* is the largest fall from a peak. *Calmar* is yearly return divided by maximum drawdown. Everything else, with and without interest on idle cash, is in [BACKTEST_REPORT.md](BACKTEST_REPORT.md), and as CSV and JSON files in [reports/](reports/README.md).
 
@@ -64,6 +72,8 @@ python3 -m venv .venv
 | `python run.py final` | The unseen V1 test. It has been run and refuses to run again |
 | `python run.py v3` | Compares V2 with four steadier candidates |
 | `python run.py v3-check` | Runs the frozen V3 on all past periods, and its proofs |
+| `python run.py old-pull` | Downloads 2008-2015 again (about 4 minutes) |
+| `python run.py old-final` | V3 on 2010-2015. It has been run and refuses to run again |
 | `python run.py forward` | Writes dated predictions for the next open and scores the forward test |
 | `python run.py report` | Writes `BACKTEST_REPORT.md` and `reports/` |
 | `python run.py today` | Downloads fresh data to `data/live` and prints the latest V3 cards |
@@ -87,7 +97,7 @@ The V1 settings are in `config.yaml`, with a frozen copy in `config_frozen.yaml`
 | `src/fivefold/` | The code, one job per file |
 | `tests/` | Automatic tests with hand-worked numbers |
 | `data/raw/` | Saved data, with sources and SHA-256 in `manifest.json` and our repairs in `corrections.csv` |
-| `data/fresh/` | The same for the ten new stocks |
+| `data/fresh/`, `data/old/` | The same for the ten new stocks, and for 2008-2015 |
 | `data/rates/`, `data/calendar/` | RBI repo rate history with its source, and the last trading day of each week |
 | `results/` | Every number used in the reports. V2 is in `results/v2/` |
 | `reports/` | All V1 and V2 results as plain CSV and JSON files |

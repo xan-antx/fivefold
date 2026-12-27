@@ -39,3 +39,7 @@ Unchanged: 1% planned risk per trade, the 4 x ATR stop, no new buys after a -4% 
 5. The accepted version is frozen with the Friday decision, whatever weekday looked best.
 
 After the freeze it is run once on 2024-2026, labelled "already seen period, not a test".
+
+## Correction, added later
+
+This plan says that no old period is unseen for V3. That was wrong. No result before 2016 had been calculated. The frozen V3 was then run once on 2010-2015, see `OLD_YEARS_PLAN.md`.
