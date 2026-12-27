@@ -5,6 +5,9 @@ check     look for errors in the saved data
 test      run the automatic tests
 backtest  run the strategy on development data, and on validation data once the config is frozen
 v2        compare V1 with the three V2 versions on 2016-2023 and apply the acceptance rule
+v2-proofs run the six proofs for V2 on 2016 to 2023
+v2-pull   download the ten new stocks for the fresh V2 test (needs the internet)
+v2-final  run the fresh V2 test. It works only once
 proofs    run the six proofs on 2016 to 2023
 final     run the unseen test. It works only once
 report    write BACKTEST_REPORT.md from the saved results
@@ -21,11 +24,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from fivefold.config import RAW, RESULTS, load_config  # noqa: E402
+from fivefold.config import FRESH, RAW, RESULTS, load_config  # noqa: E402
 from fivefold.pipeline import load_json, run_period, save_json, save_run  # noqa: E402
 
 FROZEN = ROOT / "config_frozen.yaml"
 FROZEN_HASH = ROOT / "config_frozen.sha256"
+FROZEN_V2 = ROOT / "config_v2_frozen.yaml"
+FROZEN_V2_HASH = ROOT / "config_v2_frozen.sha256"
 
 
 def pull():
@@ -114,8 +119,6 @@ def final():
     if not evidence["leak_test"]["passed"] or not evidence["checks"]["passed"]:
         sys.exit("The leak test or the trade log checks did not pass.")
 
-    def git(*words):
-        return subprocess.run(["git", *words], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
     if git("status", "--porcelain", "--", "src", "run.py", "config.yaml", FROZEN.name, "data/raw"):
         sys.exit("Commit all code, config and data changes first.")
 
@@ -136,6 +139,66 @@ def v2():
             print(f"{period:12} {name:4} return {m['total_return']:+7.1%}  drawdown {m['max_drawdown']:6.1%}  "
                   f"Calmar {m['calmar']:.2f}  trades {m['trades']}")
     print(f"Pick: {decision['pick']}. Accepted: {decision['accepted']}")
+
+
+def v2_proofs():
+    from fivefold.v2 import prove
+    results, luck = prove()
+    for row in results["factor_removal"]:
+        print(f"without {row['removed']:9} return {row['total_return']:+.1%}  Calmar {row['calmar']:.2f}  trades {row['trades']}")
+    print("leak test passed:", results["leak_test"]["passed"], "| trade log checks passed:", results["checks"]["passed"])
+    for row in results["cost_stress"]:
+        print(f"{row['case']:30} return {row['total_return']:+.1%}  Calmar {row['calmar']:.2f}")
+    for name, item in {"2016-2023": results["luck_test"], **luck}.items():
+        print("luck", name, item["percentile"], "trades", item["our_trades"], round(item["average_random_trades"]))
+
+
+def git(*words):
+    return subprocess.run(["git", *words], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def check_v2_freeze():
+    """Stops unless V2 was accepted, frozen and committed. Returns the hash of the frozen config."""
+    digest = hashlib.sha256(FROZEN_V2.read_bytes()).hexdigest()
+    if digest != FROZEN_V2_HASH.read_text(encoding="utf-8").strip():
+        sys.exit("The V2 config is not the frozen one.")
+    if not load_json(RESULTS / "v2" / "comparison.json")["decision"]["accepted"]:
+        sys.exit("V2 was not accepted, so there is no fresh test.")
+    if git("status", "--porcelain", "--", "src", "run.py", FROZEN_V2.name, FROZEN_V2_HASH.name):
+        sys.exit("Commit the V2 freeze first.")
+    return digest
+
+
+def v2_pull():
+    from fivefold.data import check_data
+    from fivefold.download import pull_fresh
+    check_v2_freeze()
+    config = load_config(FROZEN_V2)
+    pull_fresh(config)
+    config["universe"] = config["fresh_universe"]
+    for row in check_data(FRESH, config):
+        if row["status"] != "pass":
+            print(f"LOOK  {row['check']}: {row['detail']}")
+
+
+def v2_final():
+    """V2 on ten new stocks, then the second look on the old ten. It refuses to run twice."""
+    from fivefold.v2 import final_runs
+    folder = RESULTS / "v2" / "fresh_stocks" / "unseen"
+    if (folder / "metrics.json").exists():
+        sys.exit("The fresh V2 test has already been run. It will not run again.")
+    digest = check_v2_freeze()
+    if git("status", "--porcelain", "--", "data/fresh", "data/raw"):
+        sys.exit("Commit the fresh data first.")
+    test()
+    evidence = load_json(RESULTS / "v2" / "proofs.json")
+    if not evidence["leak_test"]["passed"] or not evidence["checks"]["passed"]:
+        sys.exit("The V2 leak test or trade log checks did not pass.")
+    final_runs({"config_sha256": digest, "commit": git("rev-parse", "HEAD"),
+                "run_at": datetime.now().astimezone().isoformat(timespec="seconds")})
+    for label in ("fresh_stocks", "second_look"):
+        metrics = load_json(RESULTS / "v2" / label / "unseen" / "metrics.json")
+        show(label, metrics)
 
 
 def report():
@@ -160,7 +223,7 @@ def everything():
 
 
 COMMANDS = {"pull": pull, "check": check, "test": test, "backtest": backtest, "proofs": proofs,
-            "final": final, "v2": v2, "report": report, "today": today, "app": app, "all": everything}
+            "final": final, "v2": v2, "v2-proofs": v2_proofs, "v2-pull": v2_pull, "v2-final": v2_final, "report": report, "today": today, "app": app, "all": everything}
 
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):

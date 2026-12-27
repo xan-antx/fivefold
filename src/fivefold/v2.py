@@ -3,7 +3,8 @@ from concurrent.futures import ProcessPoolExecutor
 
 import pandas as pd
 
-from .config import RAW, RESULTS, ROOT, changed, load_config
+from . import proofs
+from .config import FRESH, RAW, RESULTS, ROOT, changed, load_config
 from .data import load_dataset
 from .engine import equal_parts
 from .interest import interest_pot
@@ -11,6 +12,10 @@ from .metrics import curve_metrics
 from .pipeline import run_period, save_json, save_run
 
 FOLDER = RESULTS / "v2"
+FROZEN_V2 = ROOT / "config_v2_frozen.yaml"
+FINAL_TASKS = [("A+B", "unseen", "fresh", "fresh_stocks"),       # the main V2 result
+               ("A+B", "unseen", "original", "second_look"),    # V1's result here was already known
+               ("V1", "unseen", "original", "V1")]              # V1 replayed, only to add the interest figures
 WEEKLY = {"weekly": True}
 SEPARATE_JOBS = {"separate_jobs": True, "sell_own_votes": -1, "sizes": [1.0, 0.5, 0.0]}
 CHANGES = {"V1": {}, "A": WEEKLY, "B": SEPARATE_JOBS, "A+B": {**WEEKLY, **SEPARATE_JOBS}}
@@ -49,11 +54,12 @@ def compare_run(run, config):
 
 def run_version(task):
     """Runs one version on one period and saves everything in results/v2/."""
-    name, period, dates, folder, label = task
-    config = version_config(name)
-    if folder != RAW:
-        config["universe"] = load_config(folder / "universe.yaml")["universe"]
-    run = run_period(config, *dates, load_dataset(dates[1], folder, config))
+    name, period, group, label = task
+    config, folder = version_config(name), RAW
+    if group == "fresh":
+        config["universe"], folder = load_config(FROZEN_V2)["fresh_universe"], FRESH
+    start, end = config["periods"][period]
+    run = run_period(config, start, end, load_dataset(end, folder, config))
     table, curves = compare_run(run, config)
     run.metrics["comparisons"] = table
     where = FOLDER / label / period
@@ -80,8 +86,7 @@ def choose(results):
 
 def compare_versions():
     """Four versions, two periods, nothing after 2023."""
-    periods = load_config(ROOT / "config_frozen.yaml")["periods"]
-    tasks = [(name, period, periods[period], RAW, label_of(name)) for name in CHANGES
+    tasks = [(name, period, "original", label_of(name)) for name in CHANGES
              for period in ("development", "validation")]
     with ProcessPoolExecutor(8) as pool:
         done = list(pool.map(run_version, tasks))
@@ -91,3 +96,28 @@ def compare_versions():
     decision = choose(results)
     save_json({"results": results, "decision": decision}, FOLDER / "comparison.json")
     return results, decision
+
+
+def prove():
+    """All six proofs for V2 on 2016-2023, and the luck test for development and validation separately."""
+    results = proofs.run_all_proofs("v2", "original", "proofs")
+    save_json(results, FOLDER / "proofs.json")
+    with ProcessPoolExecutor(8) as pool:
+        luck = {period: proofs.luck_test(pool, 8, "v2", "original", period) for period in ("development", "validation")}
+    save_json(luck, FOLDER / "luck.json")
+    return results, luck
+
+
+def final_runs(record):
+    """The fresh stocks first, then the second look. Called once by run.py after all safety checks."""
+    for task in FINAL_TASKS:
+        label, period, metrics = run_version(task)
+        metrics.update(record)
+        save_json(metrics, FOLDER / label / period / "metrics.json")
+    luck, checks = {}, {}
+    with ProcessPoolExecutor(8) as pool:
+        for label, group in (("fresh_stocks", "fresh"), ("second_look", "original")):
+            luck[label] = proofs.luck_test(pool, 8, "v2", group, "unseen")
+            checks[label] = proofs.data_and_log_checks("v2", group, "unseen")
+    save_json(luck, FOLDER / "luck_final.json")
+    save_json(checks, FOLDER / "checks_final.json")

@@ -2,6 +2,7 @@
 import hashlib
 import io
 import json
+import shutil
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
@@ -10,7 +11,7 @@ import pandas as pd
 import requests
 import yfinance as yf
 
-from .config import CACHE
+from .config import CACHE, FRESH, RAW
 
 USER_AGENT = "fivefold-student-project/1.0 (python-requests)"
 MTO_URL = "https://nsearchives.nseindia.com/archives/equities/mto/MTO_{:%d%m%Y}.DAT"
@@ -18,6 +19,7 @@ BHAV_URL = "https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_
 VIEWS_URL = ("https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/"
              "en.wikipedia/all-access/user/{}/daily/{:%Y%m%d}/{:%Y%m%d}")
 WORKERS = 4  # few enough to be polite to the servers
+FRESH_DELIVERY_START = "2023-01-01"  # the fresh test starts in 2024 and the factor needs 60 sessions
 
 
 def save_csv(frame, path):
@@ -51,9 +53,9 @@ def parse_mto(text, day, symbols):
     return rows
 
 
-def download_delivery_day(day, symbols):
+def download_delivery_day(day, symbols, cache="mto"):
     """One day's delivery rows, or None if NSE has no file. Finished days are cached."""
-    path = CACHE / "mto" / f"{day:%Y%m%d}.csv"
+    path = CACHE / cache / f"{day:%Y%m%d}.csv"
     if path.exists():
         return pd.read_csv(path, parse_dates=["date"])
     for attempt in range(3):
@@ -76,12 +78,12 @@ def download_delivery_day(day, symbols):
     return frame
 
 
-def download_delivery(days, symbols, saved=None):
+def download_delivery(days, symbols, saved=None, cache="mto"):
     """`saved` holds rows we already have, so only newer days are downloaded."""
     if saved is not None:
         days = days[days > saved["date"].max()]
     with ThreadPoolExecutor(WORKERS) as pool:
-        frames = list(pool.map(lambda day: download_delivery_day(day, symbols), days))
+        frames = list(pool.map(lambda day: download_delivery_day(day, symbols, cache), days))
     missing = [str(day.date()) for day, frame in zip(days, frames) if frame is None]
     found = [frame for frame in frames if frame is not None and len(frame)]
     return pd.concat([saved] + found if saved is not None else found).sort_values(["date", "symbol"]), missing
@@ -161,3 +163,37 @@ def pull(config, folder, end=None, saved_delivery=None):
     manifest["delivery_days_missing"] = missing
     (folder / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(f"Saved {len(manifest['files'])} files in {folder}. Delivery days missing: {len(missing)}")
+
+
+def pull_fresh(config):
+    """Data for the 10 stocks of the fresh V2 test. Market files are copied, so both tests use the same ones."""
+    settings, manifest = config["data"], {"files": {}}
+
+    def note(name, rows, source):
+        manifest["files"][name] = {"source": source, "rows": rows,
+                                   "downloaded_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+                                   "sha256": hashlib.sha256((FRESH / name).read_bytes()).hexdigest()}
+
+    FRESH.mkdir(parents=True, exist_ok=True)
+    for name in ("nifty.csv", "vix.csv", "sp500.csv", "views.csv"):
+        shutil.copyfile(RAW / name, FRESH / name)
+        note(name, len(pd.read_csv(FRESH / name)), "Copied from data/raw")
+    prices, stocks = {}, config["fresh_universe"]
+    for stock in stocks:
+        frame = download_prices(f"{stock}.NS", settings["start"], settings["end"])
+        save_csv(frame, FRESH / f"{stock}.csv")
+        note(f"{stock}.csv", len(frame), f"Yahoo Finance {stock}.NS, adjusted")
+        prices[stock] = frame.set_index("date")
+    corrections = find_corrections(prices)
+    save_csv(corrections, FRESH / "corrections.csv")
+    note("corrections.csv", len(corrections), "Our repairs, checked against NSE sec_bhavdata_full files")
+
+    days = pd.DatetimeIndex(sorted(set().union(*(frame.index for frame in prices.values()))))
+    days = days.difference(pd.DatetimeIndex(corrections.loc[corrections["action"] == "drop", "date"]))
+    days = days[days >= FRESH_DELIVERY_START]
+    delivery, missing = download_delivery(days, set(stocks), cache="mto_fresh")
+    save_csv(delivery, FRESH / "delivery.csv")
+    note("delivery.csv", len(delivery), "NSE archives, MTO_DDMMYYYY.DAT")
+    manifest["delivery_days_missing"] = missing
+    (FRESH / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8", newline="\n")
+    print(f"Saved {len(manifest['files'])} files in {FRESH}. Delivery days missing: {len(missing)}")

@@ -116,7 +116,7 @@ def check_data(folder=RAW, config=None):
                    | ((mine["delivered"] / mine["traded"] * 100 - mine["percent"]).abs() > 0.02)]
         add(f"{stock}: delivery percent between 0 and 100 and adds up", [d.date() for d in bad["date"]],
             f"median {mine['percent'].median():.1f}%")
-        add(f"{stock}: delivery number for every day", [d.date() for d in frame.index.difference(mine["date"])])
+        add(f"{stock}: delivery number for every day", [d.date() for d in frame.index[frame.index >= delivery["date"].min()].difference(mine["date"])])
 
     vix = frames["vix"]["close"]
     add("vix: between 5 and 100", [d.date() for d in vix.index[(vix < 5) | (vix > 100)]],

@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 from helpers import config_without_costs, day_range, flat_market, hand_signals, set_bar
 
-from fivefold import interest, v2
+from fivefold import explain, interest, proofs, v2
 from fivefold.config import RESULTS, ROOT, load_config
 from fivefold.decision import size_from_market, wants_buy, wants_sell, week_end_days
 from fivefold.engine import run_backtest
@@ -146,3 +146,23 @@ def test_pick_uses_development_only_and_needs_all_four_wins():
     assert v2.choose(results)["accepted"]
     results["B"]["validation"]["strategy"]["total_return"] = 1  # equal is not better
     assert not v2.choose(results)["accepted"]
+
+
+# The frozen V2 config, and the leak test for V2 --------------------------------------------------
+def test_frozen_v2_is_v1_plus_the_two_changes():
+    frozen = load_config(ROOT / "config_v2_frozen.yaml")
+    new_stocks = frozen.pop("fresh_universe")
+    assert frozen == v2.version_config("A+B")
+    assert len(new_stocks) == 10 and not set(new_stocks) & set(frozen["universe"])
+
+
+def test_v2_has_no_leak_on_midweek_and_week_end_dates():
+    for day in ("2019-05-22", "2019-05-24", "2019-10-25"):
+        row = proofs.leak_check_one_day((pd.Timestamp(day), 1, "v2", "original", "proofs"))
+        assert row["cut"] == [] and row["scrambled"] == []
+
+
+def test_v2_trades_follow_the_v2_rules():
+    config, data, signals, result = proofs.baseline("v2", "original", "proofs")
+    assert [explain.broken_rules(t, signals, data, config) for _, t in result.trades.iterrows()] == [[]] * len(result.trades)
+    assert result.trades["signal_date"].isin(signals.decide.index[signals.decide]).all()
