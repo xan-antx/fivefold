@@ -102,3 +102,7 @@ Our version for ten stocks. We follow the idea, not their text or design:
 Sections 6 and 7 are our difference. I found nothing like them on Kwala's public pages.
 
 Sources: https://www.kwalaintel.com/in/, https://www.kwalaintel.com/legal/terms/, https://www.kwalaintel.com/legal/ai-disclosure/, https://www.kwalaintel.com/in/pricing/
+
+## Outcome, added later
+
+All six changes were built as V4. See `V4_REPORT.md`. Owning the stocks by default helped the most. Delivery, change 5, hurt a little.

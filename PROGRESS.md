@@ -2,6 +2,18 @@ V2 COMPLETE
 
 V3 COMPLETE (28 December 2026, branch `v3`, only the original ten stocks)
 
+V4 AND X-RAY COMPLETE (28 December 2026, branch `v4`)
+
+| V4 step | State |
+| --- | --- |
+| Compare V1, V2, V3 on 2010-2026 and find the causes | `WHAT_TO_CHANGE.md` |
+| Rules and pass marks first | `V4_PLAN.md`, commit `a2c3912` |
+| First run | Better than V3, 4 of 9 checks passed. Not tuned afterwards |
+| X-ray | `reports/xray/`, one file per stock |
+| Forward test | `forward/v4/`, first prediction written before the open of 28 December 2026 |
+
+V4 decisions: one design only. On the first day all ten are bought, so V4 starts together with holding. A stock whose level broke is whole again after a weekly close above that level.
+
 # Progress
 
 | V3 step | State |

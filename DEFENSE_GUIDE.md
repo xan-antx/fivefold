@@ -4,7 +4,28 @@ For a 15-minute live interview. Read it aloud once. Every number comes from a fi
 
 **V1** is the first version. **V2** is V1 with two changes: decide once a week, and let three factors choose the stock while the other two only set the size.
 
-## 0. V3 in one minute (new, learn this first)
+## 0. V4 and the X-ray in one minute (learn this first)
+
+> "Fivefold is an X-ray for ten well known Indian stocks. For each one you see what to do, the important price levels, what would prove the plan wrong, why it moved, and how similar weeks ended in the past.
+>
+> The rules behind it are my fourth version. I compared the first three on 17 years and found the reasons they failed. Selling everything at a stop was the most expensive rule. Half of the money sat in cash. And we bought less when fear was high, which was the wrong way round.
+>
+> So version 4 owns all ten stocks and only changes how much of each. When a level breaks, it sells half. It turned 10 lakh into 41 lakh since 2010. Version 3 made 18. Simply holding made 97, but with a fall of up to 34% instead of 20%. So version 4 is a calmer way to own these stocks, not a way to beat them."
+
+| Question | Short answer |
+| --- | --- |
+| Does V4 beat holding? | No. It earned less in 16 of 17 years. It fell less |
+| Is V4 proven? | No. I designed it after seeing all these years. It passed 4 of 9 checks I wrote down first. The forward test started today |
+| Do the signals add anything? | Very little. Copies with the signals on random dates did about as well |
+| Then what is the value? | Clear levels, a plan with "what proves it wrong", smaller falls, and an honest track record for each stock |
+| How is it different from Kwala Intel? | On its public pages I found no backtest or track record. We show how often a similar week ended well, even when the answer is "no clear edge" |
+| Does AI decide? | No. Fixed rules decide, and templates write the text. News is shown but never votes |
+| What is "what proves it wrong"? | A price 4 × ATR below the highest close since we bought it. If it is touched, half is sold |
+| Is there a loss limit? | Per stock, yes. For the whole account, not any more. The worst month was -9.1% |
+
+**Functions to know:** `place`, `run_v4` and `judge` in `v4.py`. `track_record`, `confidence` and `plan` in `xray.py`.
+
+## 0b. V3 in one minute
 
 > "My second version swung a lot, so I asked how much was luck. I ran the same rules, but decided on a different weekday each time. The result for 2016 to 2021 moved from 26% to 46%. The best day was Friday, the day I had used. So part of my good result was luck.
 >

@@ -88,8 +88,34 @@ def luck_rows():
     return rows
 
 
+def v4_files():
+    """V4 runs on its own three periods, so it gets its own files."""
+    folder, rows, daily, fills = RESULTS / "v4", [], [], []
+    names = {**WHO, "strategy": "Fivefold V4"}
+    years = pd.read_csv(RESULTS / "all_years" / "every_year.csv").set_index("year")
+    for period in ("2010-2015", "2016-2023", "2024-2026"):
+        metrics = load_json(folder / period / "metrics.json")
+        for who, name in names.items():
+            for interest in ("without_interest", "with_interest"):
+                rows.append({"version": "V4", "period": period, "who": name, "interest_on_cash": interest == "with_interest",
+                             **metrics["comparisons"][who][interest]})
+        for year, values in metrics["years"].items():
+            years.loc[int(year), "V4"] = values["strategy"]
+        daily.append(pd.read_csv(folder / period / "curves.csv").round(2).assign(period=period))
+        fills.append(pd.read_csv(folder / period / "fills.csv").assign(period=period))
+    write_csv(rows, "v4_results.csv")
+    write_csv(pd.concat(daily), "v4_daily_values.csv")
+    write_csv(pd.concat(fills), "v4_every_buy_and_sale.csv")
+    years = years[["V1", "V2", "V3", "V4", "Same ten stocks, held", "Nifty 50"]]
+    write_csv(years.reset_index(), "every_year_all_versions.csv")
+    joined = {name: float(1_000_000 * (1 + years[name]).prod()) for name in years.columns}
+    save_json({"value_of_10_lakh_from_2010_to_2026": joined, "checks": {p: load_json(folder / p / "metrics.json")["checks"] for p in ("2010-2015", "2016-2023", "2024-2026")},
+               "proofs": load_json(folder / "proofs.json")}, OUT / "v4_summary.json")
+
+
 def export_all():
     OUT.mkdir(exist_ok=True)
+    v4_files()
     write_csv(result_rows(), "results.csv")
     time_tables()
     dates = [pd.read_csv(V2 / folder / "trades.csv").assign(run=run) for run, (*_, folder) in RUNS.items()]

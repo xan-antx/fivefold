@@ -13,6 +13,7 @@ v3-check  run the frozen V3 on every past period, and its proofs
 old-pull  download 2008-2015 for the test on older years (needs the internet)
 old-final run the frozen V3 on 2010-2015. It works only once
 v4        run V4 on all years from 2010, with its checks and proofs
+xray      write an X-ray file for each of the ten stocks and a dated V4 prediction (needs the internet)
 forward   write dated predictions for the next open and score the forward test (needs the internet)
 proofs    run the six proofs on 2016 to 2023
 final     run the unseen test. It works only once
@@ -252,6 +253,11 @@ def v4():
     print(proofs["moved_signals"])
 
 
+def xray():
+    from fivefold.live import xray_and_forward_v4
+    xray_and_forward_v4(frozen_v4_hash())
+
+
 def frozen_v3_hash():
     digest = hashlib.sha256(FROZEN_V3.read_bytes()).hexdigest()
     if digest != FROZEN_V3_HASH.read_text(encoding="utf-8").strip():
@@ -332,7 +338,7 @@ def everything():
 
 COMMANDS = {"pull": pull, "check": check, "test": test, "backtest": backtest, "proofs": proofs,
             "final": final, "v2": v2, "v2-proofs": v2_proofs, "v2-pull": v2_pull, "v2-final": v2_final,
-            "v3": v3, "v3-check": v3_check, "old-pull": old_pull, "old-final": old_final, "v4": v4, "forward": forward, "report": report, "today": today, "app": app, "all": everything}
+            "v3": v3, "v3-check": v3_check, "old-pull": old_pull, "old-final": old_final, "v4": v4, "xray": xray, "forward": forward, "report": report, "today": today, "app": app, "all": everything}
 
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):

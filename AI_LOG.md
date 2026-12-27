@@ -27,4 +27,8 @@ An AI assistant (Claude, in Claude Code) wrote the code, tests and documents fro
 | V3 | It passed all 8 checks on 2016-2023 and then lost 1.1% on 2024-2026. | Not tuned further, because that would only fit the past. A forward test was started instead. |
 | Unseen years | The AI said that no unseen past data was left for the ten stocks. The student asked about 2014 and 2015, and the AI saw that it was wrong. | The frozen V3 was run once on 2010-2015. It failed, and this is reported. |
 | Forward test | The first run crashed, because a new account has no history yet. | Fixed with a test before the first prediction was written. |
+| Reading the votes | The AI first measured that our votes were "backwards". The measure was partly unfair. | A stricter measure showed a coin flip for choosing stocks. Only the timing and Fear findings stayed. |
+| V4 | It misses 5 of 9 checks written down first. | Reported, not tuned. |
+| X-ray news | Yahoo gave news about Japan's SBI for State Bank of India. | A headline is shown only if it names the company. |
+| X-ray wording | The text said "about as well" for 0.0% against +1.5%. | The sentence now shows both numbers. |
 | Dashboard | A new V1 against V2 screen was drafted. | Dropped at the student's request. The dashboard is being rebuilt separately. |

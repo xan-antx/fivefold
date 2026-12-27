@@ -1,0 +1,78 @@
+{
+  "written_at": "2026-12-28T01:40:21+05:30",
+  "uses_data_until": "2026-12-24",
+  "config_sha256": "bec3d4c5012a232949e208703643291793da68ebb749ba83125b16f7d857f83f",
+  "forward_start": "2026-12-28",
+  "places": [
+    {
+      "stock": "RELIANCE",
+      "action": "ADD",
+      "now": 0.0,
+      "target": 0.09,
+      "broken": false
+    },
+    {
+      "stock": "HDFCBANK",
+      "action": "ADD",
+      "now": 0.0,
+      "target": 0.09,
+      "broken": false
+    },
+    {
+      "stock": "ICICIBANK",
+      "action": "ADD",
+      "now": 0.0,
+      "target": 0.09,
+      "broken": false
+    },
+    {
+      "stock": "SBIN",
+      "action": "ADD",
+      "now": 0.0,
+      "target": 0.09,
+      "broken": false
+    },
+    {
+      "stock": "INFY",
+      "action": "ADD",
+      "now": 0.0,
+      "target": 0.09,
+      "broken": false
+    },
+    {
+      "stock": "TCS",
+      "action": "ADD",
+      "now": 0.0,
+      "target": 0.11,
+      "broken": false
+    },
+    {
+      "stock": "ITC",
+      "action": "ADD",
+      "now": 0.0,
+      "target": 0.09,
+      "broken": false
+    },
+    {
+      "stock": "HINDUNILVR",
+      "action": "ADD",
+      "now": 0.0,
+      "target": 0.09,
+      "broken": false
+    },
+    {
+      "stock": "LT",
+      "action": "ADD",
+      "now": 0.0,
+      "target": 0.09,
+      "broken": false
+    },
+    {
+      "stock": "BHARTIARTL",
+      "action": "ADD",
+      "now": 0.0,
+      "target": 0.11,
+      "broken": false
+    }
+  ]
+}

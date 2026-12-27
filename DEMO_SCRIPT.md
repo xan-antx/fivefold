@@ -1,29 +1,31 @@
 # Demo script, 2 minutes
 
-The spoken text does not depend on the dashboard, which is being rebuilt separately. Check the "Show" lines against the final screens before recording. The card example is in `reports/examples_and_exits_v2.json`.
+It is built around the X-ray. Check the "Show" lines against your new dashboard before recording. The spoken numbers are from data until 24 December 2026. Run `xray` again and check them if you record later.
 
-**0:00 Show: the decision cards**
+**0:00 Show: the list of ten stocks**
 
-> "This is Fivefold. It looks at ten large NSE stocks and gives one card for each: buy, hold, sell or stay out, with the entry, the stop, the size, and the reason in plain words."
+> "This is Fivefold: an X-ray for ten of India's best known stocks. Pick one, and in a few seconds you see what to do, why, and how often that has worked before."
 
-> "Three factors choose the stock: trend, strength against the Nifty, and delivery. Two factors set the size: market fear, and our own idea, whether people are suddenly reading crash pages on Wikipedia."
+**0:15 Show: SBIN, the answer and the levels**
 
-**0:30 Show: the V1 result, then the diagnosis in `BACKTEST_REPORT.md`**
+> "State Bank of India. The answer is: add, from 6 percent of the account towards 9. Below it are the levels: support, resistance, and how much the stock usually moves in a day."
 
-> "My first version made 4.9 percent on unseen data. Holding the same stocks made 17.3. So I asked why, using older data only. It traded too much, costs took half the profit, and more than half of the money sat in cash."
+**0:35 Show: the plan, "What proves it wrong"**
 
-**0:55 Show: the V3 result on 2016 to 2023, then the weekday table**
+> "Every plan says what would prove it wrong. If SBIN touches 1,016 rupees, we sell half. Not everything, because our tests showed that selling everything in a dip and buying back higher was the most expensive mistake."
 
-> "I wrote down each change and the rule for judging it before running anything. Version 2 looked better, but part of that was luck: with another weekday, the result almost halved. So I built version 3, only for these ten stocks. It was steadier, and passed all eight checks."
+**0:55 Show: why it moved**
 
-**1:15 Show: the 2010 to 2015 test**
+> "It also explains the big moves. On 16 December the stock fell 4 percent while the Nifty fell less than 1. So that was about the bank, not the market."
 
-> "Then I tested it once on six years it had never seen. It made 3 percent. Holding the same stocks made 115. My rule only looked good on the years I had used to build it. Most backtests never show you this."
+**1:10 Show: the track record**
 
-**1:30 Show: the `forward/` folder**
+> "This is the part I am most proud of. It looked like this in 154 weeks since 2010. After those weeks the average month was flat, against plus 1.5 percent normally. So the tool says: no clear edge. It does not pretend to know."
 
-> "So now it writes its predictions to a file before the market opens, and scores them later. The future cannot be tuned."
+**1:30 Show: the results of V4 against holding**
 
-**1:45 Close**
+> "We tested the rules on 17 years, with all costs. They fall less than simply holding: 20 percent instead of 34 in our longest test. They also earn less. You see both on the same screen."
 
-> "So I would not trade this with real money. But I know that because the test is honest: costs included, future hidden, rules frozen first, and the bad result shown, not hidden. Thank you."
+**1:50 Close**
+
+> "And from today, every prediction is saved before the market opens. So you never have to trust us. You can check. Thank you."

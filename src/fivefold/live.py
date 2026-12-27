@@ -83,3 +83,30 @@ def forward(hashes):
     save_json({"from": FORWARD_START, "until": str(day.date()), "sessions": len(results["V3"].equity),
                "value_of_10_lakh": score}, FORWARD / "score.json")
     print(f"Forward test, {FORWARD_START} to {day.date()}:", {name: f"{value:,.0f}" for name, value in score.items()})
+
+
+def xray_and_forward_v4(digest):
+    """Fresh X-ray files, and a dated V4 prediction that is never changed later."""
+    from .v4 import FROZEN_V4
+    from .xray import build_all, score_forward
+    config = load_config(FROZEN_V4)
+    end = fresh_data(config)
+    index = build_all(LIVE, end)
+    for row in index["stocks"]:
+        print(f"  {row['action']:7} {row['in_one_line']}")
+    data = load_dataset(end, LIVE, config)
+    result, score = score_forward(data, config, FORWARD_START, end)
+    path = FORWARD / "v4" / f"after_{data.days[-1]:%Y-%m-%d}.json"
+    if path.exists():
+        print(f"{path.name} was already written on {load_json(path)['written_at']}. It is not changed.")
+    else:
+        last = result.decisions[result.decisions["date"] == result.decisions["date"].max()]
+        save_json({"written_at": datetime.now(INDIA).isoformat(timespec="seconds"), "uses_data_until": str(data.days[-1].date()),
+                   "config_sha256": digest, "forward_start": FORWARD_START,
+                   "places": last.drop(columns=["date", "level"]).round(6).to_dict("records")}, path)
+        print(f"Wrote forward/v4/{path.name}")
+    if score:
+        save_json({"from": FORWARD_START, "until": str(data.days[-1].date()), "value_of_10_lakh": score}, FORWARD / "v4" / "score.json")
+        print("V4 forward test:", {name: f"{value:,.0f}" for name, value in score.items()})
+    else:
+        print(f"The V4 forward test starts at the open of {FORWARD_START}. There is no result yet.")

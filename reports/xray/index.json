@@ -1,0 +1,128 @@
+{
+  "made_at": "2026-12-28T01:41:24+05:30",
+  "uses_data_until": "2026-12-24",
+  "last_decision_day": "2026-12-24",
+  "about": "V4 rules. A learning project, not investment advice. V4 missed its own pass marks, see V4_REPORT.md.",
+  "stocks": [
+    {
+      "stock": "RELIANCE",
+      "file": "RELIANCE.json",
+      "action": "KEEP",
+      "close": 1228.8,
+      "place_now": 0.0436,
+      "place_wanted": 0.045,
+      "what_proves_it_wrong": 1506.13,
+      "level_broken": true,
+      "confidence": "no clear edge",
+      "in_one_line": "RELIANCE: Keep it as it is, about 4% of the account. It is in a downtrend, below its 50-day average, with ordinary fear. No clear edge. After similar weeks the average was +2.5%, against +1.2% after an ordinary week. A difference this small is often luck."
+    },
+    {
+      "stock": "HDFCBANK",
+      "file": "HDFCBANK.json",
+      "action": "KEEP",
+      "close": 859.8,
+      "place_now": 0.0516,
+      "place_wanted": 0.045,
+      "what_proves_it_wrong": 947.98,
+      "level_broken": true,
+      "confidence": "weak",
+      "in_one_line": "HDFCBANK: Keep it as it is, about 5% of the account. It is in an uptrend, above its 50-day average, with ordinary fear. Worse than usual, but only a weak sign. After similar weeks the average was +0.5%, against +1.4% after an ordinary week. Luck could explain it."
+    },
+    {
+      "stock": "ICICIBANK",
+      "file": "ICICIBANK.json",
+      "action": "KEEP",
+      "close": 1630.0,
+      "place_now": 0.0904,
+      "place_wanted": 0.09,
+      "what_proves_it_wrong": 1563.84,
+      "level_broken": false,
+      "confidence": "no clear edge",
+      "in_one_line": "ICICIBANK: Keep it as it is, about 9% of the account. It is in an uptrend, above its 50-day average, with ordinary fear. No clear edge. After similar weeks the average was +0.8%, against +1.7% after an ordinary week. A difference this small is often luck."
+    },
+    {
+      "stock": "SBIN",
+      "file": "SBIN.json",
+      "action": "ADD",
+      "close": 1092.0,
+      "place_now": 0.0626,
+      "place_wanted": 0.09,
+      "what_proves_it_wrong": 1016.17,
+      "level_broken": false,
+      "confidence": "no clear edge",
+      "in_one_line": "SBIN: Add: from 6% towards 9% of the account. It is in an uptrend, above its 50-day average, with ordinary fear. No clear edge. After similar weeks the average was -0.0%, against +1.5% after an ordinary week. A difference this small is often luck."
+    },
+    {
+      "stock": "INFY",
+      "file": "INFY.json",
+      "action": "KEEP",
+      "close": 1083.5,
+      "place_now": 0.0424,
+      "place_wanted": 0.045,
+      "what_proves_it_wrong": 1642.15,
+      "level_broken": true,
+      "confidence": "no clear edge",
+      "in_one_line": "INFY: Keep it as it is, about 4% of the account. It is in a downtrend, below its 50-day average, with ordinary fear. No clear edge. After similar weeks the average was +2.6%, against +1.1% after an ordinary week. A difference this small is often luck."
+    },
+    {
+      "stock": "TCS",
+      "file": "TCS.json",
+      "action": "KEEP",
+      "close": 2474.9,
+      "place_now": 0.0495,
+      "place_wanted": 0.055,
+      "what_proves_it_wrong": 3683.76,
+      "level_broken": true,
+      "confidence": "no clear edge",
+      "in_one_line": "TCS: Keep it as it is, about 5% of the account. It is in an uptrend, below its 50-day average, with ordinary fear. No clear edge. After similar weeks the average was +1.9%, against +1.4% after an ordinary week. A difference this small is often luck."
+    },
+    {
+      "stock": "ITC",
+      "file": "ITC.json",
+      "action": "KEEP",
+      "close": 296.5,
+      "place_now": 0.0429,
+      "place_wanted": 0.045,
+      "what_proves_it_wrong": 435.52,
+      "level_broken": true,
+      "confidence": "no clear edge",
+      "in_one_line": "ITC: Keep it as it is, about 4% of the account. It is in a mixed trend, above its 50-day average, with ordinary fear. No clear edge. After similar weeks the average was +0.6%, against +1.1% after an ordinary week. A difference this small is often luck."
+    },
+    {
+      "stock": "HINDUNILVR",
+      "file": "HINDUNILVR.json",
+      "action": "KEEP",
+      "close": 2125.0,
+      "place_now": 0.0445,
+      "place_wanted": 0.045,
+      "what_proves_it_wrong": 2662.38,
+      "level_broken": true,
+      "confidence": "weak",
+      "in_one_line": "HINDUNILVR: Keep it as it is, about 4% of the account. It is in a mixed trend, above its 50-day average, with ordinary fear. Better than usual, but only a weak sign. After similar weeks the average was +4.6%, against +1.5% after an ordinary week. Luck could explain it."
+    },
+    {
+      "stock": "LT",
+      "file": "LT.json",
+      "action": "KEEP",
+      "close": 4220.0,
+      "place_now": 0.096,
+      "place_wanted": 0.09,
+      "what_proves_it_wrong": 4033.46,
+      "level_broken": false,
+      "confidence": "weak",
+      "in_one_line": "LT: Keep it as it is, about 10% of the account. It is in an uptrend, above its 50-day average, with ordinary fear. Worse than usual, but only a weak sign. After similar weeks the average was -0.8%, against +1.5% after an ordinary week. Luck could explain it."
+    },
+    {
+      "stock": "BHARTIARTL",
+      "file": "BHARTIARTL.json",
+      "action": "ADD",
+      "close": 1940.0,
+      "place_now": 0.0812,
+      "place_wanted": 0.11,
+      "what_proves_it_wrong": 1870.19,
+      "level_broken": false,
+      "confidence": "no clear edge",
+      "in_one_line": "BHARTIARTL: Add: from 8% towards 11% of the account. It is in an uptrend, below its 50-day average, with ordinary fear. No clear edge. After similar weeks the average was +0.3%, against +1.4% after an ordinary week. A difference this small is often luck."
+    }
+  ]
+}

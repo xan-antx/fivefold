@@ -4,9 +4,21 @@ Fivefold gives one clear card for each of ten large NSE stocks: buy, hold, sell 
 
 It also tests that exact rule on ten years of old prices. **The honest result: the rule is not good enough to trade.** This is a learning project, not investment advice.
 
-There are three versions. **V1** decided every day. **V2** decides once a week, lets three factors choose the stock, and lets the other two set the size. **V3** is a steadier V2 for the original ten stocks: a place for each stock, a simpler trend vote, and stops that do not tighten. V2 and V3 were designed using 2016-2023 only, but earlier 2024-2026 results were already known at that time.
+There are four versions. V4 is described below. **V1** decided every day. **V2** decides once a week, lets three factors choose the stock, and lets the other two set the size. **V3** is a steadier V2 for the original ten stocks: a place for each stock, a simpler trend vote, and stops that do not tighten. V2 and V3 were designed using 2016-2023 only, but earlier 2024-2026 results were already known at that time.
 
-## Results
+## New: V4 and the X-ray
+
+**V4** owns all ten stocks by default, and the factors only make each place bigger or smaller. The **X-ray** writes one file per stock: the answer, levels, a plan with "what proves it wrong", why it moved, today's news, and how similar weeks ended before. See [V4_REPORT.md](V4_REPORT.md).
+
+| After costs | V4 | V4 largest fall | Same ten, held | Held largest fall |
+| --- | --- | --- | --- | --- |
+| 2010-2015 | +44.7% | 16.7% | +115.3% | 17.2% |
+| 2016-2023 | +159.9% | 19.6% | +282.3% | 34.1% |
+| 2024-2026 | +9.9% | 12.7% | +17.3% | 18.8% |
+
+V4 was designed after studying all these years, so they do not prove it. It earns less than holding, and falls less.
+
+## Results of V1 to V3
 
 Each period starts with ₹10,00,000. All trading costs are included. Idle cash earns nothing in this table.
 
@@ -74,6 +86,8 @@ python3 -m venv .venv
 | `python run.py v3-check` | Runs the frozen V3 on all past periods, and its proofs |
 | `python run.py old-pull` | Downloads 2008-2015 again (about 4 minutes) |
 | `python run.py old-final` | V3 on 2010-2015. It has been run and refuses to run again |
+| `python run.py v4` | V4 on all years, with its checks and proofs (about 40 seconds) |
+| `python run.py xray` | Fresh X-ray files for the ten stocks, and a dated V4 prediction |
 | `python run.py forward` | Writes dated predictions for the next open and scores the forward test |
 | `python run.py report` | Writes `BACKTEST_REPORT.md` and `reports/` |
 | `python run.py today` | Downloads fresh data to `data/live` and prints the latest V3 cards |
