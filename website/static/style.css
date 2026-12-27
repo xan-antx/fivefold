@@ -1,7 +1,7 @@
 /* A trading screen. Green means buy or profit, red means sell or loss, and nothing else uses them. */
 :root {
   --bg: #fff; --side: #f6f7f9; --panel: #fbfbfd; --line: #e3e6eb; --edge: #b9bfca; --grid: #eef0f3; --ink: #131722; --soft: #5d6575;
-  --up: #06774f; --up-bg: #e5f5ef; --down: #d32f3c; --down-bg: #fdecee; --wait: #8a5a00; --wait-bg: #fff4dc; --hold: #2f4b8f; --hold-bg: #eaf0fd;
+  --up: #06774f; --up-bg: #e5f5ef; --down: #c4242f; --down-bg: #fdecee; --wait: #8a5a00; --wait-bg: #fff4dc; --hold: #2f4b8f; --hold-bg: #eaf0fd;
   --ema20: #c97a00; --ema50: #5b45d6; --nifty: #9aa1ad; --own: #2962d9;
   --chat: #dfe7ec; --bubble: #fff; --bubble-me: #d9f5c9;
   --font: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
