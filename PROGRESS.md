@@ -1,4 +1,32 @@
+V2 COMPLETE
+
 # Progress
+
+Finished on 28 December 2026, on branch `v2`. V1 is protected by the tag `v1-final`.
+
+| V2 step | State |
+| --- | --- |
+| Diagnose V1 on 2016-2023 | Done. No bug found. `results/v2/diagnosis_v1.json` |
+| Rules written down first | Done. `V2_PLAN.md`, commit `e76bad1` |
+| Four versions compared | Done. A+B picked, passed all four checks, accepted |
+| Freeze | Done at 00:55 IST, commit `edb7112`, before any new stock data |
+| Fresh test on ten new stocks | Run once at 01:00 IST. **V2 lost 2.0%** |
+| Second look on the original ten | +9.8%, not unseen |
+| Dashboard | Not changed. It shows V1. A separate copy is being rebuilt by the student |
+| Results as files | Done, in `reports/` |
+
+### V2 decisions I made
+
+1. "Half size" is half the shares of the normal size, rounded down.
+2. The last trading day of each week comes from `data/calendar/week_ends.csv`. After the end of that list, Friday is assumed, so `today` can be a day late in a week with a Friday holiday.
+3. Interest is kept in a separate pot and never used for trading, so trades are the same with and without it.
+4. Random strategies in the V2 luck test draw from our own mix of full and half sizes.
+5. NSE delivery files for the new stocks start in January 2023. The test starts in 2024 and the factor needs 60 sessions.
+6. After the freeze, one data repair rule was fixed before the fresh test ran. It had dropped 12 August 2015 by mistake. The strategy code and frozen config did not change.
+7. The extra idea A+B+D, relative strength only for ranking, arrived after the fresh test had run. It was not tried, as instructed.
+8. `python run.py today` now prints V2 cards.
+
+# Version 1
 
 Started 27 Dec 2026, 23:29 IST.
 
@@ -12,8 +40,6 @@ Started 27 Dec 2026, 23:29 IST.
 | 5 Dashboard | Done. Every tab opened in a browser and by an automatic test |
 | 6 Extras | Done. Live cards work. Telegram is dry-run only, nothing was sent |
 | 7 Clean-up and reports | Done |
-
-Next: nothing left to build. See section 8 of `BUILD_REPORT.md` for what the student must do.
 
 ## Decisions I made
 

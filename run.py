@@ -10,10 +10,10 @@ v2-pull   download the ten new stocks for the fresh V2 test (needs the internet)
 v2-final  run the fresh V2 test. It works only once
 proofs    run the six proofs on 2016 to 2023
 final     run the unseen test. It works only once
-report    write BACKTEST_REPORT.md from the saved results
+report    write BACKTEST_REPORT.md and reports/ from the saved results
 today     download fresh data to data/live and print the latest cards (needs the internet)
 app       open the dashboard
-all       check, test, backtest, proofs and report. Offline; never repeats the unseen test
+all       check, test, both versions' backtests and proofs, and report. Offline; never repeats a final test
 """
 import hashlib
 import subprocess
@@ -202,14 +202,17 @@ def v2_final():
 
 
 def report():
+    from fivefold.export import export_all
     from fivefold.report import write_report
-    write_report(ROOT / "BACKTEST_REPORT.md")
-    print("Wrote BACKTEST_REPORT.md")
+    from fivefold.report_v2 import v2_sections
+    write_report(ROOT / "BACKTEST_REPORT.md", v2_sections())
+    export_all()
+    print("Wrote BACKTEST_REPORT.md and reports/")
 
 
 def today():
     from fivefold.live import print_today
-    print_today(load_config(FROZEN))
+    print_today(load_config(FROZEN_V2))
 
 
 def app():
@@ -217,7 +220,7 @@ def app():
 
 
 def everything():
-    for step in (check, test, backtest, proofs, report):
+    for step in (check, test, backtest, proofs, v2, v2_proofs, report):
         print(f"\n=== {step.__name__} ===")
         step()
 

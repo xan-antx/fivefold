@@ -2,26 +2,25 @@
 
 ## Design
 
-Fivefold is one Python pipeline: data → five factors → score → risk rules → trades → report → dashboard. Each factor votes +1, 0 or -1 on ten large NSE stocks. The average vote gives buy, hold, sell or stay out. We decide after the close and trade at the next open, with Indian trading costs. Every setting is in one file, `config.yaml`. The rules were built on 2016-2021, checked on 2022-2023, frozen in git, and run once on 2024-2026.
+Fivefold is one Python pipeline: data → five factors → decision → risk rules → trades → report. Each factor votes +1, 0 or -1 on ten large NSE stocks. In **V2**, factors 1 to 3 choose the stock once a week, and factors 4 and 5 set the size of new buys. We decide after the close and trade at the next open, with Indian trading costs. Stops and loss limits work every day. Every setting is in a config file.
 
-**Result on unseen data:** +4.9% with a largest fall of 9.6%. Holding the same stocks: +17.3% and 18.8%. It was calmer, but not better.
+**How it was tested.** V1 was built on 2016-2021, checked on 2022-2023, frozen, and run once on 2024-2026. It was weak, so V2 was designed from 2016-2023 data only. The rule for accepting V2 was committed first. V1's 2024-2026 result was already known by then, so V2's main test uses ten new stocks.
 
-**Limits.** The ten stocks were picked today, so all of them survived. Slippage is a fixed guess. Costs matter a lot: with triple costs the strategy loses money. Three of the five factors did not help in 2016-2023.
+**Result.** On the new stocks V2 lost 2.0%. Holding them made 26.1%. On the original ten, a second look and not unseen, V2 made 9.8%, V1 made 4.9%, and holding made 17.3%.
 
-**Left out, and why.** Options, futures and commodities: no free, reliable daily history. News, analyst ratings and valuations: no free record of what was known on each past date, so they would leak the future. Short selling and real orders: more risk, and not allowed.
+**Limits.** The new stocks share the same market period. All stocks were picked today, so all of them survived. Slippage is a fixed guess. Costs were larger than the profit before costs on the new stocks.
+
+**Left out, and why.** Options, futures and commodities: no free, reliable daily history. News, analyst ratings and valuations: no free record of what was known on each past date. Short selling and real orders: more risk, and not allowed.
 
 **Why AI does not decide.** An AI model has already read about the past, so testing it on old dates would be unfair. Fixed rules can be tested and explained. The "why" text comes from templates.
 
-## AI log
+## AI log, short version
 
-An AI assistant (Claude, in Claude Code) wrote the code, tests and documents from the student's plan and exact rules.
+An AI assistant wrote the code, tests and documents from the student's plan and rules. The full list is in `AI_LOG.md`.
 
-| Used for | What it got wrong, or what we found | What was changed or rejected |
-| --- | --- | --- |
-| Data download | Yahoo had empty prices for 9 stocks on 18 Mar 2025 and an invented day on 15 Jan 2026. NSE also sent the file of the day before for that holiday. | Repairs from NSE prices, saved in `corrections.csv`. The date inside each NSE file is now checked. |
-| Tests | One expected cost was worked out wrongly by the AI: 735 instead of 691 rupees. | The sum was redone by hand and is now written in the test. The engine was right. |
-| Engine | The tightened stop of a good month was still used on the first morning of the next month. All tests had passed. | Found by re-reading the code before the freeze. Fixed, tested, and the experiments were run again. |
-| Settings | The starting 2 × ATR stop lost about 95% of the profit before costs to costs. | Three alternatives were written down first, then run on 2016-2021 only. The 4 × ATR stop was chosen. |
-| Factor removal | Dropping Relative strength or Fear looked much better. | Rejected. It was learned from the same data, so it would be fitting to the past. |
-| "What went wrong?" text | The AI wrote "Rules followed: yes" as fixed text. | Rejected. Each trade is now really checked against prices and votes. |
-| Proof page | It marked the refused-trades proof as passed, although one blocked group did better than our trades. | The rule for passing is now stricter, and the group is named. |
+| It got wrong | What was done |
+| --- | --- |
+| A tight stop was carried into the next month | Found by re-reading, fixed before the freeze |
+| "Rules followed: yes" was fixed text | Replaced by a real check of every trade |
+| A missing 2015 file was read as "market closed" | A data check caught it, fixed before the fresh test |
+| Dropping weak factors after seeing the results looked good | Rejected, because it would be fitting to the past |

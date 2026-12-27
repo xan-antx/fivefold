@@ -1,101 +1,104 @@
 # Defence guide
 
-For a 15-minute live interview. Read it aloud once. Every number comes from a file in `results/`.
+For a 15-minute live interview. Read it aloud once. Every number comes from a file in `results/` or `reports/`.
+
+**V1** is the first version. **V2** is V1 with two changes: decide once a week, and let three factors choose the stock while the other two only set the size.
 
 ## 1. The project, spoken
 
 **In 30 seconds**
 
-> "Fivefold looks at ten large NSE stocks every evening. Five simple factors vote plus one, zero or minus one. The average vote says buy, hold, sell or stay out, and the card shows the entry, the stop, the size and the reason. Then I tested that exact rule on ten years of data, and kept three years unseen until the end. The honest result: it kept losses small, but it earned much less than just holding the stocks. I can show you exactly why."
+> "Fivefold gives one clear card for each of ten large NSE stocks: buy, hold, sell or stay out, with the entry, the stop, the size and the reason. I tested the rules on ten years of data. My first version was weak, so I found out why and built a second one. It looked better on the old data. Then I tested it once on ten stocks it had never seen, and it lost 2%, while holding those stocks made 26%. So the rule does not work well enough, and I can show you exactly how I know."
 
 **In 2 minutes**
 
 > "Many small investors buy on tips. I wanted a tool that gives a clear rule and also shows the evidence for that rule, good or bad.
 >
-> There are five factors. Three are about the stock: is it in an uptrend with volume, is it beating the Nifty, and are buyers really taking delivery of the shares. Two are about the market: is India VIX, the fear index, high, and are people suddenly reading crash pages on Wikipedia. The last one is my own idea.
+> Five factors vote. Three are about the stock: is it in an uptrend with volume, is it beating the Nifty, and are buyers really taking delivery. Two are about the market: is India VIX, the fear index, high, and are people suddenly reading crash pages on Wikipedia. That last one is my own idea.
 >
-> Each factor votes. If the average is at least plus 0.4, and the stock's own votes agree, we buy at the next day's open. We risk about 1% of the money per trade, never put more than 20% in one stock, and a stop follows the price up.
+> Version 1 made 4.9% on unseen data, while holding the same stocks made 17.3%. I looked for the reason using 2016 to 2023 only. It traded its account about 15 times a year, costs took half of the profit, and 57% of the money sat in cash.
 >
-> I built the rules on 2016 to 2021, checked them once on 2022 and 2023, froze them in git, and ran them once on 2024 to 2026. In that unseen period Fivefold made 4.9%. Holding the same ten stocks made 17.3%. Our largest fall was 9.6%, against 18.8%.
+> So I wrote down two changes and the rule for judging them before I ran anything. Decide once a week instead of daily. And let the three stock factors choose, while the two market factors only set the size. Version 2 beat version 1 in both test periods, so by my rule it was accepted.
 >
-> So it was safer, but not better. Our Calmar ratio, which is return divided by the largest fall, was 0.17 against 0.29. I also compared it with 1,000 random strategies, and it did not beat them on Calmar. What I am proud of is the test itself: it cannot see the future, it includes costs, and it told me the truth."
+> Then came the real exam. I froze it, downloaded ten new stocks, and ran it once. It lost 2.0%. Holding those stocks made 26.1%. On my original ten stocks it made 9.8%, but I had already seen that period, so I do not count it as proof.
+>
+> What I am proud of is the test. It cannot see the future, it includes costs, and it stopped me from believing my own idea."
 
 ## 2. The full flow, from data to trade
 
 1. **Data.** Prices come from Yahoo Finance, delivery numbers from NSE, page views from Wikipedia. They are saved as CSV files.
 2. **Loading.** `load_dataset(end_date)` drops every row after the date. The rest of the program cannot see later days.
-3. **Factors.** Each of the five functions gives a vote, a number and a sentence.
-4. **Score.** The score is the average of the five votes.
-5. **Decision, after the close.** Buy at +0.4 or more, if the stock's own three votes add up to at least +1. Sell at -0.2 or less.
-6. **Limits.** At most 5 stocks. No buying after a bad month, during a pause, or within 5 sessions of a stop-out.
-7. **Next open.** Sales first, then buys. The size is set by the risk, the 20% limit and the cash.
-8. **During the day.** If the low touches the stop, we sell.
-9. **After the close.** The account is valued, the stops move up, and step 5 starts again.
+3. **Factors.** Each of the five functions gives a vote (+1, 0 or -1), a number and a sentence.
+4. **Decision day.** V2 decides after the last trading close of each week. V1 decided every day.
+5. **Choosing.** Add the votes of factors 1 to 3. Buy at +1 or more. Sell at -1 or less.
+6. **Size.** Count the negative votes of factors 4 and 5. None means a full-size buy, one means half, two means no new buys.
+7. **Limits, checked every day.** At most 5 stocks. No buying after a bad month, during a pause, or within 5 sessions of a stop-out.
+8. **Next open.** Sales first, then buys.
+9. **During each day.** If the low touches the stop, we sell.
+10. **After each close.** The account is valued and the stops move up.
 
 ## 3. The five factors
 
-**EMA** is an average price that gives recent days more weight. **RSI** is a 0 to 100 score of how fast a price rose lately. The proofs use 2016-2023. "Helped" means the Calmar ratio was lower without the factor.
+**EMA** is an average price that gives recent days more weight. **RSI** is a 0 to 100 score of how fast a price rose lately. "Helped" means that Calmar was lower without the factor in 2016-2023. Calmar is yearly return divided by the largest fall.
 
 ### Trend with volume
 - **What:** is the stock going up, with more volume on the up days?
 - **Why chosen:** trends often last for months, and volume shows that many people take part.
 - **Rule:** +1 if price > 200-day EMA, 50-day EMA > 200-day EMA, and the 10-day volume balance > 0. -1 if all three are the opposite. A +1 is cancelled if RSI is above 70.
-- **Real example:** HINDUNILVR, 1 Oct 2024. Price 12.9% above its 200-day average. Vote +1. The trade then lost money.
+- **Real example:** TITAN, 16 Jan 2026. Price 14.4% above its 200-day average. Vote +1. The trade then lost money.
 - **Weakness:** it is slow. It says "up" near the top.
-- **Did it help?** No. Calmar was 0.29 with it and 0.32 without it.
+- **Did it help?** V1: no. V2: yes, a little (0.56 with it, 0.54 without it).
 
 ### Relative strength
 - **What:** did the stock beat the Nifty over 126 sessions, about 6 months?
 - **Why chosen:** winners often keep winning for some months. This is called momentum.
 - **Rule:** +1 if ahead by more than 5 points, -1 if behind by more than 5.
-- **Real example:** ICICIBANK, 18 Sep 2026. It was 6.3 points ahead. Vote +1. This became our best unseen trade.
+- **Real example:** SUNPHARMA, 28 Jun 2024. It was 10.6 points ahead. Vote +1. This became our best trade on the new stocks.
 - **Weakness:** it overlaps with Trend. Their votes have a correlation of 0.38, the highest of all pairs.
-- **Did it help?** No. It hurt the most: 0.29 with it, 0.64 without it.
+- **Did it help?** V1: no, it hurt the most. V2: yes, it helped the most (0.56 with it, 0.23 without it). A factor that flips like this is not reliable proof.
 
 ### Delivery conviction
 - **What:** the share of traded volume that buyers really took into their demat account, instead of selling the same day.
 - **Why chosen:** it is special to India, free, and shows real buying.
 - **Rule:** the 5-day average divided by the 60-day average. If at least 1.10: +1 if the price rose, -1 if it fell.
-- **Real example:** SBIN, 16 Jan 2024. Delivery was 1.12 times normal while the price rose 1.8%. Vote +1. The trade ended almost flat, at -₹92.
+- **Real example:** RELIANCE, 30 Apr 2026. Delivery was 1.30 times normal while the price rose 6.5%. Vote +1.
 - **Weakness:** it is silent 81% of the time.
-- **Did it help?** Yes, a little. 0.29 with it, 0.23 without it.
+- **Did it help?** V1: yes. V2: yes, a little (0.56 with it, 0.51 without it).
 
 ### Fear
 - **What:** India VIX shows how much movement option traders expect. We rank today against the past 252 sessions.
 - **Why chosen:** big falls often come when fear is already high.
-- **Rule:** +1 below the 30% rank, -1 above the 80% rank.
-- **Real example:** 13 Mar 2020. VIX was at its highest of the year (rank 100%). Vote -1.
-- **Weakness:** it also keeps us out of the fast recovery after a crash.
-- **Did it help?** No. 0.29 with it, 0.54 without it.
+- **Rule:** +1 below the 30% rank, -1 above the 80% rank. In V2 only the -1 matters: it halves the size of new buys.
+- **Real example:** 13 Mar 2020. VIX was at its highest of the year. Vote -1.
+- **Weakness:** it can keep us small in the fast recovery after a crash.
+- **Did it help?** V1: no. V2: yes, a little (0.56 with it, 0.54 without it).
 
 ### Crowd Panic (our own idea)
 - **What:** daily views of six Wikipedia pages such as "Stock market crash".
 - **Why chosen:** worried people read. It is free and has daily history since 2015.
 - **Rule:** compare with the 60 days before, using a z-score (how many standard deviations above normal). -1 at 2 or more, +1 at 0 or less. We use views only up to two days before, because the counts are published late.
-- **Real example, good:** 13 Mar 2020. The z-score was +2.7. Vote -1, in the Covid crash.
-- **Real example, bad:** 1 Aug 2022. The z-score was +3.0. Total views had peaked on 29 July 2022, when the page "Recession" was in the US news. India was not in a crash.
+- **Real example, good:** 13 Mar 2020. The z-score was +2.7, in the Covid crash.
+- **Real example, bad:** 1 Aug 2022. The z-score was +3.0. Views had peaked on 29 July 2022, when the page "Recession" was in the US news. India was not in a crash.
 - **Weakness:** the pages are English and read worldwide. It has no data before about 20 August 2016.
-- **Did it help?** Yes, a little. 0.29 with it, 0.25 without it.
+- **Did it help?** V1: yes, a little. V2: no, but it was close (0.56 with it, 0.57 without it).
 
-## 4. Two real trades, from the unseen period
+## 4. Two real trades, from the fresh V2 test
 
-### A winner: ICICIBANK, +₹30,721
-1. **18 Sep 2026, after the close.** Close ₹1,338.90. Votes: strength +1, fear +1, the other three 0. Score 2 / 5 = +0.4, just enough. The stock's own votes add up to +1, just enough.
-2. **Size.** The ATR (average daily range) was ₹21.56. The stop distance is 4 × 21.56 = ₹86.26. 1% of ₹10,43,387 is ₹10,434. Divided by 86.26, that is 120 shares.
-3. **21 Sep, at the open.** Bought at ₹1,348.47. First stop ₹1,262.22. Planned loss ₹10,351.
-4. **The price rose.** The highest close was ₹1,640. On 5 Nov the account reached +1.5% for the month, so stops tightened to 1 × ATR.
-5. **23 Nov.** The stock opened at ₹1,639 and fell to the stop at ₹1,608.94. After slippage we got ₹1,608.14.
-6. **Result.** 120 × (1,608.14 - 1,348.47) = ₹31,160. Minus fees of ₹439. Profit ₹30,721, or +19.0%.
+### A winner: SUNPHARMA, +₹32,786
+1. **Friday 28 Jun 2024, after the close.** Strength +1, Trend 0, Delivery 0. The stock's own votes add up to +1, just enough. No market vote is negative, so full size.
+2. **Size.** ATR (the usual daily move) was ₹29.67. The stop distance is 4 × 29.67 = ₹118.68. 1% of ₹10,04,663 is ₹10,047. That buys 84 shares.
+3. **Monday 1 Jul, at the open.** Bought at ₹1,489.17. First stop ₹1,370.48. Planned loss ₹9,969.
+4. **The price rose for three months.** The highest close was ₹1,913.20. The stop followed it up to ₹1,884.69. By then it was only 1 × ATR below, because the month had reached +1.5%.
+5. **1 Oct.** The stock opened at ₹1,889.78 and fell to the stop. After slippage we got ₹1,883.75.
+6. **Result.** 84 × (1,883.75 - 1,489.17) = ₹33,145. Minus fees of ₹359. Profit ₹32,786, or +26.2%.
 
-### A loser: HINDUNILVR, -₹13,601
-1. **1 Oct 2024, after the close.** Four votes in favour, none against. Score +0.8. It looked very good.
-2. **Size.** ATR ₹57.62, stop distance ₹230.48. 1% of ₹11,20,817 is ₹11,208. That is 48 shares.
-3. **3 Oct, at the open** (2 Oct was a holiday). Bought at ₹2,769.88. First stop ₹2,539.40. Planned loss ₹11,063.
-4. **23 Oct.** The stop was ₹2,542.88, but the stock opened at ₹2,494.62, already below it. We sold at the open: ₹2,493.37 after slippage.
-5. **Result.** -₹13,601, or 1.21% of the account. It is the worst loss in the unseen test.
-6. **Lesson.** The rules were followed. A stop cannot protect against an overnight fall. A high score is not a promise.
-
-To show it live: open the Decision tab, choose 1 October 2024, choose HINDUNILVR under "What happened next?", and switch on "Reveal".
+### A loser: TITAN, -₹10,708
+1. **Friday 16 Jan 2026, after the close.** Trend +1 and strength +1, so +2. Both market votes were +1. It looked very good.
+2. **Size.** ATR ₹69.31, stop distance ₹277.24. 1% of ₹10,36,372 is ₹10,364. That is 37 shares.
+3. **Monday 19 Jan, at the open.** Bought at ₹4,154.15. First stop ₹3,876.91. Planned loss ₹10,258.
+4. **29 Jan.** The stock opened at ₹3,947.85 and fell to the stop. After slippage we got ₹3,874.97.
+5. **Result.** -₹10,708, or 1.03% of the account. The extra ₹450 over the plan is costs.
+6. **Lesson.** The rules were followed. Good votes are not a promise.
 
 ## 5. The code files
 
@@ -103,67 +106,66 @@ All are in `src/fivefold/`.
 
 | File | Its job | Functions to know |
 | --- | --- | --- |
-| `config.py` | Reads `config.yaml`. Makes changed copies for experiments. | `load_config`, `changed` |
-| `download.py` | Downloads raw data and writes the manifest. Repairs empty Yahoo bars with NSE prices. | `pull`, `parse_mto`, `find_corrections` |
+| `config.py` | Reads the config files. Makes changed copies for experiments. | `load_config`, `changed` |
+| `download.py` | Downloads raw data. Repairs empty Yahoo bars with NSE prices. | `pull`, `pull_fresh`, `parse_mto`, `find_corrections` |
 | `data.py` | Loads the CSV files up to a date. Checks their quality. | `load_dataset`, `read_until`, `check_data` |
 | `indicators.py` | The standard formulas. Each uses only past rows. | `ema`, `rsi`, `atr`, `percentile`, `z_score` |
 | `factors.py` | The five factors. Each gives votes, numbers and sentences. | `trend`, `strength`, `delivery`, `fear`, `panic` |
-| `decision.py` | Turns votes into a score and a wish to buy or sell. Ranks the stocks. | `build_signals`, `wants_buy`, `wants_sell`, `best_first` |
+| `decision.py` | Turns votes into buy and sell wishes. V2's weekly days and sizes live here. | `build_signals`, `wants_buy`, `wants_sell`, `week_end_days`, `size_from_market` |
 | `risk.py` | Position size, stops, and the monthly and 12% limits. | `position_size`, `raise_stop`, `AccountLimits.update`, `why_no_buying` |
 | `costs.py` | Indian taxes, fees and slippage. | `buy_price`, `buy_fees`, `sell_fees` |
-| `engine.py` | Walks through history day by day. Also the two comparisons. | `run_backtest`, `fill_stop`, `close_position`, `buy_and_hold` |
+| `engine.py` | Walks through history day by day. Also buy-and-hold and the Nifty. | `run_backtest`, `fill_stop`, `close_position`, `buy_and_hold` |
+| `interest.py` | Interest on idle cash, kept apart from trading. | `yearly_rate`, `interest_pot` |
 | `metrics.py` | Return, drawdown, Calmar, win rate, targets. | `drawdown`, `curve_metrics`, `trade_metrics` |
-| `proofs.py` | The six proofs. | `factor_removal`, `leak_check_one_day`, `random_schedule`, `follow_trade`, `check_trade_log` |
-| `explain.py` | The cards and the "why" text, from templates. | `make_card`, `why`, `broken_rules`, `what_went_wrong` |
+| `v2.py` | Runs V1, A, B and A+B, and applies the written acceptance rule. | `version_config`, `choose`, `compare_run`, `final_runs` |
+| `proofs.py` | The six proofs, for V1 and V2. | `factor_removal`, `leak_check_one_day`, `random_schedule`, `check_trade_log` |
+| `explain.py` | The cards and the "why" text, from templates. | `make_card`, `why_v2`, `broken_rules`, `what_went_wrong` |
 | `pipeline.py` | Joins all steps for one period. Saves the results. | `run_period`, `save_run` |
-| `report.py` | Writes `BACKTEST_REPORT.md` from saved results. | `write_report`, `comparison`, `proofs_text` |
-| `charts.py` | The dashboard charts. | `lines`, `return_bars`, `price_path` |
-| `live.py` | Fresh cards for the next open. | `last_complete_day`, `latest_cards` |
-| `telegram.py` | Optional message sender, off by default. | `offer_to_send`, `split_message` |
+| `report.py`, `report_v2.py`, `export.py` | Write `BACKTEST_REPORT.md` and the files in `reports/`. | `write_report`, `v2_sections`, `export_all` |
+| `charts.py` | The dashboard charts. | `lines`, `return_bars` |
+| `live.py`, `telegram.py` | Fresh cards, and an optional sender that is off by default. | `latest_cards`, `offer_to_send` |
 
-`run.py` is the only entry point. `app.py` is the dashboard. **If you learn only one file, learn `engine.py`.**
+**If you learn only one file, learn `engine.py`. The second is `decision.py`.**
 
 ## 6. 25 likely questions
 
-1. **Does it make money?** A little: +4.9% in three unseen years, after costs. Holding the same stocks made +17.3%. I would not use it with real money.
-2. **Then what is it good for?** It limited falls. In early 2020 it fell 3.1% while the same stocks fell 34.1%. And it is an honest way to test an idea.
-3. **Why did you lose to buy-and-hold?** Three reasons. On average only 41% of the money was invested. Costs took ₹80,260 of ₹1,28,887 profit in the unseen test. And several factors kept us out of recoveries.
-4. **Is the small drawdown real skill?** Mostly not. If you hold the same stocks with 41% of the money and keep the rest in cash, you get +7.1% with an 8.8% drawdown in the unseen period. That beats us on both. In 2016-2021 our drawdown was smaller than that mix (9.6% against 19.8%), but the return was far lower too.
-5. **Why these five factors?** I wanted different kinds of information: price, comparison, real buying, fear, and public attention. Each has free daily history, so it can be tested fairly.
-6. **Did all factors help?** No. Only Delivery and Crowd Panic improved Calmar in 2016-2023. Trend, Relative strength and Fear made it worse.
-7. **Why not remove the bad ones?** Because I learned that from the same data. Removing them after looking is fitting to the past. The right way is a new idea and new unseen data.
-8. **Why these 10 stocks?** They are large, easy to trade, and from different sectors. A small list keeps every decision explainable.
-9. **What is survivorship bias here?** I chose companies that are large today. Companies that failed are not in the list. That makes old results look better. I compare with holding the same 10 stocks, because it has the same bias.
-10. **How do you avoid seeing the future?** Three ways. The loader drops later rows. We decide after the close and trade at the next open. And the leak test cuts or scrambles the future on 30 random dates and checks that no earlier decision changes.
-11. **How do you know the leak test works?** One automatic test plants a cheat that looks one day ahead. The leak test catches it.
-12. **Why trade at the next open?** After the close I know the day's data, but I can no longer trade at that price. The next open is the first real chance.
-13. **Why delay Wikipedia by two days?** The counts for a day are published later. Using them at once would be a small look into the future.
-14. **Did you change anything after seeing results?** Yes, before the freeze. The first rules used a 2 × ATR stop, and costs ate about 95% of the profit before costs on 2016-2021. I wrote down three alternatives and a choice rule, ran them on 2016-2021 only, and chose the 4 × ATR stop.
-15. **Did you change anything after the unseen test?** No rule. I added explanations, extras and one extra comparison, the cash mix.
-16. **What costs are included?** STT 0.1% on both sides, stamp duty 0.015% on buys, exchange fee 0.003%, ₹20 brokerage per order, 18% GST on the last two, and 0.05% slippage. **Slippage** is the small difference between the expected and the real price.
-17. **What if costs are higher?** With double costs, 2016-2023 gives +4.3% instead of +24.5%. With triple costs it loses 14.6%. So it is fragile.
-18. **What is the Calmar ratio?** Yearly return divided by the largest fall. 1.6% / 9.6% is about 0.17. I chose it before testing, because the goal was a smoother ride.
-19. **What did the luck test show?** 1,000 random strategies with the same number of trades. We had a smaller drawdown than 96.6% of them, but a better return than only 5.9%, and a better Calmar than 41.5%. So I cannot claim skill.
-20. **How do you choose the size?** The smallest of three: risk 1% of the account to the stop, 20% of the account, or the cash left.
-21. **Can you lose more than 1% on a trade?** Yes. It happened 4 times in the unseen test, at worst 1.21%, because of costs and overnight gaps. All cases are listed in the report.
-22. **Did you hit the targets?** The 1.5% month was reached in 8 of 36 unseen months. The 18% year was never reached. The 4% monthly loss limit was broken once, at -4.5%, because it stops new buys but does not sell.
-23. **Why does AI not decide?** An AI model has read about the past, so testing it on old dates would be cheating. It can also give different answers to the same question. Fixed rules can be tested and explained. The "why" text comes from templates, so no AI runs inside the product.
-24. **What did AI do, and what did it get wrong?** An AI assistant wrote the code and documents from my plan and rules. It made real mistakes. For example, it kept the tightened stop alive into the first day of a new month, and it wrote "Rules followed: yes" as fixed text instead of checking. Both were found and fixed. See `DESIGN_AND_AI_LOG.md`.
-25. **What would you do next?** Trade less often, invest more of the money, and test the new idea on data that nobody has looked at yet. The years 2024-2026 are now used up.
+1. **Does it make money?** Not reliably. On ten new stocks V2 lost 2.0% in three years, after costs. I would not use it with real money.
+2. **Then why submit V2?** It passed the rule I wrote down in advance, and it has the harder and more honest exam. V1 was never tested on new stocks, so I cannot say V1 is better there.
+3. **Why was V1 weak?** It turned its account over about 15 times a year. In 2016-2023 costs took ₹2,41,956 of ₹4,87,095. On average 57% of the money was in cash while the stocks rose a lot.
+4. **What exactly did you change in V2?** Two things. Decide once a week. And let factors 1 to 3 choose the stock, while factors 4 and 5 only set the size.
+5. **How did you choose V2 fairly?** I wrote the four versions and the rule in `V2_PLAN.md` and committed it before running them. The best Calmar on 2016-2021 was picked. It then had to beat V1 on Calmar and return in both periods. It passed all four checks.
+6. **You already knew the 2024-2026 result of V1. Is that not cheating?** It is a real limit, and I say it openly. No 2024-2026 number was used to choose. That is why the main test uses ten new stocks, and why the original ten are called "second look, not unseen".
+7. **Is the fresh test perfect?** No. The stocks are new, but the market period is the same.
+8. **Why did V2 fail on the new stocks?** Before costs it made only ₹36,303, and costs were ₹56,225. Forty-eight trades hit the wide stop and lost ₹2,71,856 together. TATASTEEL, ULTRACEMCO and TITAN lost the most.
+9. **Was there a warning sign?** Yes. In 2022-2023 V2 beat only 23.5% of random strategies on Calmar. Its win over V1 there was small: +4.2% against +1.7%.
+10. **Is the small drawdown real skill?** Not on the new stocks. If you hold the same stocks with only 38% of the money, you get +9.8% with a 7.1% drawdown. That beats V2 on both.
+11. **What is the interest on cash?** The RBI repo rate minus 1 point, with dated history. With it, V2 made +8.0% on the new stocks. But that gain is from the bank, not from my rules, so I never count it as skill.
+12. **Why these five factors?** I wanted different kinds of information: price, comparison, real buying, fear, and public attention. Each has free daily history, so it can be tested fairly.
+13. **Did all factors help?** In V2, four of five, but some only a little. In V1, only two. Relative strength was the worst in V1 and the best in V2. So the evidence for any single factor is thin.
+14. **Why these 10 stocks?** They are large, easy to trade, and from different sectors. The ten new ones are the same kind, and were named before their data was downloaded.
+15. **What is survivorship bias here?** I chose companies that are large today. Companies that failed are missing, so old results look better. I compare with holding the same stocks, because that has the same bias.
+16. **How do you avoid seeing the future?** The loader drops later rows. We decide after the close and trade at the next open. And the leak test cuts or scrambles the future on 30 random dates and checks that no earlier decision changes.
+17. **How do you know it is the last trading day of the week?** NSE publishes its holidays ahead of time. The list is saved in `data/calendar/`. No price is used.
+18. **Why a 4 × ATR stop?** The first rule was 2 × ATR, and costs ate about 95% of the profit before costs. I wrote down three alternatives, ran them on 2016-2021 only, and took the best Calmar.
+19. **What costs are included?** STT 0.1% on both sides, stamp duty 0.015% on buys, exchange fee 0.003%, ₹20 brokerage per order, 18% GST on the last two, and 0.05% slippage. **Slippage** is the small difference between the expected and the real price.
+20. **What if costs are higher?** In 2016-2023 V2 makes +49.0% with normal costs, +26.9% with double and +6.6% with triple. V1 lost money with triple costs.
+21. **What did the luck test show?** V2 beat 95.1% of random strategies on Calmar in 2016-2021, where it was chosen. On the new stocks it beat only 12.9%. So I cannot claim skill.
+22. **Can you lose more than 1% on a trade?** Yes. It happened 7 times on the new stocks, at worst 1.04%, because of costs.
+23. **Why does AI not decide?** An AI model has read about the past, so testing it on old dates would be cheating. Fixed rules can be tested and explained. The "why" text comes from templates, so no AI runs inside the product.
+24. **What did AI do, and what did it get wrong?** An AI assistant wrote the code and documents from my plan and rules. It made real mistakes. For example, it read a missing NSE file from 2015 as "the market was closed" and dropped a real day. A data check showed it before the test ran. See `AI_LOG.md`.
+25. **What would you do next?** In 2016-2023, V1's buys made while the stop was tight lost ₹66,689, and the rest made ₹3,11,828. So that rule is my first suspect. Another idea is to let relative strength only rank the stocks. Both ideas come from old data, so they need new, untouched data before I believe them.
 
-## 7. Five live changes to practise
+## 7. Live changes to practise
 
-All five were really run in copies of the project. The normal result is: development +22.3%, Calmar 0.36, 372 trades; validation +1.7%.
+All six were really run in copies of the project. `config.yaml` still holds the V1 rules, so the normal result is V1: development +22.3%, Calmar 0.36, 372 trades; validation +1.7%.
 
-For each one: change the line, save, run the command, look at the terminal, then undo. The dashboard uses the frozen config, so the change shows in the terminal, not in the dashboard.
-
-Command for all five:
+Command for all:
 
 ```powershell
 .venv\Scripts\python run.py backtest
 ```
 
-Undo for all five:
+Undo for all:
 
 ```powershell
 git restore config.yaml src results
@@ -171,49 +173,55 @@ git restore config.yaml src results
 
 | # | File and line | Change | What happened |
 | --- | --- | --- | --- |
-| 1 | `config.yaml:34` | `max_positions: 5` to `3` | 225 trades instead of 372. Development +21.7%, validation +2.7%. Less money invested. |
-| 2 | `config.yaml:28` | `buy_score: 0.4` to `0.6` | Pickier, 298 trades. Development +46.5%, Calmar 0.97. Validation only +2.0%. A good example of a setting that looks great on old data and then fades. |
-| 3 | `config.yaml:19` | delete `, panic` from `active` | Four factors vote. Development +26.4%, validation -0.5%. |
+| 1 | `config.yaml`, new line after 30 | add `  weekly: true` | One line turns on change A. 259 trades instead of 372. Development +31.8%, validation +1.4%. |
+| 2 | `config.yaml:28` | `buy_score: 0.4` to `0.6` | Pickier, 298 trades. Development +46.5%, validation only +2.0%. A good example of a setting that looks great on old data and then fades. |
+| 3 | `config.yaml:34` | `max_positions: 5` to `3` | 225 trades. Development +21.7%, validation +2.7%. |
 | 4 | `config.yaml:55` | `multiplier: 1` to `2` | All costs double. Development +12.4%, validation -7.9%, with one pause. |
-| 5 | `src/fivefold/decision.py:56` | swap the first two items, so strength comes before score: `return -strength if strength == strength else float("inf"), -score, stock` | Different stocks win when there are too many. Development +27.1%, validation -1.0%. |
+| 5 | `src/fivefold/decision.py:84` | put strength before score: `return -strength if strength == strength else float("inf"), -score, stock` | Different stocks win when there are too many. Development +27.1%, validation -1.0%. |
+| 6 | `config.yaml`, new lines after 30 | add `  weekly: true`, `  separate_jobs: true`, `  sell_own_votes: -1`, `  sizes: [1.0, 0.5, 0.0]` | This is V2. Development +45.6%, validation +4.2%. |
 
-If asked "so why not use buy score 0.6?", say: "Because I saw it after the freeze. Choosing it now would be cheating myself."
+Keep the two spaces at the start of each new line.
 
 ## 8. Things I must not claim
 
 - That it beats the market or beats holding the stocks. It does not.
-- That the small drawdown proves skill. Holding cash explains most of it.
-- That all five factors work. Three of five did not help.
-- That it passed the luck test. It did not.
+- That V2 is proven better than V1. It won on data we had already used, and lost money on new stocks.
+- That +9.8% on the original ten is an unseen result. It is a second look.
+- That the fresh test is fully independent. The market period is the same.
+- That interest on cash is trading skill.
+- That the small drawdown proves skill.
+- That it passed the luck test on new data. It did not.
 - That it is "AI-powered trading". AI makes no decision.
 - That losses are limited to 1% per trade, or 4% per month. Those are plans, not guarantees.
-- That the unseen period can be used again. It is used up.
-- That the rules never changed. The stop was changed once, before the freeze.
-- That 2022-2023 was untouched before validation. The proofs already used 2016-2023 before the freeze.
-- That it runs on Mac. It is written for Mac too, but was only tested on Windows.
+- That it runs on Mac. It was only tested on Windows.
 
 ## 9. Cheat sheet
 
-| Unseen, Jan 2024 to 24 Dec 2026 | Fivefold | Same 10, held | Nifty 50 |
+Without interest:
+
+| 2024 to 24 Dec 2026 | Return | Largest fall | Calmar |
 | --- | --- | --- | --- |
-| Total return | +4.9% | +17.3% | +16.4% |
-| Yearly return | +1.6% | +5.5% | +5.2% |
-| Maximum drawdown | 9.6% | 18.8% | 15.8% |
-| Calmar | 0.17 | 0.29 | 0.33 |
+| **V2, ten new stocks (main test)** | **-2.0%** | **9.4%** | **-0.07** |
+| Those ten stocks, held | +26.1% | 16.9% | 0.48 |
+| Those stocks, same cash share as V2 | +9.8% | 7.1% | 0.45 |
+| V2, original ten (second look) | +9.8% | 9.3% | 0.34 |
+| V1, original ten (unseen at the time) | +4.9% | 9.6% | 0.17 |
+| Original ten, held | +17.3% | 18.8% | 0.29 |
+| Nifty 50 | +16.4% | 15.8% | 0.33 |
+
+| Earlier periods | V1 | V2 | Same stocks, held |
+| --- | --- | --- | --- |
+| 2016-2021 return and Calmar | +22.3%, 0.36 | +45.6%, 0.80 | +195.1%, 0.58 |
+| 2022-2023 return and Calmar | +1.7%, 0.10 | +4.2%, 0.26 | +39.3%, 1.43 |
 
 | Other numbers | |
 | --- | --- |
-| Development 2016-2021 | +22.3%, against +195.1% held |
-| Validation 2022-2023 | +1.7%, against +39.3% held |
-| Unseen trades, win rate | 167 trades, 40% |
-| Average win and loss, unseen | ₹6,343 and -₹3,574 |
-| Unseen costs | fees ₹57,761, slippage ₹22,499 |
-| Money invested on average | 41% |
-| Buy / sell level | +0.4 / -0.2 |
+| With interest: V2 new stocks, V2 second look, V1 | +8.0%, +21.1%, +14.6% |
+| Fresh test: trades, win rate, invested | 148, 38%, 38% |
+| V2 rule | own votes +1 buy, -1 sell; market votes set full, half or none |
 | Stop | 4 × ATR, or 1 × ATR after a +1.5% month |
 | Limits | 5 stocks, 20% each, 1% risk, -4% month, -12% from peak |
-| Luck test | beat 41.5% on Calmar, 5.9% on return, 96.6% on drawdown |
-| Factors that helped | Delivery, Crowd Panic |
+| Luck test on new stocks, Calmar | beat 12.9% of random strategies |
 
 | Term | Meaning |
 | --- | --- |

@@ -1,0 +1,20 @@
+# Results as plain files
+
+Written by `python run.py report` from `results/`. Do not edit by hand. Returns, drawdowns and rates are shares: 0.05 means 5%. Money is in rupees. Each run starts with ₹10,00,000.
+
+Start with `results.csv`. The column `run` links all files. The main V2 result is `v2_fresh_test`.
+
+| File | What is inside |
+| --- | --- |
+| `summary.json` | Which version was accepted and why, the leak test, the record of the fresh test, and the name of every run |
+| `results.csv` | Every run and every comparison, with and without interest on idle cash |
+| `daily_values.csv` | Account value on each day, for the strategy and each comparison |
+| `monthly_returns.csv`, `yearly_returns.csv` | Returns by month and by year |
+| `trades.csv` | Every trade of every run |
+| `luck_test.csv` | Share of 1,000 random strategies that we beat |
+| `factor_removal.csv`, `cost_stress.csv`, `refused_trades.csv` | Proofs on 2016-2023, for V1 and V2 |
+| `trade_log_checks.csv`, `data_checks.csv` | Quality checks |
+| `diagnosis_v1.json` | Why V1 is weak: turnover, costs, cash, exits, profit by factor |
+| `examples_and_exits_v2.json` | V2 exits, profit by stock, a winning and a losing trade, and one real card |
+
+Interest means the RBI repo rate minus 1 percentage point. It is not trading skill. "Second look" means the period was already known, so it is not unseen.

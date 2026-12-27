@@ -1,33 +1,25 @@
 # Demo script, 2 minutes
 
-Before recording: run `.venv\Scripts\python run.py app` and wait until the cards appear.
+The spoken text does not depend on the dashboard, which is being rebuilt separately. Check the "Show" lines against the final screens before recording. The card example is in `reports/examples_and_exits_v2.json`.
 
-**0:00 Decision tab**
+**0:00 Show: the decision cards**
 
-> "This is Fivefold. Every evening it looks at ten large NSE stocks and gives one card for each: buy, hold, sell or stay out, with the entry, the stop, the size, and the reason in plain words."
+> "This is Fivefold. It looks at ten large NSE stocks and gives one card for each: buy, hold, sell or stay out, with the entry, the stop, the size, and the reason in plain words."
 
-*Open "The five votes" on one card.*
+> "Three factors choose the stock: trend, strength against the Nifty, and delivery. Two factors set the size: market fear, and our own idea, whether people are suddenly reading crash pages on Wikipedia."
 
-> "Five factors vote. Trend, strength against the Nifty, delivery, market fear, and our own idea: are people suddenly reading crash pages on Wikipedia?"
+**0:30 Show: the V1 result, then the diagnosis in `BACKTEST_REPORT.md`**
 
-**0:30 Go back in time**
+> "My first version made 4.9 percent on unseen data. Holding the same stocks made 17.3. So I asked why, using older data only. It traded too much, costs took half the profit, and more than half of the money sat in cash."
 
-*Set the date to 1 October 2024. Find HINDUNILVR: BUY.*
+**0:55 Show: the four versions, 2016 to 2023**
 
-> "Now I go back to October 2024. The program has loaded nothing after this date. Hindustan Unilever gets four votes out of five. It looks great. Let us see."
+> "I wrote down two changes, and the rule for judging them, before running anything. Decide once a week. And let three factors choose while two set the size. Together they beat version 1 in both periods, so version 2 was accepted."
 
-*Under "What happened next?", choose HINDUNILVR and switch on "Reveal".*
+**1:20 Show: the fresh test**
 
-> "It lost 13,601 rupees. The rules were followed, but the stock opened far below the stop. I show this one on purpose: a good score is not a promise."
-
-**1:00 Backtest tab, choose "Unseen"**
-
-> "I froze the rules, then ran them once on 2024 to 2026. Fivefold made 4.9 percent. Holding the same ten stocks made 17.3 percent. Our largest fall was 9.6 percent, against 18.8. So it was calmer, but it earned less."
-
-**1:25 Proof tab**
-
-> "Six proofs. The leak test passed: hiding the future changes no decision. But only two of five factors helped, triple costs would lose money, and we did not beat random trading by enough to call it skill."
+> "Then the real exam. I froze it, downloaded ten new stocks, and ran it once. It lost 2 percent. Holding those stocks made 26 percent. On my original ten it made 9.8 percent, but I had already seen that period, so I do not count it as proof."
 
 **1:45 Close**
 
-> "So I would not trade this with real money yet. But I know that because the test is honest: costs included, future hidden, and the bad results shown first. Thank you."
+> "So I would not trade this with real money. But I know that because the test is honest: costs included, future hidden, rules frozen first, and the bad result shown, not hidden. Thank you."

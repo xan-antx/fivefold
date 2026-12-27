@@ -141,7 +141,8 @@ def proofs_text(proofs):
     return "\n\n".join(parts)
 
 
-def write_report(path=ROOT / "BACKTEST_REPORT.md"):
+def write_report(path=ROOT / "BACKTEST_REPORT.md", first_part=""):
+    """`first_part` is the V2 text. The V1 part below it is the same as before V2."""
     config, votes = load_config(ROOT / "config_frozen.yaml"), load_json(RESULTS / "factor_votes.json")
     periods = {name: load_json(RESULTS / name / "metrics.json") for name in TITLES}
     periods = {name: metrics for name, metrics in periods.items() if metrics}
@@ -149,9 +150,11 @@ def write_report(path=ROOT / "BACKTEST_REPORT.md"):
     tries = load_json(RESULTS / "experiments.json")
     parts = [
         "# Backtest report",
-        "This file is written by `python run.py report` from the files in `results/`. Nothing is typed by hand.",
+        "This file is written by `python run.py report` from the files in `results/`. Nothing is typed by hand. "
+        "The same numbers are in `reports/` as CSV and JSON files.",
         "A **backtest** replays the rules on old prices. **Drawdown** is the fall from the highest point so far. "
         "**Calmar** is the yearly return divided by the maximum drawdown. Each period starts with ₹10,00,000.",
+        first_part, "# Part 2: V1",
         "## Results against both comparisons", comparison(periods),
         "Our stock prices include dividends. The Nifty 50 here does not, and it has no costs.",
         cash_mix_text(periods),

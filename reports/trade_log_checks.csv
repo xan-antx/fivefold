@@ -1,0 +1,25 @@
+version,check,status
+V1,Final equity rebuilt from the trade log is within 1 rupee,pass
+V1,Every entry is at the next session's open plus slippage,pass
+V1,Every stop sale is at or below the stop,pass
+V1,The price really touched the stop on every stop sale,pass
+V1,Cash is never negative,pass
+V1,Never more than the maximum number of stocks,pass
+V1,No position above the weight limit at entry,pass
+V1,No planned loss above the risk limit,pass
+V2,Final equity rebuilt from the trade log is within 1 rupee,pass
+V2,Every entry is at the next session's open plus slippage,pass
+V2,Every stop sale is at or below the stop,pass
+V2,The price really touched the stop on every stop sale,pass
+V2,Cash is never negative,pass
+V2,Never more than the maximum number of stocks,pass
+V2,No position above the weight limit at entry,pass
+V2,No planned loss above the risk limit,pass
+"V2, new stocks",Final equity rebuilt from the trade log is within 1 rupee,pass
+"V2, new stocks",Every entry is at the next session's open plus slippage,pass
+"V2, new stocks",Every stop sale is at or below the stop,pass
+"V2, new stocks",The price really touched the stop on every stop sale,pass
+"V2, new stocks",Cash is never negative,pass
+"V2, new stocks",Never more than the maximum number of stocks,pass
+"V2, new stocks",No position above the weight limit at entry,pass
+"V2, new stocks",No planned loss above the risk limit,pass

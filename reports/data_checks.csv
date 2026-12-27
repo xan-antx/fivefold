@@ -1,0 +1,167 @@
+stocks,check,status,detail
+original ten,File fingerprints match the manifest,pass,16 files
+original ten,NSE delivery file exists for every day,pass,
+original ten,Repairs to Yahoo prices (corrections.csv),look,2 found: 2025-03-18 replace 9 stocks; 2026-01-15 drop 10 stocks
+original ten,"RELIANCE: dates in order, no repeats",pass,"2957 rows, 2015-01-01 to 2026-12-24"
+original ten,RELIANCE: no missing trading days,pass,
+original ten,RELIANCE: high and low fit open and close,pass,
+original ten,"HDFCBANK: dates in order, no repeats",pass,"2957 rows, 2015-01-01 to 2026-12-24"
+original ten,HDFCBANK: no missing trading days,pass,
+original ten,HDFCBANK: high and low fit open and close,pass,
+original ten,"ICICIBANK: dates in order, no repeats",pass,"2957 rows, 2015-01-01 to 2026-12-24"
+original ten,ICICIBANK: no missing trading days,pass,
+original ten,ICICIBANK: high and low fit open and close,pass,
+original ten,"SBIN: dates in order, no repeats",pass,"2957 rows, 2015-01-01 to 2026-12-24"
+original ten,SBIN: no missing trading days,pass,
+original ten,SBIN: high and low fit open and close,pass,
+original ten,"INFY: dates in order, no repeats",pass,"2957 rows, 2015-01-01 to 2026-12-24"
+original ten,INFY: no missing trading days,pass,
+original ten,INFY: high and low fit open and close,pass,
+original ten,"TCS: dates in order, no repeats",pass,"2957 rows, 2015-01-01 to 2026-12-24"
+original ten,TCS: no missing trading days,pass,
+original ten,TCS: high and low fit open and close,pass,
+original ten,"ITC: dates in order, no repeats",pass,"2957 rows, 2015-01-01 to 2026-12-24"
+original ten,ITC: no missing trading days,pass,
+original ten,ITC: high and low fit open and close,pass,
+original ten,"HINDUNILVR: dates in order, no repeats",pass,"2957 rows, 2015-01-01 to 2026-12-24"
+original ten,HINDUNILVR: no missing trading days,pass,
+original ten,HINDUNILVR: high and low fit open and close,pass,
+original ten,"LT: dates in order, no repeats",pass,"2957 rows, 2015-01-01 to 2026-12-24"
+original ten,LT: no missing trading days,pass,
+original ten,LT: high and low fit open and close,pass,
+original ten,"BHARTIARTL: dates in order, no repeats",pass,"2957 rows, 2015-01-01 to 2026-12-24"
+original ten,BHARTIARTL: no missing trading days,pass,
+original ten,BHARTIARTL: high and low fit open and close,pass,
+original ten,"nifty: dates in order, no repeats",pass,"2949 rows, 2015-01-02 to 2026-12-24"
+original ten,nifty: no missing trading days,look,8 found: 2015-01-01; 2015-04-15; 2016-01-01; 2016-08-12; 2018-01-01; 2019-01-01; 2019-10-27; 2020-11-14
+original ten,nifty: high and low fit open and close,pass,
+original ten,"vix: dates in order, no repeats",pass,"2938 rows, 2015-01-01 to 2026-12-24"
+original ten,vix: no missing trading days,look,19 found: 2019-10-27; 2020-01-01; 2020-11-14; 2021-01-01; 2021-01-22; 2021-02-15; 2021-02-17; 2021-05-05; 2021-05-11; 2021-05-20; 2021-05-25; 2021-05-31; 2021-07-05; 2022-12-26; 2024-01-01
+original ten,vix: high and low fit open and close,pass,
+original ten,"sp500: dates in order, no repeats",pass,"3013 rows, 2015-01-02 to 2026-12-24"
+original ten,sp500: high and low fit open and close,pass,
+original ten,RELIANCE: volume above zero,pass,
+original ten,RELIANCE: one-day moves above 15%,pass,
+original ten,RELIANCE: delivery percent between 0 and 100 and adds up,pass,median 52.4%
+original ten,RELIANCE: delivery number for every day,pass,
+original ten,HDFCBANK: volume above zero,pass,
+original ten,HDFCBANK: one-day moves above 15%,pass,
+original ten,HDFCBANK: delivery percent between 0 and 100 and adds up,pass,median 59.7%
+original ten,HDFCBANK: delivery number for every day,pass,
+original ten,ICICIBANK: volume above zero,pass,
+original ten,ICICIBANK: one-day moves above 15%,look,1 found: 2020-03-23 -17.8%
+original ten,ICICIBANK: delivery percent between 0 and 100 and adds up,pass,median 53.4%
+original ten,ICICIBANK: delivery number for every day,pass,
+original ten,SBIN: volume above zero,pass,
+original ten,SBIN: one-day moves above 15%,look,1 found: 2017-10-25 +27.7%
+original ten,SBIN: delivery percent between 0 and 100 and adds up,pass,median 36.3%
+original ten,SBIN: delivery number for every day,pass,
+original ten,INFY: volume above zero,pass,
+original ten,INFY: one-day moves above 15%,look,1 found: 2019-10-22 -16.2%
+original ten,INFY: delivery percent between 0 and 100 and adds up,pass,median 61.6%
+original ten,INFY: delivery number for every day,pass,
+original ten,TCS: volume above zero,pass,
+original ten,TCS: one-day moves above 15%,pass,
+original ten,TCS: delivery percent between 0 and 100 and adds up,pass,median 58.8%
+original ten,TCS: delivery number for every day,pass,
+original ten,ITC: volume above zero,pass,
+original ten,ITC: one-day moves above 15%,pass,
+original ten,ITC: delivery percent between 0 and 100 and adds up,pass,median 60.7%
+original ten,ITC: delivery number for every day,pass,
+original ten,HINDUNILVR: volume above zero,pass,
+original ten,HINDUNILVR: one-day moves above 15%,pass,
+original ten,HINDUNILVR: delivery percent between 0 and 100 and adds up,pass,median 61.9%
+original ten,HINDUNILVR: delivery number for every day,pass,
+original ten,LT: volume above zero,pass,
+original ten,LT: one-day moves above 15%,look,1 found: 2020-03-23 -16.3%
+original ten,LT: delivery percent between 0 and 100 and adds up,pass,median 54.4%
+original ten,LT: delivery number for every day,pass,
+original ten,BHARTIARTL: volume above zero,pass,
+original ten,BHARTIARTL: one-day moves above 15%,pass,
+original ten,BHARTIARTL: delivery percent between 0 and 100 and adds up,pass,median 56.2%
+original ten,BHARTIARTL: delivery number for every day,pass,
+original ten,vix: between 5 and 100,pass,"lowest 9.1, highest 83.6"
+original ten,Wikipedia: every page has a number every day,look,356 found: 2015-07-01; 2015-07-02; 2015-07-03; 2015-07-04; 2015-07-05; 2015-07-06; 2015-07-07; 2015-07-08; 2015-07-09; 2015-07-10; 2015-07-11; 2015-07-12; 2015-07-13; 2015-07-14; 2015-07-15
+ten new stocks,File fingerprints match the manifest,pass,16 files
+ten new stocks,NSE delivery file exists for every day,pass,
+ten new stocks,Repairs to Yahoo prices (corrections.csv),look,3 found: 2015-08-12 keep 1 stocks; 2025-03-18 replace 10 stocks; 2026-01-15 drop 10 stocks
+ten new stocks,"AXISBANK: dates in order, no repeats",pass,"2957 rows, 2015-01-01 to 2026-12-24"
+ten new stocks,AXISBANK: no missing trading days,pass,
+ten new stocks,AXISBANK: high and low fit open and close,pass,
+ten new stocks,"KOTAKBANK: dates in order, no repeats",pass,"2957 rows, 2015-01-01 to 2026-12-24"
+ten new stocks,KOTAKBANK: no missing trading days,pass,
+ten new stocks,KOTAKBANK: high and low fit open and close,pass,
+ten new stocks,"MARUTI: dates in order, no repeats",pass,"2957 rows, 2015-01-01 to 2026-12-24"
+ten new stocks,MARUTI: no missing trading days,pass,
+ten new stocks,MARUTI: high and low fit open and close,pass,
+ten new stocks,"SUNPHARMA: dates in order, no repeats",pass,"2957 rows, 2015-01-01 to 2026-12-24"
+ten new stocks,SUNPHARMA: no missing trading days,pass,
+ten new stocks,SUNPHARMA: high and low fit open and close,pass,
+ten new stocks,"TITAN: dates in order, no repeats",pass,"2957 rows, 2015-01-01 to 2026-12-24"
+ten new stocks,TITAN: no missing trading days,pass,
+ten new stocks,TITAN: high and low fit open and close,pass,
+ten new stocks,"ASIANPAINT: dates in order, no repeats",pass,"2957 rows, 2015-01-01 to 2026-12-24"
+ten new stocks,ASIANPAINT: no missing trading days,pass,
+ten new stocks,ASIANPAINT: high and low fit open and close,pass,
+ten new stocks,"NTPC: dates in order, no repeats",pass,"2957 rows, 2015-01-01 to 2026-12-24"
+ten new stocks,NTPC: no missing trading days,pass,
+ten new stocks,NTPC: high and low fit open and close,pass,
+ten new stocks,"ULTRACEMCO: dates in order, no repeats",pass,"2957 rows, 2015-01-01 to 2026-12-24"
+ten new stocks,ULTRACEMCO: no missing trading days,pass,
+ten new stocks,ULTRACEMCO: high and low fit open and close,pass,
+ten new stocks,"BAJFINANCE: dates in order, no repeats",pass,"2957 rows, 2015-01-01 to 2026-12-24"
+ten new stocks,BAJFINANCE: no missing trading days,pass,
+ten new stocks,BAJFINANCE: high and low fit open and close,pass,
+ten new stocks,"TATASTEEL: dates in order, no repeats",pass,"2957 rows, 2015-01-01 to 2026-12-24"
+ten new stocks,TATASTEEL: no missing trading days,pass,
+ten new stocks,TATASTEEL: high and low fit open and close,pass,
+ten new stocks,"nifty: dates in order, no repeats",pass,"2949 rows, 2015-01-02 to 2026-12-24"
+ten new stocks,nifty: no missing trading days,look,8 found: 2015-01-01; 2015-04-15; 2016-01-01; 2016-08-12; 2018-01-01; 2019-01-01; 2019-10-27; 2020-11-14
+ten new stocks,nifty: high and low fit open and close,pass,
+ten new stocks,"vix: dates in order, no repeats",pass,"2938 rows, 2015-01-01 to 2026-12-24"
+ten new stocks,vix: no missing trading days,look,19 found: 2019-10-27; 2020-01-01; 2020-11-14; 2021-01-01; 2021-01-22; 2021-02-15; 2021-02-17; 2021-05-05; 2021-05-11; 2021-05-20; 2021-05-25; 2021-05-31; 2021-07-05; 2022-12-26; 2024-01-01
+ten new stocks,vix: high and low fit open and close,pass,
+ten new stocks,"sp500: dates in order, no repeats",pass,"3013 rows, 2015-01-02 to 2026-12-24"
+ten new stocks,sp500: high and low fit open and close,pass,
+ten new stocks,AXISBANK: volume above zero,pass,
+ten new stocks,AXISBANK: one-day moves above 15%,look,2 found: 2020-03-23 -27.9%; 2020-04-07 +19.5%
+ten new stocks,AXISBANK: delivery percent between 0 and 100 and adds up,pass,median 59.4%
+ten new stocks,AXISBANK: delivery number for every day,pass,
+ten new stocks,KOTAKBANK: volume above zero,pass,
+ten new stocks,KOTAKBANK: one-day moves above 15%,pass,
+ten new stocks,KOTAKBANK: delivery percent between 0 and 100 and adds up,pass,median 64.0%
+ten new stocks,KOTAKBANK: delivery number for every day,pass,
+ten new stocks,MARUTI: volume above zero,look,1 found: 2015-08-12
+ten new stocks,MARUTI: one-day moves above 15%,look,1 found: 2020-03-23 -16.9%
+ten new stocks,MARUTI: delivery percent between 0 and 100 and adds up,pass,median 55.9%
+ten new stocks,MARUTI: delivery number for every day,pass,
+ten new stocks,SUNPHARMA: volume above zero,pass,
+ten new stocks,SUNPHARMA: one-day moves above 15%,look,1 found: 2015-07-21 -15.1%
+ten new stocks,SUNPHARMA: delivery percent between 0 and 100 and adds up,pass,median 62.8%
+ten new stocks,SUNPHARMA: delivery number for every day,pass,
+ten new stocks,TITAN: volume above zero,pass,
+ten new stocks,TITAN: one-day moves above 15%,look,2 found: 2017-06-05 +17.0%; 2017-11-06 +18.8%
+ten new stocks,TITAN: delivery percent between 0 and 100 and adds up,pass,median 55.4%
+ten new stocks,TITAN: delivery number for every day,pass,
+ten new stocks,ASIANPAINT: volume above zero,pass,
+ten new stocks,ASIANPAINT: one-day moves above 15%,pass,
+ten new stocks,ASIANPAINT: delivery percent between 0 and 100 and adds up,pass,median 55.7%
+ten new stocks,ASIANPAINT: delivery number for every day,pass,
+ten new stocks,NTPC: volume above zero,pass,
+ten new stocks,NTPC: one-day moves above 15%,look,1 found: 2024-06-04 -15.5%
+ten new stocks,NTPC: delivery percent between 0 and 100 and adds up,pass,median 59.5%
+ten new stocks,NTPC: delivery number for every day,pass,
+ten new stocks,ULTRACEMCO: volume above zero,pass,
+ten new stocks,ULTRACEMCO: one-day moves above 15%,pass,
+ten new stocks,ULTRACEMCO: delivery percent between 0 and 100 and adds up,pass,median 59.2%
+ten new stocks,ULTRACEMCO: delivery number for every day,pass,
+ten new stocks,BAJFINANCE: volume above zero,pass,
+ten new stocks,BAJFINANCE: one-day moves above 15%,look,1 found: 2020-03-23 -23.2%
+ten new stocks,BAJFINANCE: delivery percent between 0 and 100 and adds up,pass,median 53.1%
+ten new stocks,BAJFINANCE: delivery number for every day,pass,
+ten new stocks,TATASTEEL: volume above zero,pass,
+ten new stocks,TATASTEEL: one-day moves above 15%,pass,
+ten new stocks,TATASTEEL: delivery percent between 0 and 100 and adds up,pass,median 44.0%
+ten new stocks,TATASTEEL: delivery number for every day,pass,
+ten new stocks,vix: between 5 and 100,pass,"lowest 9.1, highest 83.6"
+ten new stocks,Wikipedia: every page has a number every day,look,356 found: 2015-07-01; 2015-07-02; 2015-07-03; 2015-07-04; 2015-07-05; 2015-07-06; 2015-07-07; 2015-07-08; 2015-07-09; 2015-07-10; 2015-07-11; 2015-07-12; 2015-07-13; 2015-07-14; 2015-07-15

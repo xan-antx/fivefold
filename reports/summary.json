@@ -1,0 +1,117 @@
+{
+  "decision": {
+    "pick": "A+B",
+    "checks": {
+      "calmar in development": {
+        "V1": 0.35605412218007076,
+        "A+B": 0.8015747898755924,
+        "better": true
+      },
+      "total_return in development": {
+        "V1": 0.22285876511118552,
+        "A+B": 0.4559614019672882,
+        "better": true
+      },
+      "calmar in validation": {
+        "V1": 0.10007798577790088,
+        "A+B": 0.2589875511913808,
+        "better": true
+      },
+      "total_return in validation": {
+        "V1": 0.017458521744901034,
+        "A+B": 0.04150023370664191,
+        "better": true
+      }
+    },
+    "accepted": true
+  },
+  "leak_test_passed": {
+    "V1": true,
+    "V2": true
+  },
+  "fresh_test_record": {
+    "run_at": "2026-12-28T01:00:04+05:30",
+    "commit": "fcd99df15ecdb71a3b713ffdf0fb3248f7690900",
+    "config_sha256": "1a1d4209342f58541ecd32ec35a4a95b76edb57f5207475edf1ec249eb0aca07"
+  },
+  "disclosure": "V1's 2024-2026 result was already known when V2 was designed. No 2024-2026 number was used to choose V2.",
+  "runs": {
+    "v2_fresh_test": {
+      "run": "v2_fresh_test",
+      "version": "V2",
+      "stocks": "ten new stocks",
+      "period": "2024-2026",
+      "status": "main V2 test, run once, same market period as V1's test"
+    },
+    "v2_second_look": {
+      "run": "v2_second_look",
+      "version": "V2",
+      "stocks": "original ten",
+      "period": "2024-2026",
+      "status": "second look, not unseen"
+    },
+    "v1_unseen": {
+      "run": "v1_unseen",
+      "version": "V1",
+      "stocks": "original ten",
+      "period": "2024-2026",
+      "status": "V1's unseen test, run once"
+    },
+    "v1_development": {
+      "run": "v1_development",
+      "version": "V1",
+      "stocks": "original ten",
+      "period": "2016-2021",
+      "status": "used to choose"
+    },
+    "a_development": {
+      "run": "a_development",
+      "version": "A, weekly decisions",
+      "stocks": "original ten",
+      "period": "2016-2021",
+      "status": "used to choose"
+    },
+    "b_development": {
+      "run": "b_development",
+      "version": "B, separate jobs",
+      "stocks": "original ten",
+      "period": "2016-2021",
+      "status": "used to choose"
+    },
+    "a_and_b_development": {
+      "run": "a_and_b_development",
+      "version": "V2 (A+B)",
+      "stocks": "original ten",
+      "period": "2016-2021",
+      "status": "used to choose"
+    },
+    "v1_validation": {
+      "run": "v1_validation",
+      "version": "V1",
+      "stocks": "original ten",
+      "period": "2022-2023",
+      "status": "used to accept or reject"
+    },
+    "a_validation": {
+      "run": "a_validation",
+      "version": "A, weekly decisions",
+      "stocks": "original ten",
+      "period": "2022-2023",
+      "status": "used to accept or reject"
+    },
+    "b_validation": {
+      "run": "b_validation",
+      "version": "B, separate jobs",
+      "stocks": "original ten",
+      "period": "2022-2023",
+      "status": "used to accept or reject"
+    },
+    "a_and_b_validation": {
+      "run": "a_and_b_validation",
+      "version": "V2 (A+B)",
+      "stocks": "original ten",
+      "period": "2022-2023",
+      "status": "used to accept or reject"
+    }
+  }
+}

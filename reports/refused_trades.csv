@@ -1,0 +1,12 @@
+version,group,trades,average_return,win_rate
+V1,"taken by the strategy, same exit rules",509,0.021955360876149705,0.43418467583497056
+V1,all refused,701,0.019799070760557508,0.42653352353780316
+V1,refused: already holding the maximum number of stocks,292,0.012761928874077488,0.4143835616438356
+V1,refused: monthly loss limit was hit,2,0.01001347301137252,0.5
+V1,refused: waiting after a stop-out,407,0.024895917508347517,0.4348894348894349
+V2,"taken by the strategy, same exit rules",437,0.023727921259493072,0.4233409610983982
+V2,all refused,407,0.01828553840994306,0.4668304668304668
+V2,refused: already holding the maximum number of stocks,126,0.0024630230071211036,0.42063492063492064
+V2,refused: fear and public panic are both high,12,0.05436666602887342,0.4166666666666667
+V2,refused: monthly loss limit was hit,3,0.05771234727716704,1.0
+V2,refused: waiting after a stop-out,266,0.023708030826208964,0.4849624060150376

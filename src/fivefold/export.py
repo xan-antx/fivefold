@@ -1,0 +1,109 @@
+"""Copies all V1 and V2 results into reports/ as plain CSV and JSON files that are easy to read or plot."""
+import pandas as pd
+
+from .config import RESULTS, ROOT
+from .metrics import period_returns
+from .pipeline import load_json, save_json
+
+OUT = ROOT / "reports"
+V2 = RESULTS / "v2"
+# run name -> (version, stocks, period, status, folder). V1's folders in results/v2 are exact replays of V1.
+RUNS = {
+    "v2_fresh_test": ("V2", "ten new stocks", "2024-2026", "main V2 test, run once, same market period as V1's test", "fresh_stocks/unseen"),
+    "v2_second_look": ("V2", "original ten", "2024-2026", "second look, not unseen", "second_look/unseen"),
+    "v1_unseen": ("V1", "original ten", "2024-2026", "V1's unseen test, run once", "V1/unseen"),
+    **{f"{name.lower()}_{period}": (version, "original ten", years, status, f"{name}/{period}")
+       for period, years, status in (("development", "2016-2021", "used to choose"), ("validation", "2022-2023", "used to accept or reject"))
+       for name, version in (("V1", "V1"), ("A", "A, weekly decisions"), ("B", "B, separate jobs"), ("A_and_B", "V2 (A+B)"))},
+}
+WHO = {"strategy": "Fivefold", "buy_and_hold": "same stocks, held", "same_exposure": "same stocks, same cash share", "nifty": "Nifty 50"}
+
+
+def write_csv(rows, name):
+    pd.DataFrame(rows).to_csv(OUT / name, index=False, lineterminator="\n")
+
+
+def label(run):
+    version, stocks, period, status, _ = RUNS[run]
+    return {"run": run, "version": version, "stocks": stocks, "period": period, "status": status}
+
+
+def result_rows():
+    rows = []
+    for run, (*_, folder) in RUNS.items():
+        metrics = load_json(V2 / folder / "metrics.json")
+        m = metrics["strategy"]
+        for who, name in WHO.items():
+            for interest in ("without_interest", "with_interest"):
+                numbers = metrics["comparisons"][who][interest]
+                row = {**label(run), "who": name, "interest_on_cash": interest == "with_interest", **numbers}
+                if who == "strategy":
+                    row.update(trades=m["trades"], win_rate=m["win_rate"], costs_rupees=m["fees"] + m["slippage"],
+                               average_invested=m["average_invested"], months=m["months"],
+                               months_at_target=m["months_target_hit"], years=m["years"], years_at_target=m["years_target_hit"],
+                               worst_month=m["worst_month"], trades_losing_over_1pct=m["trades_losing_over_1pct"],
+                               worst_trade_loss_share=m["worst_loss_share"], pauses=m["pauses"])
+                rows.append(row)
+    return rows
+
+
+def time_tables():
+    """Daily account values, and returns by month and year, for every run."""
+    daily, monthly, yearly = [], [], []
+    for run, (*_, folder) in RUNS.items():
+        curves = pd.read_csv(V2 / folder / "curves.csv", parse_dates=["date"]).set_index("date")
+        daily.append(curves.round(2).reset_index().assign(run=run))
+        for frequency, rows, pattern in (("ME", monthly, "%Y-%m"), ("YE", yearly, "%Y")):
+            table = period_returns(curves, 1_000_000, frequency)
+            table.index = table.index.strftime(pattern)
+            rows.append(table.round(6).rename_axis("when").reset_index().assign(run=run))
+    for tables, name in ((daily, "daily_values.csv"), (monthly, "monthly_returns.csv"), (yearly, "yearly_returns.csv")):
+        table = pd.concat(tables)
+        write_csv(table[["run"] + [c for c in table.columns if c != "run"]], name)
+
+
+def luck_rows():
+    v1, v2 = load_json(RESULTS / "proofs.json")["luck_test"], load_json(V2 / "proofs.json")["luck_test"]
+    split, final = load_json(V2 / "luck.json"), load_json(V2 / "luck_final.json")
+    studies = {("V1", "original ten", "2016-2023"): v1, ("V2", "original ten", "2016-2023"): v2,
+               ("V2", "original ten", "2016-2021"): split["development"], ("V2", "original ten", "2022-2023"): split["validation"],
+               ("V2", "ten new stocks", "2024-2026"): final["fresh_stocks"], ("V2", "original ten", "2024-2026, second look"): final["second_look"]}
+    rows = []
+    for (version, stocks, period), luck in studies.items():
+        for interest, part in ((False, luck), (True, luck.get("with_interest"))):
+            if part:
+                rows.append({"version": version, "stocks": stocks, "period": period, "interest_on_cash": interest,
+                             "random_strategies": luck["strategies"], "our_trades": luck["our_trades"],
+                             **{f"share_beaten_{key}": value for key, value in part["percentile"].items()},
+                             **{f"random_median_{key}": value for key, value in part["random_median"].items()}})
+    return rows
+
+
+def export_all():
+    OUT.mkdir(exist_ok=True)
+    write_csv(result_rows(), "results.csv")
+    time_tables()
+    dates = [pd.read_csv(V2 / folder / "trades.csv").assign(run=run) for run, (*_, folder) in RUNS.items()]
+    trades = pd.concat(dates)
+    write_csv(trades[["run"] + [c for c in trades.columns if c != "run"]], "trades.csv")
+    write_csv(luck_rows(), "luck_test.csv")
+    both = {"V1": load_json(RESULTS / "proofs.json"), "V2": load_json(V2 / "proofs.json")}
+    write_csv([{"version": v, **row} for v, p in both.items() for row in p["factor_removal"]], "factor_removal.csv")
+    write_csv([{"version": v, **row} for v, p in both.items() for row in p["cost_stress"]], "cost_stress.csv")
+    write_csv([{"version": v, **row} for v, p in both.items() for row in p["refused_trades"]["rows"]], "refused_trades.csv")
+    write_csv([{"version": v, **row} for v, p in both.items() for row in p["checks"]["trade_log"]]
+              + [{"version": "V2, new stocks", **row} for row in load_json(V2 / "checks_final.json")["fresh_stocks"]["trade_log"]],
+              "trade_log_checks.csv")
+    write_csv([{"stocks": "original ten", **row} for row in both["V1"]["checks"]["data"]]
+              + [{"stocks": "ten new stocks", **row} for row in load_json(V2 / "checks_final.json")["fresh_stocks"]["data"]],
+              "data_checks.csv")
+    save_json(load_json(V2 / "diagnosis_v1.json"), OUT / "diagnosis_v1.json")
+    save_json(load_json(V2 / "facts.json"), OUT / "examples_and_exits_v2.json")
+    fresh = load_json(V2 / "fresh_stocks" / "unseen" / "metrics.json")
+    save_json({
+        "decision": load_json(V2 / "comparison.json")["decision"],
+        "leak_test_passed": {v: p["leak_test"]["passed"] for v, p in both.items()},
+        "fresh_test_record": {key: fresh[key] for key in ("run_at", "commit", "config_sha256")},
+        "disclosure": "V1's 2024-2026 result was already known when V2 was designed. No 2024-2026 number was used to choose V2.",
+        "runs": {run: label(run) for run in RUNS},
+    }, OUT / "summary.json")

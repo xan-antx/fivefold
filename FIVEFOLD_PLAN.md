@@ -2,23 +2,25 @@
 
 Dumroo Hackathon 2026, Problem 1. Deadline 28 Dec 2026, 7:00 PM IST.
 
+Updated on 28 Dec 2026 for version 2 (V2). V2 decides once a week. Factors 1 to 3 choose the stock, and factors 4 and 5 set the size. See `V2_PLAN.md` and `BUILD_REPORT.md`.
+
 ## The idea in one line
 
-Every morning, Fivefold tells a person which of 10 large NSE stocks to hold, at what entry, with what stop and target, and why. It also shows ten years of evidence for how that exact rule would have done.
+Fivefold tells a person which of 10 large NSE stocks to hold, at what entry, with what stop and target, and why. It also shows ten years of evidence for how that exact rule would have done.
 
 ## Who it is for and what they get
 
-A retail investor who wants to stop trading on tips and gut feel. Each morning they get one card per stock:
+A retail investor who wants to stop trading on tips and gut feel. They get one card per stock. New buys are decided once a week. This is a real card, made by V2 with data up to 30 April 2026 only:
 
 | Field | Example |
 | --- | --- |
 | Stock | RELIANCE |
 | Action | BUY / HOLD / SELL / STAY OUT |
-| Entry | Next open (about ₹2,940) |
-| Stop loss | ₹2,862 (2 × the stock's average daily range below entry) |
-| Target | ₹3,096 (twice the risk, for reference; the stop trails up so winners can run) |
-| Size | 68 shares on ₹10 lakh (the 20% per-stock cap; hitting the stop loses about ₹5,300, or 0.5%) |
-| Why | "Uptrend confirmed by volume, beating the Nifty over 6 months, market fear is low, no public panic. Delivery is normal, so it does not vote. 4 of 5 votes in favour." |
+| Entry | Next open (about ₹1,425) |
+| Stop loss | ₹1,291 (4 × the stock's average daily range below entry) |
+| Target | ₹1,693 (twice the risk, for reference; the stop trails up so winners can run) |
+| Size | 40 shares on an account of ₹10.95 lakh. This is half the normal size, because market fear is high. Hitting the stop loses about ₹5,360, or 0.5% |
+| Why | "It beat the Nifty by 6.1 points over 6 months. Delivery is 1.30 times normal while the price rose 6.5%: buyers are keeping shares. The stock's own three votes add up to +2. One of the two market votes is negative, so we buy half the normal size." |
 
 ## Why we look at old data
 
@@ -64,11 +66,12 @@ Valuation, shareholding pattern, latest results, analyst view and today's headli
 
 ## How a decision is made
 
-- Score = the average of the five votes, from −1 to +1.
-- **Buy** at a score of +0.4 or more (at least two more votes for than against). **Sell** at −0.2 or less, or when the stop is hit.
-- **Own-signal rule:** only buy if the stock's own three votes (factors 1 to 3) add up to at least +1. A calm market can support a buy but never cause one by itself.
-- If more than 5 stocks qualify, the highest scores win.
-- Decide after the close, trade at the next day's open. No future data can leak in.
+- **When:** after the last trading close of each week. Stops and loss limits work every day.
+- **Which stock:** add up factors 1 to 3. **Buy** at +1 or more. **Sell** at −1 or less, or when the stop is hit.
+- **How much:** factors 4 and 5 set the size of new buys. Neither negative = full size, one negative = half, both negative = no new buys. A calm market can never cause a buy by itself.
+- If more than 5 stocks qualify, the highest average of all five votes wins.
+- Trade at the next open. No future data can leak in.
+- Version 1 was different: it decided every day, bought at an average vote of +0.4 or more, and sold at −0.2 or less.
 - AI writes the plain-English "why" from the numbers. It never makes the decision.
 
 ## Targets and limits

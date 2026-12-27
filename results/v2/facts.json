@@ -1,0 +1,401 @@
+{
+  "fresh_stocks": {
+    "worst_daily_equity_gap_rupees": 9.313225746154785e-10,
+    "stops_that_differ_from_a_rebuild": 0,
+    "trades_that_broke_a_rule": 0,
+    "profit_before_costs": 36303.13152799151,
+    "costs": 56224.69601230543,
+    "profit_after_costs": -19921.564484313923,
+    "share_of_days_in_tight_mode": 0.14945652173913043,
+    "exits": {
+      "open at end": {
+        "trades": 5,
+        "profit_after_costs": 102.48560645185717,
+        "costs": 969.8719985286097,
+        "average_return": -0.002967724112515463,
+        "win_rate": 0.2,
+        "median_sessions": 8.0
+      },
+      "sell signal": {
+        "trades": 17,
+        "profit_after_costs": -37697.05425110882,
+        "costs": 7389.256988994987,
+        "average_return": -0.018841730813821726,
+        "win_rate": 0.23529411764705882,
+        "median_sessions": 10.0
+      },
+      "stop at 1 x ATR, after a +1.5% month": {
+        "trades": 78,
+        "profit_after_costs": 289529.3518598206,
+        "costs": 29962.656790717927,
+        "average_return": 0.036591915192344115,
+        "win_rate": 0.5769230769230769,
+        "median_sessions": 11.5
+      },
+      "stop at 4 x ATR": {
+        "trades": 48,
+        "profit_after_costs": -271856.3476994777,
+        "costs": 17902.910234063907,
+        "average_return": -0.05609407658997611,
+        "win_rate": 0.10416666666666667,
+        "median_sessions": 18.0
+      }
+    },
+    "full_and_half_size": {
+      "0.5": {
+        "trades": 32,
+        "profit_after_costs": 1900.6446940250644,
+        "costs": 6926.586020842161,
+        "average_return": 0.001172617576266178,
+        "win_rate": 0.375,
+        "median_sessions": 14.0
+      },
+      "1.0": {
+        "trades": 116,
+        "profit_after_costs": -21822.209178338977,
+        "costs": 49298.10999146328,
+        "average_return": -0.0018191215358110049,
+        "win_rate": 0.3706896551724138,
+        "median_sessions": 13.0
+      }
+    },
+    "profit_by_stock": {
+      "ASIANPAINT": -10436.0,
+      "AXISBANK": -2484.0,
+      "BAJFINANCE": 5199.0,
+      "KOTAKBANK": 21691.0,
+      "MARUTI": 37022.0,
+      "NTPC": 6382.0,
+      "SUNPHARMA": 14661.0,
+      "TATASTEEL": -36579.0,
+      "TITAN": -23038.0,
+      "ULTRACEMCO": -32339.0
+    },
+    "refusals": {
+      "waiting after a stop-out": 87,
+      "already holding the maximum number of stocks": 70,
+      "fear and public panic are both high": 7,
+      "monthly loss limit was hit": 3
+    }
+  },
+  "second_look": {
+    "worst_daily_equity_gap_rupees": 1.3969838619232178e-09,
+    "stops_that_differ_from_a_rebuild": 0,
+    "trades_that_broke_a_rule": 0,
+    "profit_before_costs": 157274.98901786635,
+    "costs": 59497.91697165228,
+    "profit_after_costs": 97777.07204621407,
+    "share_of_days_in_tight_mode": 0.18206521739130435,
+    "exits": {
+      "open at end": {
+        "trades": 5,
+        "profit_after_costs": -18839.731568622403,
+        "costs": 1170.3823864934946,
+        "average_return": -0.031245498577367088,
+        "win_rate": 0.0,
+        "median_sessions": 13.0
+      },
+      "sell signal": {
+        "trades": 10,
+        "profit_after_costs": -38580.68279377691,
+        "costs": 4369.7117564507735,
+        "average_return": -0.02293324913869737,
+        "win_rate": 0.1,
+        "median_sessions": 7.5
+      },
+      "stop at 1 x ATR, after a +1.5% month": {
+        "trades": 87,
+        "profit_after_costs": 293063.7074953508,
+        "costs": 39093.9937619436,
+        "average_return": 0.028791343782433036,
+        "win_rate": 0.6436781609195402,
+        "median_sessions": 11.0
+      },
+      "stop at 4 x ATR": {
+        "trades": 30,
+        "profit_after_costs": -137866.22108673747,
+        "costs": 14863.829066764407,
+        "average_return": -0.029758138519503097,
+        "win_rate": 0.2,
+        "median_sessions": 21.5
+      }
+    },
+    "full_and_half_size": {
+      "0.5": {
+        "trades": 33,
+        "profit_after_costs": 59968.31595260124,
+        "costs": 7900.944053428164,
+        "average_return": 0.031557798570056514,
+        "win_rate": 0.7272727272727273,
+        "median_sessions": 15.0
+      },
+      "1.0": {
+        "trades": 99,
+        "profit_after_costs": 37808.75609361284,
+        "costs": 51596.97291822411,
+        "average_return": 0.0018700547111202782,
+        "win_rate": 0.3939393939393939,
+        "median_sessions": 13.0
+      }
+    },
+    "profit_by_stock": {
+      "BHARTIARTL": 9409.0,
+      "HDFCBANK": 15588.0,
+      "HINDUNILVR": -13806.0,
+      "ICICIBANK": 45081.0,
+      "INFY": 10373.0,
+      "ITC": -19060.0,
+      "LT": 8719.0,
+      "RELIANCE": 361.0,
+      "SBIN": 51477.0,
+      "TCS": -10365.0
+    },
+    "refusals": {
+      "waiting after a stop-out": 92,
+      "already holding the maximum number of stocks": 50,
+      "fear and public panic are both high": 4
+    }
+  },
+  "proof_period": {
+    "worst_daily_equity_gap_rupees": 6.984919309616089e-10,
+    "stops_that_differ_from_a_rebuild": 0,
+    "trades_that_broke_a_rule": 0,
+    "profit_before_costs": 707036.3242760069,
+    "costs": 217196.33747617976,
+    "profit_after_costs": 489839.98679982714,
+    "share_of_days_in_tight_mode": 0.22683544303797468,
+    "exits": {
+      "open at end": {
+        "trades": 2,
+        "profit_after_costs": 4023.478954190946,
+        "costs": 377.28581582150525,
+        "average_return": 0.0192597652987412,
+        "win_rate": 1.0,
+        "median_sessions": 3.0
+      },
+      "sell signal": {
+        "trades": 42,
+        "profit_after_costs": -78699.58867891318,
+        "costs": 21206.853637531363,
+        "average_return": -0.014718945801219754,
+        "win_rate": 0.14285714285714285,
+        "median_sessions": 10.0
+      },
+      "stop at 1 x ATR, after a +1.5% month": {
+        "trades": 294,
+        "profit_after_costs": 1118838.05914028,
+        "costs": 154120.64761925326,
+        "average_return": 0.03436148643960831,
+        "win_rate": 0.5850340136054422,
+        "median_sessions": 9.5
+      },
+      "stop at 4 x ATR": {
+        "trades": 99,
+        "profit_after_costs": -554321.9626157305,
+        "costs": 41491.550403573616,
+        "average_return": -0.0487533710881036,
+        "win_rate": 0.13131313131313133,
+        "median_sessions": 18.0
+      }
+    },
+    "full_and_half_size": {
+      "0.5": {
+        "trades": 54,
+        "profit_after_costs": 42725.095992172464,
+        "costs": 12172.93902711508,
+        "average_return": 0.030698206741594965,
+        "win_rate": 0.4074074074074074,
+        "median_sessions": 23.0
+      },
+      "1.0": {
+        "trades": 383,
+        "profit_after_costs": 447114.8908076547,
+        "costs": 205023.39844906464,
+        "average_return": 0.007932934512853037,
+        "win_rate": 0.4464751958224543,
+        "median_sessions": 11.0
+      }
+    },
+    "profit_by_stock": {
+      "BHARTIARTL": 14731.0,
+      "HDFCBANK": 74512.0,
+      "HINDUNILVR": 140509.0,
+      "ICICIBANK": 6863.0,
+      "INFY": 97082.0,
+      "ITC": 62694.0,
+      "LT": 16189.0,
+      "RELIANCE": 65750.0,
+      "SBIN": 12073.0,
+      "TCS": -564.0
+    },
+    "refusals": {
+      "waiting after a stop-out": 278,
+      "already holding the maximum number of stocks": 278,
+      "fear and public panic are both high": 27,
+      "monthly loss limit was hit": 9
+    }
+  },
+  "best_fresh_trade": {
+    "stock": "SUNPHARMA",
+    "signal_date": "2024-06-28 00:00:00",
+    "entry_date": "2024-07-01 00:00:00",
+    "entry_price": 1489.1655966164437,
+    "shares": 84,
+    "first_stop": 1370.4843373108065,
+    "exit_date": "2024-10-01 00:00:00",
+    "exit_price": 1883.75226357457,
+    "exit_reason": "stop",
+    "last_stop": 1884.6946108800098,
+    "entry_fees": 171.88157945124712,
+    "exit_fees": 187.43671587122924,
+    "slippage": 141.67087186572098,
+    "profit": 32785.961729160124,
+    "return": 0.2620991708988675,
+    "planned_loss": 9969.22578167353,
+    "equity_at_entry": 1004663.3306931857,
+    "sessions_held": 64,
+    "atr_at_signal": 29.670314826409292,
+    "close_at_signal": 1488.4215087890625,
+    "score": 0.4,
+    "highest_close": 1913.1961669921875,
+    "open_on_exit_day": 1889.7808429019656,
+    "votes": [
+      {
+        "factor": "Trend",
+        "vote": 0,
+        "reason": "Trend is mixed: price is 10.0% above its 200-day average, and volume favours down days.",
+        "counted": true
+      },
+      {
+        "factor": "Relative strength",
+        "vote": 1,
+        "reason": "It beat the Nifty by 10.6 points over 6 months.",
+        "counted": true
+      },
+      {
+        "factor": "Delivery",
+        "vote": 0,
+        "reason": "Delivery is normal (1.05 times its average), so it does not vote.",
+        "counted": true
+      },
+      {
+        "factor": "Fear",
+        "vote": 0,
+        "reason": "Market fear is ordinary: India VIX is higher than on 69% of days in the past year.",
+        "counted": true
+      },
+      {
+        "factor": "Crowd Panic",
+        "vote": 1,
+        "reason": "No public panic: crash-related Wikipedia reading is at or below normal (z -0.6).",
+        "counted": true
+      }
+    ]
+  },
+  "worst_fresh_trade": {
+    "stock": "TITAN",
+    "signal_date": "2026-01-16 00:00:00",
+    "entry_date": "2026-01-19 00:00:00",
+    "entry_price": 4154.151876925675,
+    "shares": 37,
+    "first_stop": 3876.909599140614,
+    "exit_date": "2026-01-29 00:00:00",
+    "exit_price": 3874.971144341044,
+    "exit_reason": "stop",
+    "last_stop": 3876.909599140614,
+    "entry_fees": 205.80027049158477,
+    "exit_fees": 172.04936954547654,
+    "slippage": 148.53623060568907,
+    "profit": -10707.536745668433,
+    "return": -0.06966353026847782,
+    "planned_loss": 10257.964278047279,
+    "equity_at_entry": 1036372.0176139692,
+    "sessions_held": 7,
+    "atr_at_signal": 69.31056944626535,
+    "close_at_signal": 4183.173828125,
+    "score": 0.8,
+    "highest_close": 4130.54638671875,
+    "open_on_exit_day": 3947.8460300090883,
+    "votes": [
+      {
+        "factor": "Trend",
+        "vote": 1,
+        "reason": "Uptrend: price is 14.4% above its 200-day average, the 50-day average is above the 200-day, and volume favours up days.",
+        "counted": true
+      },
+      {
+        "factor": "Relative strength",
+        "vote": 1,
+        "reason": "It beat the Nifty by 20.9 points over 6 months.",
+        "counted": true
+      },
+      {
+        "factor": "Delivery",
+        "vote": 0,
+        "reason": "Delivery is normal (1.01 times its average), so it does not vote.",
+        "counted": true
+      },
+      {
+        "factor": "Fear",
+        "vote": 1,
+        "reason": "Market fear is low: India VIX is higher than on 28% of days in the past year.",
+        "counted": true
+      },
+      {
+        "factor": "Crowd Panic",
+        "vote": 1,
+        "reason": "No public panic: crash-related Wikipedia reading is at or below normal (z -0.3).",
+        "counted": true
+      }
+    ],
+    "explained": [
+      "Rules followed: yes, checked against the data. The order was given after the close on 16 Jan 2026, filled at the next open, and closed because the stop was hit.",
+      "Planned loss at the first stop: ₹10,258. Actual loss with costs: ₹10,708 (1.03% of the account).",
+      "Factors that voted against the buy: none. Factors that did not vote: Delivery."
+    ]
+  },
+  "example_card": {
+    "stock": "RELIANCE",
+    "date": "2026-04-30 00:00:00",
+    "action": "BUY",
+    "close": 1424.215087890625,
+    "entry": 1424.9271954345702,
+    "stop": 1290.9642827783825,
+    "target": 1692.8530207469455,
+    "shares": 40,
+    "votes": [
+      {
+        "factor": "Trend",
+        "vote": 0,
+        "reason": "Trend is mixed: price is 1.1% above its 200-day average, and volume favours up days.",
+        "counted": true
+      },
+      {
+        "factor": "Relative strength",
+        "vote": 1,
+        "reason": "It beat the Nifty by 6.1 points over 6 months.",
+        "counted": true
+      },
+      {
+        "factor": "Delivery",
+        "vote": 1,
+        "reason": "Delivery is 1.30 times normal while the price rose 6.5%: buyers are keeping shares.",
+        "counted": true
+      },
+      {
+        "factor": "Fear",
+        "vote": -1,
+        "reason": "Market fear is high: India VIX is higher than on 87% of days in the past year.",
+        "counted": true
+      },
+      {
+        "factor": "Crowd Panic",
+        "vote": 0,
+        "reason": "Crash-related Wikipedia reading is a little above normal (z +1.1), so it does not vote.",
+        "counted": true
+      }
+    ],
+    "why": "It beat the Nifty by 6.1 points over 6 months. Delivery is 1.30 times normal while the price rose 6.5%: buyers are keeping shares. The stock's own three votes add up to +2. One of the two market votes is negative, so we buy half the normal size."
+  },
+  "example_card_account": 1094965.445813907
+}

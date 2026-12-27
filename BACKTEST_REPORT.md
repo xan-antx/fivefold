@@ -1,8 +1,199 @@
 # Backtest report
 
-This file is written by `python run.py report` from the files in `results/`. Nothing is typed by hand.
+This file is written by `python run.py report` from the files in `results/`. Nothing is typed by hand. The same numbers are in `reports/` as CSV and JSON files.
 
 A **backtest** replays the rules on old prices. **Drawdown** is the fall from the highest point so far. **Calmar** is the yearly return divided by the maximum drawdown. Each period starts with ₹10,00,000.
+
+# Part 1: V2
+
+**Open statement.** V1's result for 2024-2026 was already known when V2 was designed. No 2024-2026 number was used to choose V2. The rules for choosing were committed before any V2 version was run (`V2_PLAN.md`).
+
+**V2 is V1 with two changes.** A: decide once a week. B: factors 1 to 3 choose the stock, factors 4 and 5 only set the size.
+
+**Interest** means the RBI repo rate minus 1 percentage point on idle cash. It is shown apart. It is not trading skill.
+
+## The main V2 test: ten new stocks, 2024-2026, run once
+
+| What | Total return | Yearly return | Maximum drawdown | Calmar | Return with interest | Drawdown with interest | Calmar with interest |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Fivefold | -2.0% | -0.7% | -9.4% | -0.07 | +8.0% | -6.9% | 0.38 |
+| same stocks, held | +26.1% | +8.1% | -16.9% | 0.48 | +26.4% | -16.8% | 0.49 |
+| same stocks, same cash share | +9.8% | +3.2% | -7.1% | 0.45 | +19.7% | -5.9% | 1.05 |
+| Nifty 50 | +16.4% | +5.2% | -15.8% | 0.33 | +16.4% | -15.8% | 0.33 |
+
+Limit of this test: the stocks are new, but the market period is the same. Run at 2026-12-28T01:00:04+05:30 on commit `fcd99df15e`, frozen config SHA-256 `1a1d4209342f58541ecd32ec35a4a95b76edb57f5207475edf1ec249eb0aca07`.
+
+Profit before costs was ₹36,303, costs were ₹56,225, so the result was -₹19,922. An independent rebuild found 0 different stops and 0 broken rules.
+
+| Exit | Trades | Profit after costs | Average return | Win rate | Sessions held, middle one |
+| --- | --- | --- | --- | --- | --- |
+| open at end | 5 | ₹102 | -0.30% | 20% | 8 |
+| sell signal | 17 | -₹37,697 | -1.88% | 24% | 10 |
+| stop at 1 x ATR, after a +1.5% month | 78 | ₹289,529 | +3.66% | 58% | 12 |
+| stop at 4 x ATR | 48 | -₹271,856 | -5.61% | 10% | 18 |
+
+Profit by stock: ASIANPAINT -₹10,436, AXISBANK -₹2,484, BAJFINANCE ₹5,199, KOTAKBANK ₹21,691, MARUTI ₹37,022, NTPC ₹6,382, SUNPHARMA ₹14,661, TATASTEEL -₹36,579, TITAN -₹23,038, ULTRACEMCO -₹32,339.
+
+## Original ten stocks, 2024-2026: V2 is a second look, not unseen
+
+V2:
+
+| What | Total return | Yearly return | Maximum drawdown | Calmar | Return with interest | Drawdown with interest | Calmar with interest |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Fivefold | +9.8% | +3.2% | -9.3% | 0.34 | +21.1% | -6.7% | 0.98 |
+| same stocks, held | +17.3% | +5.5% | -18.8% | 0.29 | +17.4% | -18.8% | 0.30 |
+| same stocks, same cash share | +6.0% | +2.0% | -7.5% | 0.26 | +16.3% | -5.4% | 0.96 |
+| Nifty 50 | +16.4% | +5.2% | -15.8% | 0.33 | +16.4% | -15.8% | 0.33 |
+
+V1, replayed only to add the interest figures:
+
+| What | Total return | Yearly return | Maximum drawdown | Calmar | Return with interest | Drawdown with interest | Calmar with interest |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Fivefold | +4.9% | +1.6% | -9.6% | 0.17 | +14.6% | -7.9% | 0.60 |
+| same stocks, held | +17.3% | +5.5% | -18.8% | 0.29 | +17.4% | -18.8% | 0.30 |
+| same stocks, same cash share | +7.1% | +2.3% | -8.8% | 0.26 | +16.4% | -6.6% | 0.79 |
+| Nifty 50 | +16.4% | +5.2% | -15.8% | 0.33 | +16.4% | -15.8% | 0.33 |
+
+## How V2 was chosen
+
+### Development 2016-2021
+
+| Version | Total return | Yearly return | Maximum drawdown | Calmar | Trades | Costs | Invested | Return with interest | Calmar with interest |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| V1 | +22.3% | +3.4% | -9.6% | 0.36 | 372 | ₹165,882 | 41% | +41.7% | 0.74 |
+| A | +31.8% | +4.7% | -9.0% | 0.52 | 259 | ₹118,888 | 35% | +54.3% | 1.13 |
+| B | +25.1% | +3.8% | -10.3% | 0.37 | 432 | ₹179,047 | 39% | +44.9% | 0.94 |
+| A+B | +45.6% | +6.5% | -8.1% | 0.80 | 315 | ₹139,344 | 36% | +68.1% | 1.47 |
+
+### Validation 2022-2023
+
+| Version | Total return | Yearly return | Maximum drawdown | Calmar | Trades | Costs | Invested | Return with interest | Calmar with interest |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| V1 | +1.7% | +0.9% | -8.8% | 0.10 | 142 | ₹64,605 | 49% | +6.6% | 0.42 |
+| A | +1.4% | +0.7% | -6.4% | 0.11 | 105 | ₹49,731 | 42% | +7.1% | 0.65 |
+| B | -0.2% | -0.1% | -9.2% | -0.01 | 168 | ₹73,024 | 48% | +4.6% | 0.28 |
+| A+B | +4.2% | +2.1% | -8.0% | 0.26 | 126 | ₹56,935 | 45% | +9.5% | 0.66 |
+
+Picked on development: **A+B**. It had to beat V1 on all four checks, without interest:
+
+| Check | V1 | A+B | Better? |
+| --- | --- | --- | --- |
+| calmar in development | 0.356 | 0.802 | yes |
+| total_return in development | 0.223 | 0.456 | yes |
+| calmar in validation | 0.100 | 0.259 | yes |
+| total_return in validation | 0.017 | 0.042 | yes |
+
+**Accepted: yes.** The validation win is small.
+
+V2 against every comparison, development:
+
+| What | Total return | Yearly return | Maximum drawdown | Calmar | Return with interest | Drawdown with interest | Calmar with interest |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Fivefold | +45.6% | +6.5% | -8.1% | 0.80 | +68.1% | -6.1% | 1.47 |
+| same stocks, held | +195.1% | +19.8% | -34.1% | 0.58 | +195.1% | -34.1% | 0.58 |
+| same stocks, same cash share | +70.3% | +9.3% | -18.1% | 0.51 | +90.1% | -16.1% | 0.70 |
+| Nifty 50 | +119.0% | +14.0% | -38.4% | 0.36 | +119.0% | -38.4% | 0.36 |
+
+V2 against every comparison, validation:
+
+| What | Total return | Yearly return | Maximum drawdown | Calmar | Return with interest | Drawdown with interest | Calmar with interest |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Fivefold | +4.2% | +2.1% | -8.0% | 0.26 | +9.5% | -7.0% | 0.66 |
+| same stocks, held | +39.3% | +18.2% | -12.7% | 1.43 | +39.4% | -12.7% | 1.43 |
+| same stocks, same cash share | +17.7% | +8.6% | -5.9% | 1.45 | +23.1% | -5.7% | 1.94 |
+| Nifty 50 | +25.0% | +11.9% | -16.5% | 0.72 | +25.0% | -16.5% | 0.72 |
+
+## V2 proofs
+
+Leak test, 30 dates: **passed**. Trade-log checks: **passed**.
+
+Luck test: the share of 1,000 random strategies that did worse than ours. We ask for 95% on Calmar before calling it skill.
+
+| Version | Stocks | Period | Calmar | Return | Drawdown |
+| --- | --- | --- | --- | --- | --- |
+| V1 | original ten | 2016-2023 | 41.5% | 5.9% | 96.6% |
+| V2 | original ten | 2016-2023 | 88.1% | 49.5% | 95.3% |
+| V2 | original ten | 2016-2021 | 95.1% | 74.6% | 97.2% |
+| V2 | original ten | 2022-2023 | 23.5% | 22.0% | 37.4% |
+| V2 | ten new stocks | 2024-2026 | 12.9% | 13.6% | 44.3% |
+| V2 | original ten | 2024-2026, second look | 92.4% | 93.5% | 83.1% |
+
+Factor removal, 2016-2023:
+
+| Removed | Total return | Calmar | Did the factor help? |
+| --- | --- | --- | --- |
+| nothing | +49.0% | 0.56 |  |
+| trend | +42.1% | 0.54 | yes |
+| strength | +18.9% | 0.23 | yes |
+| delivery | +45.2% | 0.51 | yes |
+| fear | +47.5% | 0.54 | yes |
+| panic | +49.9% | 0.57 | no |
+
+Cost stress, 2016-2023:
+
+| Case | Total return | Maximum drawdown | Calmar |
+| --- | --- | --- | --- |
+| costs x1 | +49.0% | -9.1% | 0.56 |
+| costs x2 | +26.9% | -11.6% | 0.26 |
+| costs x3 | +6.6% | -15.1% | 0.05 |
+| signals acted on one day late | +28.3% | -9.4% | 0.34 |
+
+## Why V1 is weak, 2016-2023 only
+
+| Measure | V1 |
+| --- | --- |
+| Traded per year, compared with the account | 15.2 times |
+| Trades per year | 64 |
+| Costs | ₹241,956, or 2.7% of the account each year |
+| Profit before and after costs | ₹487,095 and ₹245,139 |
+| Average cash | 57% |
+| Average size of one position | 11.8% of the account |
+| Return of the same stocks, held | +282.3% |
+
+Reason for every exit:
+
+| Exit | Trades | Profit after costs | Average return | Win rate | Sessions held, middle one |
+| --- | --- | --- | --- | --- | --- |
+| open at end | 1 | ₹1,129 | +0.63% | 100% | 1 |
+| sell signal | 83 | -₹97,383 | -1.05% | 30% | 8 |
+| stop at 1 x ATR, after a +1.5% month | 327 | ₹898,011 | +2.20% | 54% | 7 |
+| stop at 4 x ATR | 98 | -₹556,617 | -4.63% | 15% | 18 |
+
+Profit by the vote each factor gave on the day of the buy. One trade counts once for every factor, so do not add the factors up.
+
+| Factor | Vote | Trades | Profit after costs | Average return | Win rate |
+| --- | --- | --- | --- | --- | --- |
+| trend | voted +1 | 334 | ₹40,233 | +0.02% | 39% |
+| trend | voted +0 | 175 | ₹204,906 | +0.98% | 50% |
+| strength | voted +1 | 338 | ₹172,088 | +0.44% | 44% |
+| strength | voted +0 | 157 | ₹84,424 | +0.25% | 41% |
+| strength | voted -1 | 14 | -₹11,374 | -0.58% | 36% |
+| delivery | voted +1 | 115 | ₹110,742 | +0.64% | 45% |
+| delivery | voted +0 | 388 | ₹149,642 | +0.30% | 42% |
+| delivery | voted -1 | 6 | -₹15,245 | -1.85% | 17% |
+| fear | voted +1 | 222 | ₹136,015 | +0.39% | 41% |
+| fear | voted +0 | 231 | ₹121,017 | +0.41% | 44% |
+| fear | voted -1 | 56 | -₹11,893 | -0.03% | 43% |
+| panic | voted +1 | 321 | ₹155,180 | +0.40% | 45% |
+| panic | voted +0 | 185 | ₹89,934 | +0.28% | 39% |
+| panic | voted -1 | 3 | ₹25 | +0.23% | 33% |
+
+After a month reaches +1.5%, the stop tightens to 1 x ATR, and new buys start with that tight stop too. Those 180 buys lost ₹66,689 in total. The other 329 buys made ₹311,828. This rule was not changed in V2, because it was not on the list of allowed changes.
+
+After a stop, the stock was +1.9% higher on average 20 sessions later.
+
+**Bug check: none found.** Trades that broke a rule: 0. Stops that differ from an independent rebuild: 0.
+
+How the 4 x ATR stop was chosen: these cases were written down first and run on 2016-2021 only. The highest Calmar won.
+
+| Case | Total return | Maximum drawdown | Calmar | Trades |
+| --- | --- | --- | --- | --- |
+| starting rules | +5.0% | -15.3% | 0.05 | 538 |
+| 1: stop 3 x ATR instead of 2 | +22.6% | -14.5% | 0.24 | 453 |
+| 2: stop 4 x ATR instead of 2 | +22.3% | -9.6% | 0.36 | 372 |
+| 3: wait 20 sessions after a stop-out instead of 5 | +8.3% | -14.0% | 0.10 | 345 |
+
+# Part 2: V1
 
 ## Results against both comparisons
 
