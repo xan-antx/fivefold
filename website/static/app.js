@@ -196,7 +196,7 @@ async function telegramPage() {
   main.className = "scroll";
   main.innerHTML = `<div class="page split"><div class="phone" aria-label="The message of today"><header>Fivefold bot</header><div class="bubble">${esc(text)}</div><div class="bubble me">${esc(first.name)}</div><div class="bubble">${esc(text.split("\n\n").find((part) => part.includes(first.name) && !part.startsWith("⏳")) ?? first.why)}</div></div>
     <div><h1>The same orders on your phone, every evening</h1><p class="soft" style="margin-top:8px">The bot sends this message at 7:30 PM on market days. You can also write a stock name to it, such as SBI, and it answers with the order.</p>
-    <h2 style="margin-top:28px">Switch it on</h2><ol class="steps" style="padding:0;list-style:none"><li>In Telegram, open <b>@BotFather</b>, write <code>/newbot</code> and choose a name. You get a secret token.</li><li>On this computer, open PowerShell in the Fivefold folder and write<br><code>$env:TELEGRAM_BOT_TOKEN = "your token"</code></li><li>Then write<br><code>.venv\\Scripts\\python run.py bot</code></li><li>Open your new bot in Telegram and write <code>start</code>.</li></ol>
+    <h2 style="margin-top:28px">Switch it on</h2><ol class="steps" style="padding:0;list-style:none"><li>In Telegram, open <b>@BotFather</b>, write <code>/newbot</code> and choose a name. You get a secret token.</li><li>On this computer, open PowerShell in the Fivefold folder and write<br><code>.venv\\Scripts\\python run.py bot</code></li><li>Paste the token when it asks, and press Enter.</li><li>Open your new bot in Telegram and write <code>start</code>.</li></ol>
     <p class="small soft" style="margin-top:20px">Keep the token secret. The bot works while that window is open.</p></div></div>`;
 }
 

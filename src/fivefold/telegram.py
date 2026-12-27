@@ -1,12 +1,14 @@
 """The Telegram bot: one message with the day's orders each evening, and an answer when a person writes to it.
 
-It is off until you give it a token from Telegram's @BotFather, in the environment variable TELEGRAM_BOT_TOKEN.
+It is off until you give it a token from Telegram's @BotFather. It asks for it, or reads TELEGRAM_BOT_TOKEN.
 The token is a secret. It is never written to a file or shown in a message.
 """
 import os
 import re
+import sys
 import time
 from datetime import datetime, timedelta, timezone
+from getpass import getpass
 
 import requests
 
@@ -142,11 +144,17 @@ class Bot:
 def run(refresh):
     """Runs until you stop it. `refresh` downloads the day's prices before the evening message."""
     token = os.environ.get("TELEGRAM_BOT_TOKEN")
+    if not token and sys.stdin.isatty():  # a person is at the keyboard; what they paste stays invisible
+        token = getpass("Paste your bot token and press Enter (you will not see it): ").strip()
     if not token:
         print("The bot is off, because there is no token. Nothing is sent. This is today's message:\n\n" + daily_message())
         return
     bot, refreshed = Bot(token), None
-    print("The bot is running. Open your bot in Telegram and write: start  (Ctrl+C stops it)")
+    known = bot.call("getMe")
+    if not known:
+        print("Telegram did not accept this token. Copy it again from @BotFather and start the bot once more.")
+        return
+    print(f"The bot is running. Open https://t.me/{known['username']} and write: start  (Ctrl+C stops it)")
     while True:
         now = datetime.now(INDIA)
         if now.weekday() < 5 and f"{now:%H:%M}" >= SETTINGS["send_at"] and refreshed != now.date():

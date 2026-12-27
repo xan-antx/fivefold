@@ -25,14 +25,13 @@ Open a stock to see its chart, the order, the reasons and the company numbers. T
 ### Telegram
 
 1. In Telegram, open **@BotFather**, write `/newbot`, and choose a name. You get a secret token. Never put it in a file here.
-2. In PowerShell, write `$env:TELEGRAM_BOT_TOKEN = "your token"`.
-3. In the same window, start the bot:
+2. In PowerShell, start the bot and paste the token when it asks:
 
 ```powershell
 .venv\Scripts\python run.py bot
 ```
 
-4. Open your bot in Telegram and write `start`. It sends the orders at 7:30 PM on market days, and answers `today`, `SBI`, `capital 200000` and `bought SBI 8 1092`.
+3. Open your bot in Telegram and write `start`. It sends the orders at 7:30 PM on market days, and answers `today`, `SBI`, `capital 200000` and `bought SBI 8 1092`.
 
 ## New: V4 and the X-ray
 

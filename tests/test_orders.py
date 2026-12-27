@@ -119,6 +119,16 @@ def test_without_a_token_nothing_is_sent(monkeypatch, capsys):
     assert "Nothing is sent" in capsys.readouterr().out
 
 
+def test_a_wrong_token_is_said_clearly(monkeypatch, capsys):
+    class Refused:
+        ok, status_code = False, 401
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "wrong-secret")
+    monkeypatch.setattr(telegram.Bot.__init__, "__defaults__", (lambda *a, **k: Refused(),))
+    telegram.run(lambda: None)
+    out = capsys.readouterr().out
+    assert "did not accept this token" in out and "wrong-secret" not in out
+
+
 def test_long_messages_are_split_between_orders():
     text = "\n\n".join(["x" * 1500] * 5)
     parts = telegram.split_message(text)
