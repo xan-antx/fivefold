@@ -13,6 +13,8 @@ v3-check  run the frozen V3 on every past period, and its proofs
 old-pull  download 2008-2015 for the test on older years (needs the internet)
 old-final run the frozen V3 on 2010-2015. It works only once
 v4        run V4 on all years from 2010, with its checks and proofs
+rules     the final rules on the ten stocks, with the factor test and all checks
+unseen-test  the final rules on ten other stocks. It works only once
 xray      write an X-ray file for each of the ten stocks and a dated V4 prediction (needs the internet)
 forward   write dated predictions for the next open and score the forward test (needs the internet)
 proofs    run the six proofs on 2016 to 2023
@@ -223,6 +225,58 @@ def v3():
     print(f"Pick: {decision['pick']}. Accepted: {decision['accepted']}")
 
 
+def final_hash():
+    digest = hashlib.sha256((ROOT / "config_final.yaml").read_bytes()).hexdigest()
+    if digest != (ROOT / "config_final.sha256").read_text(encoding="utf-8").strip():
+        sys.exit("The final settings are not the frozen ones.")
+    return digest
+
+
+def save_final(study, metrics, curves, result):
+    from fivefold.final import FOLDER
+    save_json(metrics, FOLDER / study / "metrics.json")
+    curves.rename_axis("date").to_csv(FOLDER / study / "curves.csv", lineterminator="\n")
+    result.fills.to_csv(FOLDER / study / "fills.csv", index=False, lineterminator="\n")
+    print(f"\n{study}  invested {metrics['average_invested']:.0%}, {metrics['fills']} fills, costs {metrics['fees'] + metrics['slippage']:,.0f}, "
+          f"win rate {metrics['win_rate']:.0%}, safety {metrics['safety_events']}, worst planned loss {metrics['worst_planned_loss']:.2%}, "
+          f"gap {metrics['worst_gap_to_rebuilt_equity_rupees']:.4f}")
+    for name, both in metrics["comparisons"].items():
+        m = both["without_interest"]
+        print(f"  {name:14} return {m['total_return']:+8.1%}  largest fall {m['max_drawdown']:6.1%}  Calmar {m['calmar']:.2f}")
+    print("  checks:", metrics["checks"])
+
+
+def rules():
+    """The final rules on the ten stocks of the app, with the factor test, the leak test and higher costs."""
+    from fivefold.final import FOLDER, test_our_ten
+    final_hash()
+    runs, proofs = test_our_ten()
+    for study, run in runs.items():
+        save_final(study, *run)
+    save_json(proofs, FOLDER / "proofs.json")
+    print("\nleak test passed:", proofs["leak_test_passed"])
+    for row in proofs["cases"]:
+        print(f"{row['period']}  {row['case']:26} {row['total_return']:+8.1%}  fall {row['max_drawdown']:6.1%}  Calmar {row['calmar']:.2f}")
+    print(proofs["random_dates"])
+
+
+def unseen_test():
+    """The final rules on ten other stocks, 2024 to 2026. It refuses to run twice."""
+    from fivefold.final import FOLDER, unseen_test as run_unseen
+    if (FOLDER / "unseen" / "metrics.json").exists():
+        sys.exit("The unseen test has already been run. It will not run again.")
+    digest, proofs = final_hash(), load_json(FOLDER / "proofs.json")
+    if not proofs or not proofs["leak_test_passed"]:
+        sys.exit("Run `rules` first. The leak test must pass.")
+    if git("status", "--porcelain", "--", "src", "run.py", "config_final.yaml", "config_final.sha256", "data/fresh"):
+        sys.exit("Commit all code, settings and data first.")
+    test()
+    metrics, curves, result, random = run_unseen()
+    metrics.update(random_dates=random, config_sha256=digest, commit=git("rev-parse", "HEAD"), run_at=datetime.now().astimezone().isoformat(timespec="seconds"))
+    save_final("unseen", metrics, curves, result)
+    print("  share of copies on random dates that we beat:", random)
+
+
 def frozen_v4_hash():
     digest = hashlib.sha256((ROOT / "config_v4_frozen.yaml").read_bytes()).hexdigest()
     if digest != (ROOT / "config_v4_frozen.sha256").read_text(encoding="utf-8").strip():
@@ -347,7 +401,7 @@ def everything():
 
 COMMANDS = {"pull": pull, "check": check, "test": test, "backtest": backtest, "proofs": proofs,
             "final": final, "v2": v2, "v2-proofs": v2_proofs, "v2-pull": v2_pull, "v2-final": v2_final,
-            "v3": v3, "v3-check": v3_check, "old-pull": old_pull, "old-final": old_final, "v4": v4, "xray": xray, "forward": forward, "report": report, "today": today, "bot": bot, "app": app, "all": everything}
+            "v3": v3, "v3-check": v3_check, "old-pull": old_pull, "old-final": old_final, "v4": v4, "rules": rules, "unseen-test": unseen_test, "xray": xray, "forward": forward, "report": report, "today": today, "bot": bot, "app": app, "all": everything}
 
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):

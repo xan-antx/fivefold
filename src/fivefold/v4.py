@@ -1,4 +1,7 @@
-"""V4: own all ten stocks, and let the factors only make each place bigger or smaller. Rules: V4_PLAN.md."""
+"""The engine: own all ten stocks, and let the factors only make each place bigger or smaller.
+
+The final rules in final.py use this engine too, with five votes and the safety limits.
+"""
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
 from functools import lru_cache
@@ -30,6 +33,8 @@ class V4Signals:
     atr: pd.DataFrame
     decide: pd.Series        # True on the last session of each week
     factors: dict            # for the explanations
+    share: pd.DataFrame = None        # final rules: the place of each stock from the five votes
+    nifty_streak: pd.Series = None    # final rules: sessions in a row that the Nifty closed above its long average
 
 
 def build_v4_signals(data, config):
@@ -64,6 +69,9 @@ class V4Result:
     fills: pd.DataFrame      # every single buy and sale
     decisions: pd.DataFrame  # one row per stock on each decision day
     holdings: dict
+    events: list = None          # days on which the overall safety limit started or ended
+    worst_planned_loss: float = 0.0  # largest loss at the stop loss right after a purchase, as a share of the account
+    safe: bool = False           # True if the account ends in safety mode
 
 
 def run_v4(data, signals, config, start, end):
@@ -75,7 +83,10 @@ def run_v4(data, signals, config, start, end):
     first, last = days.searchsorted(pd.Timestamp(start)), days.searchsorted(pd.Timestamp(end), side="right") - 1
     cash = equity = float(rules["start_capital"])
     held, orders = {stock: Holding() for stock in stocks}, {}
-    fills, history, decisions = [], [], []
+    fills, history, decisions, events = [], [], [], []
+    shares_wanted = None if signals.share is None else signals.share.to_numpy()
+    safety, safe, waited, peak, planned = config.get("safety"), False, 0, equity, 0.0
+    streak = None if signals.nifty_streak is None else signals.nifty_streak.to_numpy()
 
     def sell(s, shares, i, market_price, reason):
         nonlocal cash
@@ -86,8 +97,12 @@ def run_v4(data, signals, config, start, end):
         fills.append((days[i], stocks[s], "sell", shares, price, fees, shares * (market_price - price), reason))
 
     def buy(s, wanted, i, reason):
-        nonlocal cash
+        nonlocal cash, planned
         price = buy_price(opens[i, s], costs)
+        level = held[stocks[s]].level if held[stocks[s]].shares else price - rules["level_atr"] * atr[i - 1, s]
+        if safety:  # a fall to the stop loss may never cost more than the limit; below the stop loss we never buy
+            most = safety["loss_per_trade"] * equity / (price - level) if price > level else 0
+            wanted = min(wanted, most - held[stocks[s]].shares)
         affordable = (cash - fixed_fee(costs)) / (price * (1 + buy_fee_rate(costs)))
         shares = int(max(0, min(wanted, affordable)))
         if shares:
@@ -95,8 +110,9 @@ def run_v4(data, signals, config, start, end):
             cash -= shares * price + fees
             holding = held[stocks[s]]
             if holding.shares == 0:
-                holding.level = price - rules["level_atr"] * atr[i - 1, s]
+                holding.level = level
             holding.shares += shares
+            planned = max(planned, holding.shares * (price - level) / equity)
             fills.append((days[i], stocks[s], "buy", shares, price, fees, shares * (price - opens[i, s]), reason))
 
     for i in range(first - 1, last + 1):
@@ -108,7 +124,10 @@ def run_v4(data, signals, config, start, end):
                 extra = held[stock].shares - int(target)
                 if extra > 0:
                     sell(stocks.index(stock), extra, i, opens[i, stocks.index(stock)], orders[stock][1])
-            for stock in sorted(size, key=lambda k: (-delivery[i - 1, stocks.index(k)], -dip[i - 1, stocks.index(k)], k)):
+            def first_to_buy(stock):
+                s = stocks.index(stock)
+                return (-delivery[i - 1, s], -dip[i - 1, s], stock) if shares_wanted is None else (-shares_wanted[i - 1, s], stock)
+            for stock in sorted(size, key=first_to_buy):
                 if size[stock] > held[stock].shares:
                     buy(stocks.index(stock), size[stock] - held[stock].shares, i, orders[stock][1])
             orders = {}
@@ -132,31 +151,47 @@ def run_v4(data, signals, config, start, end):
                     holding.highest = max(holding.highest, closes[i, s])
                     holding.level = max(holding.level, holding.highest - rules["level_atr"] * atr[i, s])
 
-        # 4. Decide after the last close of the week, and once before the very first day.
-        if decide[i] or i == first - 1:
+            # The overall limit: too far below the highest value, so every holding is cut to half and nothing is bought.
+            limit_hit = False
+            if safety and safe:
+                waited += 1
+                if waited >= safety["resume_sessions"] and streak[i] >= safety["resume_sessions"]:
+                    safe, peak = False, equity
+                    events.append((days[i], "normal trading again"))
+            elif safety:
+                peak = max(peak, equity)
+                if equity <= peak * (1 - safety["overall_fall"]):
+                    safe, waited, limit_hit = True, 0, True
+                    events.append((days[i], "safety limit hit"))
+
+        # 4. Decide after the last close of the week, once before the very first day, and when the safety limit is hit.
+        if decide[i] or i == first - 1 or limit_hit:
             for s, stock in enumerate(stocks):
                 holding = held[stock]
                 recovered = holding.broken and closes[i, s] > holding.level
                 if recovered:
                     holding.broken, holding.highest = False, closes[i, s]
                     holding.level = closes[i, s] - rules["level_atr"] * atr[i, s]
-                target = place(dip[i, s], delivery[i, s], fear_high[i], holding.broken, rules)
+                if shares_wanted is None:
+                    target = place(dip[i, s], delivery[i, s], fear_high[i], holding.broken, rules)
+                else:
+                    target = shares_wanted[i, s] * (rules["broken_share"] if holding.broken or safe else 1)
                 now = holding.shares * closes[i, s] / equity
                 if holding.shares:
                     aim = min(target, now + rules["largest_add_per_week"])
                 else:
                     aim = target  # the first purchase is made in one go
-                trade = abs(target - now) >= rules["smallest_change"] - 1e-9
+                trade = abs(target - now) >= rules["smallest_change"] - 1e-9 and not (safe and target > now)
                 action = "KEEP" if not trade else "ADD" if target > now else "REDUCE"
                 if trade:
-                    why = "first purchase" if not holding.shares else "recovered" if recovered else "place changed"
+                    why = "safety limit" if safe else "first purchase" if not holding.shares else "recovered" if recovered else "place changed"
                     orders[stock] = (aim, why)
                 decisions.append((days[i], stock, action, now, target, holding.level if holding.shares else np.nan, holding.broken))
     return V4Result(
         equity=pd.DataFrame(history, columns=["date", "equity", "cash"]).set_index("date"),
         fills=pd.DataFrame(fills, columns=["date", "stock", "side", "shares", "price", "fees", "slippage", "reason"]),
         decisions=pd.DataFrame(decisions, columns=["date", "stock", "action", "now", "target", "level", "broken"]),
-        holdings=held)
+        holdings=held, events=events, worst_planned_loss=float(planned), safe=safe)
 
 
 def equity_from_fills(result, data, start_capital):
