@@ -1,0 +1,64 @@
+# The final settings, see FINAL_RULES.md. Do not edit.
+
+# Used once, in the unseen test. Never part of the app.
+unseen_stocks: [AXISBANK, KOTAKBANK, MARUTI, SUNPHARMA, TITAN, ASIANPAINT, NTPC, ULTRACEMCO, BAJFINANCE, TATASTEEL]
+
+universe: [RELIANCE, HDFCBANK, ICICIBANK, SBIN, INFY, TCS, ITC, HINDUNILVR, LT, BHARTIARTL]
+
+data:
+  start: "2015-01-01"
+  end: "2026-12-24"
+  views_start: "2015-07-01"
+  indexes: {nifty: "^NSEI", vix: "^INDIAVIX", sp500: "^GSPC"}
+  wikipedia_pages: [Stock_market_crash, Recession, Financial_crisis, Bear_market, NIFTY_50, BSE_SENSEX]
+
+periods:
+  development: ["2016-01-01", "2021-12-31"]
+  validation: ["2022-01-01", "2023-12-31"]
+  unseen: ["2024-01-01", "2026-12-24"]
+  proofs: ["2016-01-01", "2023-12-31"]
+
+factors:
+  trend: {slow_ema: 200, fast_ema: 50, volume_days: 10, rsi_days: 14, rsi_max: 70, steady: true}
+  strength: {lookback: 126, margin: 0.05}
+  delivery: {short_days: 5, long_days: 60, min_ratio: 1.10}
+  fear: {lookback: 252, calm_below: 0.30, fear_above: 0.80}   # India VIX, called Volatility in the app
+
+votes: [trend, dip, strength, delivery, volatility]
+
+places:                     # all in shares of the capital
+  start_capital: 1000000
+  normal: 0.09              # every stock is owned by default
+  one_vote: 0.01            # each of the five votes is worth the same
+  broken_share: 0.5         # part that stays after the stop loss, or when the safety limit is hit
+  level_atr: 4.0            # the stop loss is this many ATRs below the highest close
+  atr_days: 14
+  smallest_change: 0.01     # smaller gaps are not traded
+  largest_add_per_week: 0.02
+
+safety:
+  loss_per_trade: 0.01      # largest planned loss of one stock
+  overall_fall: 0.12        # largest fall of the account before everything is cut to half
+  resume_ema: 200           # start again after the Nifty has closed above this average...
+  resume_sessions: 20       # ...for this many sessions in a row
+  month_target: 0.015       # shown, never forced
+
+risk:                       # only used to report the old targets
+  start_capital: 1000000
+  month_target: 0.015
+  month_loss_limit: -0.04
+  year_target: 0.18
+
+costs:
+  stt: 0.001            # securities transaction tax, buy and sell
+  stamp_duty: 0.00015   # buy only
+  exchange_fee: 0.00003 # each side
+  brokerage: 20         # rupees per order
+  gst: 0.18             # on brokerage and exchange fee
+  slippage: 0.0005      # each side
+  multiplier: 1         # used by the cost stress proof
+
+proofs:
+  seed: 2026
+  leak_dates: 30
+  random_strategies: 1000
