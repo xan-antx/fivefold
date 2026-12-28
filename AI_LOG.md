@@ -1,5 +1,7 @@
 # AI log
 
+Project by Anant Agarwal.
+
 An AI assistant (Claude, in Claude Code) wrote the code, tests and documents from the student's plan and exact rules. The student decided the idea, the rules, the V2 changes, the acceptance rule and the new stocks. Only things that really happened are listed.
 
 ## Version 1
@@ -38,7 +40,7 @@ An AI assistant (Claude, in Claude Code) wrote the code, tests and documents fro
 | Website data | One missing Nifty value broke two pages, and the first test did not notice. | Fixed, and the test now reads the data as strictly as a browser. |
 | Website checks | A second AI chat tested the site. It found a missing icon file, charts without a description for screen readers, and wide tables that the keyboard could not scroll on a phone. | Fixed, with tests. The risk label was also printed under the price line, and is now on top. |
 | Two websites | Two AI chats built a website at the same time. | The formal one was kept. The Factor Lab and a dark theme were added to it. |
-| Dashboard | A new V1 against V2 screen was drafted. | Dropped at the student's request. The dashboard is being rebuilt separately. |
+| Dashboard | A new V1 against V2 screen was drafted. | Dropped at the student's request. The website in `website/` replaced the dashboard. |
 | Final rules | The AI had built three factors and no overall limit, but the brief asks for five factors and a limit. It noticed this only when it compared the project with the brief. | Five equal votes, a 12% limit and an unseen test, all written down before the first run. |
 | Overall limit | The test showed that the 12% limit did not make the largest fall smaller: 17.3% with it, 15.0% without it in 2010-2015. | Reported in Developer mode and in the backtest report. Not changed. |
 | Unseen test | The AI's four checks were only half met: +8.7% against +26.1% for holding. | Reported. Run once, no rule changed. |

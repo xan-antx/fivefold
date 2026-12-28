@@ -1,4 +1,6 @@
-# Design and AI log
+# Fivefold: design and AI log
+
+By Anant Agarwal
 
 ## Design
 

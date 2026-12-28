@@ -13,7 +13,7 @@ OUT = Path(__file__).resolve().parents[1] / "demo" / "fivefold_demo.mp4"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 MUST_SHOW = ["5 shares", "1,940", "1,870", "2,079", "349", "698", "7 Jan"]  # the voice says these, so the page must show them
 
-# (what happens on the page, what the voice says)
+# (what happens on the page, what the voice says). "lack" is spelled this way so that the voice says "lakh" correctly.
 SCENES = [
     ("await point('h1')", "Most people buy shares on a tip. They do not know how many to buy, when to get out, or how much they can lose. Fivefold gives one clear order for ten large Indian stocks, every day. The aim is steady profits, not crazy ones."),
     ("await click('[data-open=BHARTIARTL]'); await wait(900); await point('main svg')", "Let us open Bharti Airtel. Here is the chart, with two average lines. And here is the order: buy 5 shares, at about 1940 rupees."),

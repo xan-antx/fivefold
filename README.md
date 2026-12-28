@@ -1,5 +1,7 @@
 # Fivefold
 
+By Anant Agarwal, for the Dumroo Hackathon 2026, Problem 1.
+
 **Steady profits and smaller falls, not crazy profits. That is the aim.**
 
 Fivefold gives one simple order a day for each of ten large Indian stocks: buy, sell, hold or wait. It says how many shares, when to get out, and how much you could lose or make. You can read the orders on a website, or get them on Telegram every evening.
@@ -147,7 +149,7 @@ Older versions (V1 to V4) are kept with their settings and results, so every ste
 | `docs/` | The first plan, progress, demo script, and the reports of older versions. See [docs/README.md](docs/README.md) |
 | `demo/` | The demo video |
 | `forward/` | Dated predictions, written before the market opens and never changed |
-| `tools/` | The three stop settings we tried, the V1 diagnosis, and the real examples used in the guides |
+| `tools/` | The three stop settings we tried, the V1 diagnosis, the real examples used in the guides, and the program that makes the demo video |
 
 ## Limits
 
