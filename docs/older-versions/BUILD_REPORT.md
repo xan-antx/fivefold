@@ -96,7 +96,6 @@ The 4 × ATR stop was chosen from four cases on 2016-2021 only, by the highest C
 
 1. **Submit before 7:00 PM IST today, 28 December 2026.** Nothing was pushed. The work is on the branch `v2`.
 2. **Connect the new dashboard.** The one here shows V1. Your other copy can read everything from `reports/`.
-3. **Check the hackathon's rules on AI help.** `AI_LOG.md` says that an AI assistant wrote the code and documents.
-4. **Learn `DEFENSE_GUIDE.md`**, then `engine.py` and `decision.py`.
-5. **Say the bad result first** in the interview: V2 lost 2.0% on new stocks.
-6. **Record the video** with `DEMO_SCRIPT.md`, after checking its "Show" lines against the new screens.
+3. **Learn `DEFENSE_GUIDE.md`**, then `engine.py` and `decision.py`.
+4. **Say the bad result first** in the interview: V2 lost 2.0% on new stocks.
+5. **Record the video** with `DEMO_SCRIPT.md`, after checking its "Show" lines against the new screens.

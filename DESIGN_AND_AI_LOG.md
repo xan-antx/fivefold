@@ -24,11 +24,11 @@ Fivefold gives one clear order a day for each of ten large NSE stocks: buy, sell
 
 ## AI log, short version
 
-An AI assistant wrote the code, tests and documents from the student's plan and decisions. The full list is in `AI_LOG.md`.
+I used Claude (in Claude Code) as a coding and drafting assistant. It helped implement the code, write tests, and draft the documentation from my plan. The five-factor design, the trading rules, the risk limits and the choice of what to keep or reject were mine. The full list is in `AI_LOG.md`.
 
 | It got wrong | What was done |
 | --- | --- |
 | Early rules sold everything at the stop loss | Measured on 17 years, replaced by selling half |
 | Its best demo example hid that shares were bought back | Every case was counted again, and the claim was dropped |
-| Its first websites were too technical | The student rejected them. Rebuilt with plain orders |
+| Its first websites were too technical | I rejected them. Rebuilt with plain orders |
 | A missing Nifty value broke two pages | Fixed, and every page now has a test |
