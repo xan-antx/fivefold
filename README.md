@@ -20,7 +20,7 @@ opens the website at http://localhost:8700. It fetches newer prices in the backg
 
 prints today's orders.
 
-Open a stock to see its chart, the order, the reasons and the company numbers. The **Developer mode** button on that page shows the five agents behind the order, the unseen test and the backtest. **My stocks** shows your safety limit and your target for the month.
+Open a stock to see its chart, the order, the reasons and the company numbers. The **Developer mode** button on that page shows the five agents behind the order, the unseen test, the backtest, and the **Factor Lab**: switch a rule off and see what would have happened from 2016 to 2023. **My stocks** shows your safety limit and your target for the month.
 
 ### Telegram
 

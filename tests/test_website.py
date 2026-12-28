@@ -95,16 +95,48 @@ def test_past_results_always_come_with_holding():
 
 
 @pytest.mark.parametrize("address", ["/api/stock?symbol=XX", "/api/stock", "/api/today?money=abc", "/api/today?money=5", "/api/today?hold=SBIN:-3:100",
-                                     "/api/today?hold=TESLA:3:100", "/api/today?hold=SBIN", "/api/today?money=nan"])
+                                     "/api/today?hold=TESLA:3:100", "/api/lab?off=magic", "/api/lab?start=50", "/api/lab?distance=nan", "/api/lab?distance=far", "/api/today?hold=SBIN", "/api/today?money=nan"])
 def test_bad_requests_get_a_clear_answer(address):
     status, body = ask(address)
     assert status == 400 and body["error"].endswith(".")
 
 
+# Factor Lab ------------------------------------------------------------------------------------------
+def saved_cases():
+    rows = json.loads((ROOT / "results" / "final" / "proofs.json").read_text(encoding="utf-8"))["cases"]
+    return {row["case"]: row for row in rows if row["period"] == "2016-2023"}
+
+
+def test_the_lab_starts_with_the_real_rules():
+    page = ask("/api/lab")[1]
+    saved = json.loads((ROOT / "results" / "final" / "2016-2023" / "metrics.json").read_text(encoding="utf-8"))
+    ours, held = (saved["comparisons"][name]["without_interest"] for name in ("strategy", "buy_and_hold"))
+    assert not page["changed"] and page["real"] == page["tried"]
+    assert (page["real"]["return"], page["real"]["fall"], page["real"]["orders"]) == pytest.approx((ours["total_return"], ours["max_drawdown"], saved["fills"]))
+    assert (page["keeping"]["return"], page["keeping"]["fall"]) == pytest.approx((held["total_return"], held["max_drawdown"]))
+    assert page["value"]["real"][-1] == round(ours["final_equity"])
+
+
+@pytest.mark.parametrize("switch, case", [("trend", "without trend"), ("dip", "without dip"), ("strength", "without strength"), ("delivery", "without delivery"),
+                                          ("volatility", "without volatility"), ("stop", "no stop loss"), ("overall", "no overall safety limit")])
+def test_every_switch_gives_the_result_of_the_saved_factor_test(switch, case):
+    page = ask(f"/api/lab?off={switch}")[1]
+    assert page["changed"] and (page["tried"]["return"], page["tried"]["fall"]) == pytest.approx((saved_cases()[case]["total_return"], saved_cases()[case]["max_drawdown"]))
+
+
+def test_the_lab_never_uses_a_price_after_2023_and_changes_no_order():
+    from fivefold.lab import STUDY, prepared
+    before = ask("/api/today?money=500000")[1]["orders"]
+    page = ask("/api/lab?off=trend,stop&start=7.5&distance=3")[1]
+    assert prepared(STUDY)[1].days[-1].year == 2023 and page["dates"][-1] < "2024" and len(page["dates"]) == len(page["value"]["tried"])
+    assert ask("/api/lab")[1]["real"] == ask("/api/lab")[1]["tried"] and ask("/api/today?money=500000")[1]["orders"] == before
+
+
 def test_only_the_site_files_can_be_opened():
     for address in ("/../run.py", "/../server.py", "/%2e%2e/server.py", "/secret.txt"):
         assert server.answer(address)[0] == 404
-    assert server.answer("/")[0] == 200
+    assert server.answer("/")[0] == 200 and server.answer("/favicon.svg")[:2] == (200, "image/svg+xml")
+    assert b'rel="icon"' in server.answer("/")[2]  # without it, every visit asks for a file that does not exist
 
 
 def test_plain_words_and_no_false_promises():

@@ -16,12 +16,13 @@ from fivefold import indicators as ind
 from fivefold.config import load_config
 from fivefold.data import load_dataset
 from fivefold.details import agents, reasons, stock_record, whole_test
+from fivefold.lab import controls, experiment
 from fivefold.orders import NAMES, SETTINGS, XRAY, daily_message, data_folder, todays_orders
 from fivefold.pipeline import load_json
 from fivefold.final import FROZEN
 
 STATIC = Path(__file__).parent / "static"
-TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
+TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml"}
 CANDLES = 250
 
 
@@ -107,7 +108,15 @@ def past(_):
     return {key: test[key] for key in ("periods", "final", "largest_fall", "unseen")}
 
 
-ROUTES = {"/api/today": today, "/api/stock": stock, "/api/developer": developer, "/api/past": past, "/api/message": lambda query: {"text": daily_message(*person(query))}}
+def lab(query):
+    """Factor Lab: the rules with one or more of them switched off, on 2016 to 2023 only."""
+    try:
+        return {**controls(), **experiment(query)}
+    except ValueError as error:
+        raise BadRequest(str(error) if "must be" in str(error) or "rule" in str(error) else "Please check the numbers.") from error
+
+
+ROUTES = {"/api/lab": lab, "/api/today": today, "/api/stock": stock, "/api/developer": developer, "/api/past": past, "/api/message": lambda query: {"text": daily_message(*person(query))}}
 
 
 def answer(address):

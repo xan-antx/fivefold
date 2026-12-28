@@ -153,14 +153,15 @@ async function stockPage(code) {
 }
 
 // Developer mode: the five agents, the sum they make, and the backtest --------------------------------
-function growthChart(box, d) {
-  const names = { buy_and_hold: ["Keeping the ten stocks", "var(--ink)"], nifty: ["Nifty 50", "var(--nifty)"], strategy: ["Fivefold", "var(--own)"] }, W = box.clientWidth, H = 280, right = 74, foot = 24, n = d.dates.length;
+const ALL_LINES = { buy_and_hold: ["Keeping the ten stocks", "var(--ink)"], nifty: ["Nifty 50", "var(--nifty)"], strategy: ["Fivefold", "var(--own)"] };
+function growthChart(box, d, names = ALL_LINES, main = "strategy", grid = 2500000, about = "Value of 10 lakh since 2010") {
+  const W = box.clientWidth, H = 280, right = 74, foot = 24, n = d.dates.length;
   const high = Math.max(...Object.keys(names).flatMap((k) => d.value[k])), X = (i) => (i / (n - 1)) * (W - right), Y = (v) => 8 + (1 - v / high) * (H - foot - 8);
   let out = "", last = -99;
-  for (let v = 0; v <= high; v += 2500000) out += `<line x1="0" x2="${W - right}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${W - right + 8}" y="${Y(v) + 4}">₹${v / 100000} lakh</text>`;
+  for (let v = 0; v <= high; v += grid) out += `<line x1="0" x2="${W - right}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${W - right + 8}" y="${Y(v) + 4}">₹${v / 100000} lakh</text>`;
   d.dates.forEach((x, i) => { const year = x.slice(0, 4); if (i && d.dates[i - 1].slice(0, 4) !== year && X(i) - last > 56) { out += `<text x="${X(i)}" y="${H - 6}">${year}</text>`; last = X(i); } });
-  for (const [k, [, color]] of Object.entries(names)) out += `<path d="${d.value[k].map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join("")}" fill="none" stroke="${color}" stroke-width="${k === "strategy" ? 2.5 : 1.5}"/>`;
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Value of 10 lakh since 2010">${out}</svg><p class="legend">${Object.values(names).reverse().map(([name, color]) => `<span><i style="background:${color}"></i>${name}</span>`).join("")}</p>`;
+  for (const [k, [, color]] of Object.entries(names)) out += `<path d="${d.value[k].map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join("")}" fill="none" stroke="${color}" stroke-width="${k === main ? 2.5 : 1.5}"/>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${about}">${out}</svg><p class="legend">${Object.values(names).reverse().map(([name, color]) => `<span><i style="background:${color}"></i>${name}</span>`).join("")}</p>`;
 }
 
 function developerPanel(o, d) {
@@ -181,10 +182,54 @@ function developerPanel(o, d) {
       <div><h3>Targets and limits</h3><div class="scroller"><table><thead><tr><th>Years</th><th>Months at +1.5%</th><th>Overall limit hit</th><th>Largest planned loss</th></tr></thead><tbody>${w.periods.map((p) => `<tr><td>${p.period}</td><td>${p.target_months} of ${p.months}</td><td>${p.safety === 1 ? "once" : `${p.safety} times`}</td><td>${(p.planned_loss * 100).toFixed(1)}%</td></tr>`).join("")}</tbody></table></div></div></div>
     <div class="pair"><div><h3>Did each agent help? Points of return</h3><div class="scroller"><table><thead><tr><th>Agent</th>${w.periods.map((p) => `<th>${p.period}</th>`).join("")}</tr></thead><tbody>${effects(w.added)}</tbody></table></div><p class="small soft">Measured by switching one agent off. Plus means it helped.</p></div>
       <div><h3>Did the safety rules help? Points</h3><div class="scroller"><table><thead><tr><th>Rule</th>${w.periods.map((p) => `<th>${p.period}</th>`).join("")}</tr></thead><tbody>${effects(w.limits_cost)}</tbody></table></div><p class="small soft">Plus means more return, or a smaller fall. The overall limit did not make the falls smaller. It sold after the fall and missed a part of the recovery.</p></div></div>
-    <div class="pair"><div><h3>Only ${esc(o.name)}</h3><div class="scroller"><table><thead><tr><th>Years</th><th>Buys</th><th>Sales</th><th>Profit, Fivefold</th><th>Keeping ₹1 lakh of it</th></tr></thead><tbody>${d.stock.periods.map((p) => `<tr><td>${p.period}</td><td>${p.buys}</td><td>${p.sales}</td><td class="${tone(p.profit)}">${rs(p.profit)}</td><td class="${tone(p.keeping)}">${rs(p.keeping)}</td></tr>`).join("")}</tbody></table></div></div>
+    <div id="factor-lab"></div>
+    <h2>This stock in the backtest</h2><div class="pair"><div><h3>Only ${esc(o.name)}</h3><div class="scroller"><table><thead><tr><th>Years</th><th>Buys</th><th>Sales</th><th>Profit, Fivefold</th><th>Keeping ₹1 lakh of it</th></tr></thead><tbody>${d.stock.periods.map((p) => `<tr><td>${p.period}</td><td>${p.buys}</td><td>${p.sales}</td><td class="${tone(p.profit)}">${rs(p.profit)}</td><td class="${tone(p.keeping)}">${rs(p.keeping)}</td></tr>`).join("")}</tbody></table></div></div>
       <div><h3>Last trades in ${esc(o.name)}</h3><div class="scroller"><table><thead><tr><th>Date</th><th>Trade</th><th>Shares</th><th>Price</th></tr></thead><tbody>${d.stock.trades.slice(-6).reverse().map((t) => `<tr><td>${when(t.date)}</td><td class="${t.side === "buy" ? "up" : "down"}">${t.side === "buy" ? "Buy" : t.stopped ? "Sell half, stop loss" : "Sell some"}</td><td>${t.shares}</td><td>${rs(t.price, 2)}</td></tr>`).join("")}</tbody></table></div><p class="small soft">For a test account of ₹10 lakh. The arrows on the chart are these trades.</p></div></div>
     <p class="small soft">Checked: hiding all later prices on ${w.future_check.dates} random days changed ${w.future_check.passed ? "no earlier order" : "some orders"}. The rules were finished after studying your ten stocks since 2010, so that backtest is not proof. The unseen test used other stocks, but an older version had already run on them, and the years are the same.</p></section>`;
   growthChart($("growth"), w);
+  factorLab($("factor-lab"));
+}
+
+// Factor Lab: try the rules on 2016 to 2023. The choices stay while you move between stocks, and are never saved.
+let tried = { off: [], values: {} };
+async function factorLab(box) {
+  const asked = () => `lab?off=${tried.off.join(",")}${Object.entries(tried.values).map(([k, v]) => `&${k}=${v}`).join("")}`;
+  let d, turn = 0, wait;
+  try { d = await get(asked()); } catch (problem) { box.innerHTML = `<p class="problem">${esc(problem.message)}</p>`; return; }
+  if (!box.isConnected) return;
+  box.innerHTML = `<h2>Factor Lab: try the rules yourself</h2><p class="soft">Switch an agent or a safety rule off, or move a slider. All ten stocks are then tested again from 2016 to 2023. <b>This is only an experiment.</b> It never changes your orders. The best-looking setting here only fits the past.</p>
+    <div class="trial"><form><fieldset><legend>Use these rules</legend>${d.switches.map((x) => `<label class="check"><input type="checkbox" value="${x.id}" ${tried.off.includes(x.id) ? "" : "checked"}>${esc(x.name)}</label>`).join("")}</fieldset>
+      ${d.sliders.map((x) => `<label class="slide"><span>${esc(x.name)}</span><b data-shows="${x.id}"></b><input type="range" name="${x.id}" min="${x.low}" max="${x.high}" step="${x.step}" value="${tried.values[x.id] ?? x.real}"><small class="soft">Real rule: ${x.real}${x.unit}</small></label>`).join("")}
+      <button type="button" class="link" data-real>Back to the real rules</button></form><div class="result" aria-live="polite"></div></div><div class="line"></div>`;
+  const form = box.querySelector("form"), result = box.querySelector(".result");
+  const label = () => d.sliders.forEach((x) => { form.querySelector(`[data-shows="${x.id}"]`).textContent = `${form.elements[x.id].value}${x.unit}`; form.elements.distance.disabled = tried.off.includes("stop"); });
+  function draw(r) {
+    const row = (name, a, b, show, better) => `<tr><td>${name}</td><td>${show(a)}</td><td><b class="${r.changed && show(a) !== show(b) && better ? (better(a, b) ? "up" : "down") : ""}">${show(b)}</b></td></tr>`, whole = (n) => `${Math.round(n * 100)}%`;
+    result.innerHTML = `<p class="big">${r.changed ? `Return ${pct(r.tried.return, 1)} instead of ${pct(r.real.return, 1)}. Largest fall ${pct(-r.tried.fall, 1)} instead of ${pct(-r.real.fall, 1)}.` : `The real rules made ${pct(r.real.return, 1)}`}</p>
+      <div class="scroller"><table><thead><tr><th>2016 to 2023</th><th>Real rules</th><th>Your test</th></tr></thead><tbody>${row("Return", r.real.return, r.tried.return, (n) => pct(n, 1), (a, b) => b > a)}${row("Largest fall", r.real.fall, r.tried.fall, (n) => pct(-n, 1), (a, b) => b < a)}${row("Orders", r.real.orders, r.tried.orders, (n) => n.toLocaleString("en-IN"))}${row("Money invested, average", r.real.invested, r.tried.invested, whole)}</tbody></table></div>
+      <p class="small soft">All costs are included. Just keeping the ten stocks made ${pct(r.keeping.return, 1)}, with a largest fall of ${pct(-r.keeping.fall, 1)}.</p>`;
+    const lines = { real: ["Real rules", "var(--own)"], ...(r.changed ? { tried: ["Your test", "var(--ink)"] } : {}) }, lakh = (n) => `₹${(n / 100000).toFixed(1)} lakh`;
+    growthChart(box.querySelector(".line"), r, lines, "real", 1000000, `Value of 10 lakh from 2016 to 2023. Real rules: ${lakh(r.value.real.at(-1))}.${r.changed ? ` Your test: ${lakh(r.value.tried.at(-1))}.` : ""}`);
+  }
+  async function run() {
+    const mine = ++turn;
+    result.classList.add("busy");
+    try { const r = await get(asked()); if (mine === turn && box.isConnected) draw(r); }
+    catch (problem) { if (mine === turn && box.isConnected) result.innerHTML = `<p class="problem">${esc(problem.message)}</p>`; }
+    if (mine === turn) result.classList.remove("busy");
+  }
+  form.addEventListener("submit", (e) => e.preventDefault());
+  form.addEventListener("input", () => {
+    tried = { off: [...form.querySelectorAll("[type=checkbox]:not(:checked)")].map((x) => x.value), values: Object.fromEntries(d.sliders.map((x) => [x.id, form.elements[x.id].value])) };
+    label(); clearTimeout(wait); wait = setTimeout(run, 250);
+  });
+  form.querySelector("[data-real]").onclick = () => {
+    tried = { off: [], values: {} };
+    form.querySelectorAll("[type=checkbox]").forEach((x) => { x.checked = true; });
+    d.sliders.forEach((x) => { form.elements[x.id].value = x.real; });
+    label(); run();
+  };
+  label(); draw(d);
 }
 addEventListener("resize", () => shown?.());
 

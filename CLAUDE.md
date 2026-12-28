@@ -10,7 +10,7 @@ Read `BUILD_PROMPT.md` (exact rules), `FIVEFOLD_PLAN.md` (idea) and `PROGRESS.md
 - `python run.py old-final` has run once. Never delete `results/v3/old/` to run it again.
 - **The app uses the final rules:** `FINAL_RULES.md`, `config_final.yaml` (frozen) and `final.py`. V4 (`v4.py`, `config_v4_frozen.yaml`) holds the shared engine. `xray.py` writes `reports/xray/`.
 - `python run.py unseen-test` has run once. Never delete `results/final/unseen/` to run it again, and never change a rule because of it.
-- The only website is `website/`, a simple trading screen for normal people. Plain words only: buy, sell, hold, wait, shares, stop loss, target. No factors, weights or version names. The five agents and the backtest are only shown in Developer mode (`details.py`). They are fixed rules, never call them AI.
+- The only website is `website/`, a simple trading screen for normal people. Plain words only: buy, sell, hold, wait, shares, stop loss, target. No factors, weights or version names. The five agents and the backtest are only shown in Developer mode (`details.py`), and so is the Factor Lab (`lab.py`, 2016-2023 only). They are fixed rules, never call them AI.
 - `orders.py` makes every order. The website and `telegram.py` both use it, so they never disagree. Never send a real Telegram message from a test.
 - Files in `forward/` are dated predictions. Never edit or delete them.
 - `reports/` is written by `python run.py report`. Do not edit it by hand.

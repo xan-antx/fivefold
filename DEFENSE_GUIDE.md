@@ -207,6 +207,7 @@ All are in `src/fivefold/`.
 | `final.py` | **The rules of the app**, the factor test and the unseen test. | `votes_of`, `build_signals`, `unseen_test` |
 | `v4.py`, `xray.py` | The engine of the final rules, and the data of each stock page. | `run_v4`, `track_record` |
 | `orders.py`, `details.py` | One person's orders and safety limits. The reasons, the agents and the backtest in Developer mode. | `one_order`, `safety_limits`, `agents` |
+| `lab.py` | The Factor Lab in Developer mode. It runs the rules again with some switched off, on 2016 to 2023 only. It saves nothing and changes no order. | `replay`, `experiment` |
 | `website/server.py` | The website. It uses only Python's own web server. | `today`, `answer` |
 | `live.py`, `telegram.py` | Fresh prices and dated predictions. The Telegram bot. | `refresh_and_predict`, `reply_to` |
 

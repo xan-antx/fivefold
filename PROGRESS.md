@@ -12,7 +12,7 @@ FINAL RULES COMPLETE (28 December 2026, branch `v4`). The app uses these
 | Ten stocks of the app | +34.2%, +137.2%, +8.7% in the three periods. Less than holding each time |
 | Unseen test, ten other stocks | Run once at 02:55 IST. **+8.7%, holding +26.1%. 2 of 4 checks met.** Nothing was changed |
 | Factor test | Only Volatility helped in all three periods. The overall limit did not make falls smaller |
-| Website, bot, Developer mode | Use the final rules. My stocks shows the safety limit and the target of the month |
+| Website, bot, Developer mode | Use the final rules. My stocks shows the safety limit and the target of the month. Developer mode has a Factor Lab, on 2016 to 2023 only |
 | Forward test | `forward/final/`, first prediction written before the open of 28 December 2026 |
 
 | V4 step | State |
