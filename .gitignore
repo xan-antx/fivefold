@@ -5,3 +5,11 @@ data/cache/
 data/live/
 *.log
 .claude/
+
+# files made while building the demo video
+tools/demo_video/*.onnx
+tools/demo_video/*.bin
+tools/demo_video/*.wav
+tools/demo_video/*.mp4
+tools/demo_video/shots/
+tools/demo_video/art/

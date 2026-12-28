@@ -1,19 +1,21 @@
-# Demo script, 2 minutes
+# Demo script, 2 minutes 36 seconds
 
-**Before recording:** run `.venv\Scripts\python run.py app` and open http://localhost:8700 in a window about 1440 pixels wide. Set Total capital to 1,00,000, remove all shares from My stocks, and switch Developer mode off. If the prices were updated, read the numbers from the screen.
+This is the text of `demo/fivefold_demo.mp4`. The voice is made by a computer. The numbers use prices of 24 December 2026 and a capital of ₹1,00,000. The program is in `tools/demo_video/`.
 
-| Time | Click | Say |
+| Time | On the screen | The voice says |
 | --- | --- | --- |
-| 0:00 | Today | "Most people buy shares on a tip. They do not know how many to buy, when to get out, or how much they can lose. Fivefold gives a clear order for ten large Indian stocks, every day." |
-| 0:12 | Bharti Airtel | "Take Bharti Airtel. Buy 5 shares at about 1,940 rupees." |
-| 0:18 | Point at the order box | "Stop loss 1,870. Target 2,079. Hold till about 7 January. With one lakh: if it falls to the stop loss, I lose 349 rupees. I then sell 3 of 5 shares. The other 2 can still lose more. At the target, I make 698." |
-| 0:42 | Scroll to "Why this is good to buy" | "Why? The long-term trend is up, and the price has come down a little. It also tells me what to watch out for." |
-| 0:50 | **Developer mode** | "Every stock starts with 9 percent. Then five agents vote: Trend, Dip, Strength, Delivery and Volatility. Here Trend and Dip vote yes, one percent each. Together: 11 percent of one lakh, so 5 shares. Each agent is a fixed rule." |
-| 1:10 | Scroll to the unseen test | "We froze the rules. Then we ran them once on ten other stocks. They made 8.7 percent, with a largest fall of 13.7. Keeping those stocks made 26.1, with a fall of 16.9. So here it earned less and fell less." |
-| 1:28 | Scroll to "Did each agent help?" | "We also switched off each agent, one by one. Only Volatility helped every time, a little." |
-| 1:35 | Scroll up. **I bought this**, Save, then My stocks | "I bought it. My stocks shows my safety limit: if I lose 12 percent of my capital, it tells me to stop buying. And this is my goal for the month." |
-| Later | Telegram, recorded by hand, before the last line | "And every evening the same orders come on Telegram. I write SBI, and it answers." |
-| 1:46 | How it works, the table of tests | "Our aim is steady profits and smaller falls, not crazy profits. The falls were smaller in 3 of 4 tests. That is Fivefold. Thank you." |
+| 0:00 | Opening: forwarded tips, three questions, then Fivefold | "Many people buy shares on a tip. But a tip never tells you when to get out. Fivefold does. Every day, it gives you one clear plan for ten big Indian stocks." |
+| 0:10 | **Today**: the counts, then the list | "This is today's page. Four stocks to buy, and six to wait for. No long reports. Just one word for each stock: buy, sell, hold, or wait." |
+| 0:19 | **Bharti Airtel**: the order, the loss, the profit | "Let's open Bharti Airtel. With one lakh rupees, the order is: buy five shares. If the price falls to the stop loss, you lose ₹349. You then sell three of the five shares. The other two can still lose more. If it reaches the target, you make ₹698." |
+| 0:37 | The chart, then Why this decision? | "The chart shows the same plan. Green is the way up. Red is the way down. And it tells you why: what looks good, and what to watch out for." |
+| 0:46 | **I bought this**, then **My stocks**: the safety limit | "Bought it? Just tell Fivefold, and it keeps watch. If you lose 12% of your money, it tells you to stop buying." |
+| 0:53 | **Telegram**: the phone | "And every evening, the same orders can come to your phone." |
+| 0:57 | **Developer mode, Five agents** | "So, how does it decide? Let's open Developer mode, and look inside. Five simple rules look at each stock. We call them agents. Is the long trend up? Is the price a little lower than usual? Is it stronger than the market? Are buyers really keeping the shares? And is the market nervous? Every stock starts with 9% of your money. Each vote adds or takes away 1%. Here, two agents say yes. So it is 11%. That is five shares." |
+| 1:27 | The Delivery agent | "The Delivery agent is our own idea. It uses stock exchange data to see if buyers keep their shares, or sell them the same day. These are fixed rules, not AI. So you can check every step." |
+| 1:38 | **Factor Lab**: switch the stop loss off | "In the Factor Lab, you can switch a rule off, and test all ten stocks again. Without the stop loss, the profit is higher. But the largest fall is deeper too." |
+| 1:48 | **Backtest**: the chart and four numbers | "We tested the rules on almost 17 years of real prices, with all costs. ₹10 lakh became ₹34.6 lakh. Just keeping the shares made more: ₹96.5 lakh. But their largest fall was 34%. Ours was 20%." |
+| 2:05 | **Unseen test**: return, largest fall, the four checks | "Then came the real exam. We locked the rules, and ran them once, on ten stocks they had never seen. They made 8.7%. Keeping those stocks made 26.1%, but with a bigger fall. We passed two of our four checks. And we changed nothing afterwards." |
+| 2:21 | Closing | "So Fivefold is not about crazy profits. Our aim is steady profits and smaller falls. In three of our four tests, the falls were smaller. Fivefold. One clear plan, every day. Thank you." |
 
 ## If a judge asks
 

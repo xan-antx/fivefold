@@ -18,7 +18,7 @@ This is a student project for practice, not investment advice. No one can promis
 | --- | --- |
 | Working code with setup | [Setup](#setup) below, then [Use it](#use-it) |
 | Backtest report | [BACKTEST_REPORT.md](BACKTEST_REPORT.md) |
-| Short demo | [demo/fivefold_demo.mp4](demo/fivefold_demo.mp4), about 2 minutes |
+| Short demo | [demo/fivefold_demo.mp4](demo/fivefold_demo.mp4), 2 minutes 36 seconds |
 | One page: design, limits, what was left out, AI log | [DESIGN_AND_AI_LOG.md](DESIGN_AND_AI_LOG.md), full list in [AI_LOG.md](AI_LOG.md) |
 | The whole project in simple words | [PROJECT_REPORT.pdf](PROJECT_REPORT.pdf) |
 | The rules, written before the final test | [FINAL_RULES.md](FINAL_RULES.md) |
