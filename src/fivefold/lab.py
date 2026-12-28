@@ -4,12 +4,14 @@ It changes no order, saves nothing, and never loads a price after 2023.
 """
 import copy
 from functools import lru_cache
+from threading import Lock
 
 from .final import FROZEN, VOTES, build_signals, prepared
 from .config import load_config
 from .v4 import compare, run_v4
 
 STUDY = "2016-2023"
+ONE_AT_A_TIME = Lock()  # visitors who ask for the same test at once then share one calculation
 # Switching a safety rule off means a limit that can never be reached, exactly as in the saved factor test.
 SAFETY = {"stop": {"places": {"level_atr": 1000.0}, "safety": {"loss_per_trade": 9.0}}, "overall": {"safety": {"overall_fall": 9.0}}}
 SWITCHES = [(name, f"{name.title()} agent") for name in VOTES] + [("stop", "Stop loss"), ("overall", "Overall limit")]
@@ -61,7 +63,8 @@ def replay(off, start_share, distance):
 def experiment(query):
     """The changed rules next to the real ones."""
     settings, real = read(query), ((), *(slider["real"] for slider in controls()["sliders"]))
-    (now, keeping, now_line), (new, _, new_line) = replay(*real), replay(*settings)
+    with ONE_AT_A_TIME:
+        (now, keeping, now_line), (new, _, new_line) = replay(*real), replay(*settings)
     weeks = now_line[::-1].iloc[::5][::-1].index  # one point for every five market days, counted back from the last
     return {"changed": settings != real, "real": now, "tried": new, "keeping": keeping, "dates": [str(day.date()) for day in weeks],
             "value": {"real": now_line.loc[weeks].round(0).tolist(), "tried": new_line.loc[weeks].round(0).tolist()}}
