@@ -163,3 +163,14 @@ def test_text_is_easy_to_read_in_light_and_dark(theme):
                        ("soft", "up-bg"), ("soft", "wait-bg"), ("hold", "hold-bg"), ("bg", "up"), ("bg", "down"), ("bg", "ink"), ("ink", "bubble"), ("ink", "bubble-me")]:
         light, dark = sorted((brightness(colors[text]), brightness(colors[back])), reverse=True)
         assert (light + 0.05) / (dark + 0.05) >= 4.5, (text, back)
+
+
+def test_the_pages_do_not_understate_the_loss():
+    """Only about half is sold at the stop loss, so the shown loss may not sound like the most a person can lose."""
+    script = (ROOT / "website" / "static" / "app.js").read_text(encoding="utf-8")
+    assert "You could lose" not in script and "Lost if all" not in script
+    assert "Loss if it falls to the stop loss" in script and "Loss if all fall to the stop loss" in script and "can still lose more" in script
+    for order in ask("/api/today?money=100000")[1]["orders"]:
+        if "could_lose" in order:
+            kept = order["shares_after"] - order["sell_at_stop"]
+            assert f"sell {order['sell_at_stop']} of {order['shares_after']} shares. The other {kept} can" in order["after_stop"] or not kept

@@ -38,11 +38,11 @@ function headline(o) {
 function ticket(o) {
   const [big, small] = headline(o), rows = [];
   if (o.held) rows.push(["You own", many(o.held), o.bought_at ? `Bought at ${rs(o.bought_at, 2)}` : ""], ["Your profit or loss", `<span class="${tone(o.profit)}">${rs(o.profit)}</span>`, pct(o.profit_share)]);
-  if (o.stop && o.shares_after) rows.push(["Stop loss", `<span class="down">${rs(o.stop, 2)}</span>`, `If it falls to this price, sell ${o.sell_at_stop} of your ${many(o.shares_after)}.`], ["Target", `<span class="up">${rs(o.target, 2)}</span>`, "A good price to take your profit."]);
+  if (o.stop && o.shares_after) rows.push(["Stop loss", `<span class="down">${rs(o.stop, 2)}</span>`, ""], ["Target", `<span class="up">${rs(o.target, 2)}</span>`, "A good price to take your profit."]);
   if (o.hold_till && o.shares_after) rows.push(["Hold till", `about ${when(o.hold_till)}`, `Or until the stop loss or target is reached. In the past this took ${o.hold_weeks[0]} to ${o.hold_weeks[1]} weeks.`]);
   if (o.buy_above) rows.push(["Buy only above", rs(o.buy_above, 2), "Wait until a week ends above this price."]);
   return `<div class="act ${o.action}"><span class="for">${esc(o.name)}</span>${big}<small>${small}</small></div><p>${esc(o.why)}</p>
-    ${o.could_lose !== undefined ? `<div class="outcomes"><div class="lose">You could lose<b>${rs(o.could_lose)}</b></div><div class="make">You could make<b>${rs(o.could_make)}</b></div></div>` : ""}
+    ${o.could_lose !== undefined ? `<div class="outcomes"><div class="lose">Loss if it falls to the stop loss<b>${rs(o.could_lose)}</b></div><div class="make">Profit if it reaches the target<b>${rs(o.could_make)}</b></div></div><p>${esc(o.after_stop)}</p>` : ""}
     <dl class="rows">${rows.map(([name, value, note]) => `<div><dt>${name}</dt><dd>${value}</dd>${note ? `<p>${note}</p>` : ""}</div>`).join("")}</dl>
     ${o.past?.tries ? `<p class="small soft">With the same distances, the target came before the stop loss in ${Math.round(o.past.target_first * 100)} of 100 past tries.</p>` : ""}
     ${o.action === "BUY" ? `<button class="main-button buy" data-do="bought">I bought this</button>` : ""}${o.action === "SELL" ? `<button class="main-button sell" data-do="sold">I sold this</button>` : ""}
@@ -63,7 +63,7 @@ function drawChart(box, s, o, trades = []) {
     if (![...lines.map((l) => l[1]), o.price].some((p) => Math.abs(Y(p) - Y(v)) < 16)) labels += `<text x="${W - axis + 8}" y="${Y(v) + 4}">${v.toLocaleString("en-IN")}</text>`;
   }
   if (o.stop) {
-    const x = inside + 4, w = room - 8;  // green is what you could make, red is what you could lose
+    const x = inside + 4, w = room - 8;  // green is the way to the target, red is the way to the stop loss
     svg += `<rect x="${x}" width="${w}" y="${Y(o.target)}" height="${Y(o.price) - Y(o.target)}" fill="var(--up)" opacity=".16"/><rect x="${x}" width="${w}" y="${Y(o.price)}" height="${Y(o.stop) - Y(o.price)}" fill="var(--down)" opacity=".16"/>`;
   }
   let month = "", lastLabel = -80;
@@ -107,12 +107,12 @@ function spark(values, up) {
 function todayPage() {
   const count = (a) => day.orders.filter((o) => o.action === a).length, say = [["BUY", "to buy"], ["SELL", "to sell"], ["HOLD", "to hold"], ["WAIT", "to wait for"]].filter(([a]) => count(a)).map(([a, t]) => `${count(a)} ${t}`);
   main.className = "scroll";
-  main.innerHTML = `<div class="page wide">${day.limits.stop_buying ? `<p class="problem alarm"><b>Stop buying.</b> ${esc(day.limits.stop_buying)}</p>` : ""}<h1>Today: ${say.join(", ")}</h1><p class="soft">Orders for the next market day. Open a stock to see why.</p>
-    <div class="scroller"><table class="orders"><thead><tr><th>Stock</th><th>Order</th><th>Price</th><th>Last 30 days</th><th>Stop loss</th><th>Target</th><th>Hold till</th><th>You could lose</th><th>You could make</th></tr></thead><tbody>
+  main.innerHTML = `<div class="page wide">${day.limits.stop_buying ? `<p class="problem alarm"><b>Stop buying.</b> ${esc(day.limits.stop_buying)}</p>` : ""}<h1>Today: ${say.join(", ")}</h1><p class="soft">Orders for the next market day. Open a stock to see why. At the stop loss you sell about half. The shares you keep can still lose more.</p>
+    <div class="scroller"><table class="orders"><thead><tr><th>Stock</th><th>Order</th><th>Price</th><th>Last 30 days</th><th>Stop loss</th><th>Target</th><th>Hold till</th><th>Loss if it falls to the stop loss</th><th>Profit at the target</th></tr></thead><tbody>
     ${day.orders.map((o) => `<tr data-open="${o.stock}"><td><a href="#/stock/${o.stock}"><b>${esc(o.name)}</b></a></td>
       <td data-label="Order"><span class="tag ${o.action}">${o.action}</span><small>${o.shares ? many(o.shares) : o.held ? `you own ${o.held}` : "&nbsp;"}</small></td>
       <td data-label="Price">${rs(o.price, 2)}<small class="${tone(o.day_change)}">${pct(o.day_change)}</small></td><td class="hide">${spark(o.line, o.line.at(-1) >= o.line[0])}</td>
-      ${o.stop && o.shares_after ? `<td data-label="Stop loss" class="down">${rs(o.stop, 2)}</td><td data-label="Target" class="up">${rs(o.target, 2)}</td><td data-label="Hold till">${when(o.hold_till)}</td><td data-label="You could lose">${rs(o.could_lose)}</td><td data-label="You could make">${rs(o.could_make)}</td>`
+      ${o.stop && o.shares_after ? `<td data-label="Stop loss" class="down">${rs(o.stop, 2)}</td><td data-label="Target" class="up">${rs(o.target, 2)}</td><td data-label="Hold till">${when(o.hold_till)}</td><td data-label="Loss if it falls to the stop loss">${rs(o.could_lose)}<small>then sell ${o.sell_at_stop} of ${o.shares_after}</small></td><td data-label="Profit at the target">${rs(o.could_make)}</td>`
       : `<td colspan="5" class="note">${o.buy_above ? `Buy only if a week ends above ${rs(o.buy_above, 2)}` : esc(o.why)}</td>`}</tr>`).join("")}</tbody></table></div></div>`;
 }
 
@@ -167,7 +167,7 @@ function growthChart(box, d, names = ALL_LINES, main = "strategy", grid = 250000
 function developerPanel(o, d) {
   const a = d.agents, w = d.all, u = w.unseen, lakh = (n) => `₹${(n / 100000).toFixed(1)} lakh`, sign = (n) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}%`, votes = a.steps.filter((x) => x.add);
   const added = `${a.start}%${votes.map((x) => ` ${x.add > 0 ? "+" : "−"} ${Math.abs(x.add)}%`).join("")}`, sum = votes.length || a.halved ? `${a.halved && votes.length ? `(${added})` : added}${a.halved ? ` × ${a.half}` : ""} = ` : "";
-  const result = a.action === "WAIT" ? `You own none. ${esc(a.why)} So the order is: wait.` : a.held ? `You own ${a.held}. So the order is: ${a.action.toLowerCase()}${a.order_shares ? ` ${many(a.order_shares)}` : ""}.` : `You own none. So the order is: buy ${many(a.order_shares)}.${a.order_shares < a.shares ? " That is fewer, because one trade may not risk more than 1% of your capital." : ""}`;
+  const result = a.action === "WAIT" ? `You own none. ${esc(a.why)} So the order is: wait.` : a.held ? `You own ${a.held}. So the order is: ${a.action.toLowerCase()}${a.order_shares ? ` ${many(a.order_shares)}` : ""}.` : `You own none. So the order is: buy ${many(a.order_shares)}.${a.order_shares < a.shares ? " That is fewer, because one trade may not lose more than 1% of your capital at the stop loss." : ""}`;
   const row = (name, x) => `<tr><td>${name}</td><td>${pct(x.total_return, 1)}</td><td>${pct(-x.max_drawdown, 1)}</td></tr>`, effects = (rows) => rows.map((x) => `<tr><td>${x.agent}</td>${w.periods.map((p) => `<td class="${tone(x[p.period])}">${pct(x[p.period], 1).replace("%", "")}</td>`).join("")}</tr>`).join("");
   $("developer").innerHTML = `<section class="lab"><h2>How this order was made: 5 agents, one vote each</h2><p class="soft">Every stock starts with ${a.start}% of the capital. Each vote adds or takes away 1%. The agents are fixed rules, not AI, so the same prices always give the same order. Decided on ${when(a.decided_on)}.</p>
     <ol class="agents">${a.steps.map((x) => `<li class="${x.add ? "on" : ""}"><h3>${x.name}</h3><p class="soft small">${esc(x.looks_at)}</p><p>${esc(x.sees)}</p><p class="says"><b>${sign(x.add)}</b> ${esc(x.says)}</p></li>`).join("")}</ol>
@@ -242,9 +242,10 @@ function limitsBox() {
 
 function minePage() {
   const own = day.orders.filter((o) => o.held), sum = (f) => own.reduce((t, o) => t + f(o), 0), paid = sum((o) => o.held * o.bought_at), now = sum((o) => o.held * o.price), risk = sum((o) => (o.stop ? o.held * (o.price - o.stop) : 0));
+  const open = sum((o) => (o.stop ? o.held : 0)), stay = sum((o) => (o.stop ? Math.floor(o.held / 2) : 0));  // at a stop loss about half is sold
   main.className = "scroll";
   main.innerHTML = `<div class="page"><div class="top"><h1>My stocks</h1><button class="main-button" style="width:auto" data-do="add">Add shares I own</button></div>
-    ${own.length || Object.keys(me.booked).length ? limitsBox() : ""}${own.length ? `<dl class="sums five"><div><dt><label for="capital">Total capital</label></dt><dd class="edit">₹<input id="capital" inputmode="numeric" autocomplete="off" value="${me.money.toLocaleString("en-IN")}"></dd></div><div><dt>Value now</dt><dd>${rs(now)}</dd></div><div><dt>Profit or loss</dt><dd class="${tone(now - paid)}">${rs(now - paid)} <span class="small">${pct(now / paid - 1)}</span></dd></div><div><dt>Lost if all stop losses hit</dt><dd class="down">${rs(-risk)}</dd></div><div><dt>Not invested</dt><dd>${rs(Math.max(0, me.money - paid))}</dd></div></dl>
+    ${own.length || Object.keys(me.booked).length ? limitsBox() : ""}${own.length ? `<dl class="sums five"><div><dt><label for="capital">Total capital</label></dt><dd class="edit">₹<input id="capital" inputmode="numeric" autocomplete="off" value="${me.money.toLocaleString("en-IN")}"></dd></div><div><dt>Value now</dt><dd>${rs(now)}</dd></div><div><dt>Profit or loss</dt><dd class="${tone(now - paid)}">${rs(now - paid)} <span class="small">${pct(now / paid - 1)}</span></dd></div><div><dt>Loss if all fall to the stop loss</dt><dd class="down">${rs(-risk)}</dd></div><div><dt>Not invested</dt><dd>${rs(Math.max(0, me.money - paid))}</dd></div></dl>${stay ? `<p class="soft small after">If all fall to the stop loss, you then sell ${open - stay} of ${many(open)}. The other ${stay} can still lose more.</p>` : ""}
     <div class="scroller"><table class="own"><thead><tr><th>Stock</th><th>Shares</th><th>You paid</th><th>Price now</th><th>Profit or loss</th><th>Stop loss</th><th>Target</th><th>Hold till</th><th>Today</th></tr></thead><tbody>${own.map((o) => `<tr><td><a href="#/stock/${o.stock}"><b>${esc(o.name)}</b></a></td><td data-label="Shares">${o.held}</td><td data-label="You paid">${rs(o.bought_at, 2)}</td><td data-label="Price now">${rs(o.price, 2)}</td><td data-label="Profit or loss" class="${tone(o.profit)}">${rs(o.profit)}<small>${pct(o.profit_share)}</small></td><td data-label="Stop loss">${o.stop ? rs(o.stop, 2) : "Already hit"}</td><td data-label="Target">${o.target ? rs(o.target, 2) : "–"}</td><td data-label="Hold till">${o.hold_till ? when(o.hold_till) : "–"}</td><td data-label="Today"><span class="tag ${o.action}">${o.action}</span>${o.shares ? `<small>${many(o.shares)}</small>` : ""}</td></tr>`).join("")}</tbody></table></div>`
     : `<div class="empty" style="margin-top:20px"><h2>You have not added any shares yet</h2><p class="soft">Buy something from Today and press “I bought this”, or add shares you already own.</p><a class="main-button" style="text-decoration:none" href="#/">See today's orders</a></div>`}</div>`;
 }
@@ -259,15 +260,17 @@ async function telegramPage() {
 }
 
 async function howPage() {
-  const d = await get("past"), lakh = (n) => `₹${(n / 100000).toFixed(1)} lakh`, u = d.unseen;
+  const d = await get("past"), lakh = (n) => `₹${(n / 100000).toFixed(1)} lakh`, u = d.unseen, tests = [...d.periods, u];
+  const smaller = tests.filter((p) => p.strategy.max_drawdown < p.buy_and_hold.max_drawdown).length;
   main.className = "scroll";
   main.innerHTML = `<div class="page text"><h1>How it works</h1>
     <h2>How an order is made</h2><p>Fivefold follows ten large Indian stocks. Each one starts with 9% of your capital. Five agents then vote: Trend, Dip, Strength, Delivery and Volatility. Each vote adds or takes away 1%. Open a stock and press Developer mode to see every vote.</p>
     <h2>How you get out</h2><p>The stop loss is about four normal days of movement below the highest price since buying. It only moves up. If the price touches it, you sell half. You buy again when a week ends above it.</p>
     <p>The target is twice as far away as the stop loss. It is a suggestion for taking profit. The results below do not sell at the target.</p>
-    <h2>Your safety limits</h2><p>One trade never plans to lose more than 1% of your capital. If your total loss reaches 12% of your capital, stop buying. Each holding is then cut to half of its normal size. Shares you sold still count. The goal for a month is +1.5%.</p>
+    <h2>Your safety limits</h2><p>If a stock falls to its stop loss, one trade loses at most about 1% of your capital. The half you keep can still lose more. If your total loss reaches 12% of your capital, stop buying. Each holding is then cut to half of its normal size. Shares you sold still count. The goal for a month is +1.5%.</p>
     <h2>What it did in the past</h2><div class="scroller"><table><thead><tr><th>Test</th><th>Fivefold</th><th>Largest fall</th><th>Just keeping the stocks</th><th>Largest fall</th></tr></thead><tbody>${[...d.periods.map((p) => [`Your ten stocks, ${p.period}`, p]), ["Unseen: ten other stocks, 2024-2026", u]].map(([name, p]) => `<tr><td>${name}</td><td>${pct(p.strategy.total_return, 0)}</td><td>${pct(-p.strategy.max_drawdown, 0)}</td><td>${pct(p.buy_and_hold.total_return, 0)}</td><td>${pct(-p.buy_and_hold.max_drawdown, 0)}</td></tr>`).join("")}</tbody></table></div>
     <p>₹10 lakh in 2010 became ${lakh(d.final.strategy)} with these rules, and ${lakh(d.final.buy_and_hold)} by just keeping the same ten stocks. The rules earned less. The largest fall was ${Math.round(-d.largest_fall.strategy * 100)}%, against ${Math.round(-d.largest_fall.buy_and_hold * 100)}%. All costs are included.</p>
+    <p>The aim is steady profits and smaller falls. <b>The largest fall was smaller in ${smaller} of ${tests.length} tests.</b></p>
     <h2>Please know</h2><p>We finished the rules after looking at your ten stocks since 2010, and we chose these stocks today. So the future can be worse. No one can promise a profit. A price can also open below your stop loss, and then you lose more than shown.</p>
     <p>Prices are from the last market close, not live. Check the price with your broker before you order. Your capital and shares are saved only in this browser.</p></div>`;
 }

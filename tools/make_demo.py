@@ -3,28 +3,30 @@
 Start the site first (python run.py app). Then: python tools/make_demo.py
 Needs Chrome, ffmpeg and Windows. It uses an empty Chrome profile and works offline.
 """
-import asyncio, base64, json, subprocess, tempfile, time, urllib.request, wave
+import asyncio, base64, json, subprocess, sys, tempfile, time, urllib.request, wave
 from pathlib import Path
 
 import websockets
 
-SITE, PORT = "http://localhost:8700", 9333
+SITE, PORT = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8700", 9333
 OUT = Path(__file__).resolve().parents[1] / "demo" / "fivefold_demo.mp4"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
-MUST_SHOW = ["5 shares", "1,940", "1,870", "2,079", "349", "698", "7 Jan"]  # the voice says these, so the page must show them
 
-# (what happens on the page, what the voice says). "lack" is spelled this way so that the voice says "lakh" correctly.
+# (what happens on the page, what the voice says, texts that must be on the screen at that moment because the voice says them)
+# "lack" is spelled this way so that the voice says "lakh" correctly.
 SCENES = [
-    ("await point('h1')", "Most people buy shares on a tip. They do not know how many to buy, when to get out, or how much they can lose. Fivefold gives one clear order for ten large Indian stocks, every day. The aim is steady profits, not crazy ones."),
-    ("await click('[data-open=BHARTIARTL]'); await wait(900); await point('main svg')", "Let us open Bharti Airtel. Here is the chart, with two average lines. And here is the order: buy 5 shares, at about 1940 rupees."),
-    ("await point('[data-do=bought]', -170)", "Stop loss, 1870. Target, 2080. Hold till about the 7th of January. With one lack rupees, I could lose 349 rupees, or make 698. I know that before I buy."),
-    ("await see(heading('Why'))", "Why? The long term trend is up, and the price has come down a little. Sales and profit are growing. And it also tells me what to watch out for."),
-    ("await see(document.querySelector('[data-dev]')); await click('[data-dev]'); await wait(1800); await see(heading('How this order'))", "Now let us look inside. Every stock starts with 9 percent. Then five agents vote. Trend, Dip, Strength, Delivery, and Volatility. Here, Trend and Dip vote yes, one percent each. Together, 11 percent of one lack, so 5 shares. Each agent is a fixed rule, so you can check every step."),
-    ("await see(heading('Unseen test'))", "We froze the rules. Then we ran them once, on ten other stocks. They made 8.7 percent, with a largest fall of 13.7. Keeping those stocks made 26, with a fall of 16.9. So it earned less and fell less, and we show it."),
-    ("await see(heading('Did each agent'))", "We also switched off each agent, one by one. Only Volatility helped every time, a little."),
-    ("await see(document.querySelector('[data-dev]')); await click('[data-do=bought]'); await wait(900); await click('dialog .main-button'); await wait(900); await click('a[href=\"#/mine\"]')", "I bought it. My stocks shows my safety limit. If I lose 12 percent of my capital, it tells me to stop buying. And this is my goal for the month."),
+    ("await point('h1')", "Most people buy shares on a tip. They do not know how many to buy, when to get out, or how much they can lose. Fivefold gives a clear order for ten large Indian stocks, every day.", []),
+    ("await click('[data-open=BHARTIARTL]'); await wait(900); await point('.act')", "Take Bharti Airtel. Buy 5 shares, at about 1940 rupees.", ["Buy 5 shares", "₹1,940.00"]),
+    ("await point('.lose')", "Stop loss, 1870. Target, 2079. Hold till about the 7th of January. With one lack rupees: if it falls to the stop loss, I lose 349 rupees. I then sell 3 of 5 shares. The other 2 can still lose more. At the target, I make 698.",
+     ["₹1,870", "₹2,079", "about 7 Jan", "1,00,000", "₹349", "You then sell 3 of 5 shares. The other 2 can still lose more.", "₹698"]),
+    ("await see(heading('Why'))", "Why? The long term trend is up, and the price has come down a little. It also tells me what to watch out for.", ["Long-term trend is up", "come down a little", "Watch out for"]),
+    ("await see(document.querySelector('[data-dev]')); await click('[data-dev]'); await wait(1800); await see(heading('How this order'))", "Every stock starts with 9 percent. Then five agents vote. Trend, Dip, Strength, Delivery, and Volatility. Here, Trend and Dip vote yes, one percent each. Together, 11 percent of one lack, so 5 shares. Each agent is a fixed rule.",
+     ["5 agents", "9%", "+1%", "11%", "₹1,00,000", "5 shares"]),
+    ("await see(heading('Unseen test'))", "We froze the rules. Then we ran them once, on ten other stocks. They made 8.7 percent, with a largest fall of 13.7. Keeping those stocks made 26.1, with a fall of 16.9. So here, it earned less and fell less.", ["+8.7%", "13.7%", "+26.1%", "16.9%"]),
+    ("await see(heading('Did each agent'))", "We also switched off each agent, one by one. Only Volatility helped every time, a little.", ["Volatility agent", "+1.4", "+1.6", "+0.2"]),
+    ("await see(document.querySelector('[data-dev]')); await click('[data-do=bought]'); await wait(900); await click('dialog .main-button'); await wait(900); await click('a[href=\"#/mine\"]'); await wait(500)", "I bought it. My stocks shows my safety limit. If I lose 12 percent of my capital, it tells me to stop buying. And this is my goal for the month.", ["12% of your capital", "Target for this month"]),
     # The Telegram part is recorded by hand and goes in here, before the last line.
-    ("await wait(100)", "We aim for steady profits and smaller falls, not crazy profits. That is Fivefold. Thank you."),
+    ("await click('a[href=\"#/how\"]'); await wait(700); await see(heading('What it did'))", "Our aim is steady profits and smaller falls, not crazy profits. The falls were smaller in 3 of 4 tests. That is Fivefold. Thank you.", ["smaller in 3 of 4 tests"]),
 ]
 HELPERS = """
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -35,6 +37,8 @@ document.body.append(dot); dot.showPopover();
 const point = async (target, up = 0) => { const e = typeof target === 'string' ? document.querySelector(target) : target; dot.hidePopover(); dot.showPopover();
   const b = e.getBoundingClientRect(); await wait(30); dot.style.left = b.left + Math.min(b.width / 2, 420) - 13 + 'px'; dot.style.top = b.top + b.height / 2 + up - 13 + 'px'; await wait(750); return e; };
 const click = async (target) => { const e = await point(target); dot.style.transform = 'scale(.6)'; await wait(160); dot.style.transform = ''; e.click(); };
+const onScreen = () => [...document.querySelectorAll('header *, main *')].filter((e) => { const b = e.getBoundingClientRect(); return b.height && b.top >= 0 && b.bottom <= innerHeight - 40; })
+  .map((e) => e.value ?? (e.querySelector('p, div, table, section, li') ? '' : e.textContent)).join(' | ');
 const see = async (e) => { e.scrollIntoView({ behavior: 'smooth', block: e.dataset.dev === undefined ? 'start' : 'center' }); await wait(900); };
 """
 
@@ -42,7 +46,7 @@ const see = async (e) => { e.scrollIntoView({ behavior: 'smooth', block: e.datas
 def speak(folder):
     """One wav file for each line, with a voice that is part of Windows."""
     lines = folder / "lines.json"
-    lines.write_text(json.dumps([text for _, text in SCENES]), encoding="utf-8")
+    lines.write_text(json.dumps([text for _, text, _ in SCENES]), encoding="utf-8")
     subprocess.run(["powershell", "-NoProfile", "-Command", f"""
         Add-Type -AssemblyName System.Speech; $v = New-Object System.Speech.Synthesis.SpeechSynthesizer
         $v.SelectVoice('Microsoft Zira Desktop'); $v.Rate = 1; $n = 0
@@ -99,14 +103,14 @@ async def film(folder, lengths):
                 await asyncio.sleep(max(0, 1 / 20 - (time.monotonic() - at)))
 
         shooting = asyncio.create_task(camera())
-        for n, (action, _) in enumerate(SCENES):
+        for n, (action, _, must_show) in enumerate(SCENES):
             starts.append(time.monotonic() + 0.3)
             await run(action)
-            if n == 1:
-                text = await run("return document.querySelector('main').innerText")
-                missing = [word for word in MUST_SHOW if word not in text]
-                if missing:
-                    raise SystemExit(f"The prices have changed. The page does not show {missing}. Update SCENES and MUST_SHOW.")
+            seen = await run("return onScreen()")
+            missing = [words for words in must_show if words not in seen]
+            if missing:
+                raise SystemExit(f"Line {n + 1}: the screen does not show {missing}. Update SCENES.")
+            print(f"Line {n + 1}: all {len(must_show)} spoken facts are on the screen")
             await asyncio.sleep(max(0, starts[-1] + lengths[n] + 0.35 - time.monotonic()))
         await asyncio.sleep(0.8)
         filming = False

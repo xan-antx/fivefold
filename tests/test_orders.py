@@ -20,6 +20,15 @@ def test_a_buy_order_by_hand():
     order = one_order(GOOD, 100_000, 0, None, None)
     assert (order["action"], order["shares"], order["stop"], order["target"]) == ("BUY", 90, 90.0, 120.0)
     assert (order["could_lose"], order["could_make"], order["sell_at_stop"]) == (900, 1800, 45)
+    assert order["after_stop"] == "You then sell 45 of 90 shares. The other 45 can still lose more."
+
+
+def test_the_message_says_that_only_a_part_is_sold_at_the_stop_loss():
+    assert orders.after_stop(5) == "You then sell 3 of 5 shares. The other 2 can still lose more."
+    assert orders.after_stop(1) == "You then sell your only share."
+    text = orders.order_text(one_order(GOOD, 100_000, 0, None, None))
+    assert "Loss if it falls to the stop loss: ₹900. You then sell 45 of 90 shares. The other 45 can still lose more." in text
+    assert "You could lose" not in text
 
 
 @pytest.mark.parametrize("row, held, action, shares", [

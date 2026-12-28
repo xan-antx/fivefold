@@ -1,6 +1,6 @@
 # AI log
 
-Project by Anant Agarwal.
+Project by Anant Agrawal.
 
 An AI assistant (Claude, in Claude Code) wrote the code, tests and documents from the student's plan and exact rules. The student decided the idea, the rules, the V2 changes, the acceptance rule and the new stocks. Only things that really happened are listed.
 
@@ -44,5 +44,6 @@ An AI assistant (Claude, in Claude Code) wrote the code, tests and documents fro
 | Final rules | The AI had built three factors and no overall limit, but the brief asks for five factors and a limit. It noticed this only when it compared the project with the brief. | Five equal votes, a 12% limit and an unseen test, all written down before the first run. |
 | Overall limit | The test showed that the 12% limit did not make the largest fall smaller: 17.3% with it, 15.0% without it in 2010-2015. | Reported in Developer mode and in the backtest report. Not changed. |
 | Unseen test | The AI's four checks were only half met: +8.7% against +26.1% for holding. | Reported. Run once, no rule changed. |
+| Loss shown to the user | The AI wrote "You could lose ₹349". But only about half is sold at the stop loss, so the real loss can be larger. The student asked for a correction. | It now says "Loss if it falls to the stop loss", and how many shares are kept and can still lose more. |
 | Month target | A holding without a purchase date was counted from the start of the month, so a new holding showed a loss it never had. | The website asks for the date. Without a date, the profit counts from the price paid. |
 | Safety limit in My stocks | The first version counted only shares still owned. After selling at a loss, the loss disappeared and the app would have said buy again. Found by trying it in the browser. | Sold shares now count, on the website and in the bot, with tests. |

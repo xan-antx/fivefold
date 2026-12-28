@@ -6,7 +6,7 @@ For a 15-minute live interview. Read it aloud once. Every number comes from a fi
 
 ## 0. The product in 30 seconds
 
-> "Fivefold tells you every day what to do with ten large Indian stocks: buy, sell, hold or wait. It says how many shares for your money, the stop loss, the target, and how much you could lose or make. You see it on a website, and it comes to you on Telegram every evening. We aim for steady profits and smaller falls, not crazy profits."
+> "Fivefold tells you every day what to do with ten large Indian stocks: buy, sell, hold or wait. It says how many shares for your money, the stop loss, the target, how much you lose if it falls to the stop loss, and how much you make at the target. You see it on a website, and it comes to you on Telegram every evening. Our aim is steady profits and smaller falls, not crazy profits. The falls were smaller in 3 of 4 tests."
 
 | Word | Meaning |
 | --- | --- |
@@ -39,7 +39,8 @@ Every stock starts with 9% of the capital. Five factors vote. In the app they ar
 
 | Question | Short answer |
 | --- | --- |
-| Does it beat holding? | No. It earned less in every test. In the unseen test it fell less |
+| Does it beat holding? | No. It earned less in every test. The largest fall was smaller in 3 of 4 tests, the unseen test included |
+| Is ₹349 the most I can lose on Bharti Airtel? | No. It is the loss if the price falls to the stop loss. You then sell 3 of 5 shares. The other 2 can still lose more |
 | Did the unseen test pass? | 2 of 4 checks. Smaller fall: yes. No planned loss above 1%: yes. At least 60% of the return of holding: no. Better than the same stocks with the same share of cash: no |
 | Was it really unseen? | These rules had never run on these stocks. An older version had, so I knew that holding them made about 26%. I wrote that down before the test |
 | Why keep factors that did not help? | The rules were frozen before I saw this. Changing them now would be fitting to the past |

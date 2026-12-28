@@ -46,6 +46,14 @@ def past_tries(made_at):
                           SETTINGS["target_times_risk"])
 
 
+def after_stop(shares):
+    """What happens at the stop loss. Only about half is sold, so the shown loss is not the largest possible loss."""
+    sell = shares - shares // 2
+    if sell == shares:
+        return "You then sell your only share."
+    return f"You then sell {sell} of {shares} shares. The other {shares - sell} can still lose more."
+
+
 def one_order(row, money, held, bought_at, past, until="2000-01-01", stop_buying=False):
     """What one person should do with one stock. `held` is the number of shares they own now.
 
@@ -95,6 +103,7 @@ def one_order(row, money, held, bought_at, past, until="2000-01-01", stop_buying
     if order["stop"] and after:
         order["could_lose"], order["could_make"] = round(after * (price - order["stop"])), round(after * (order["target"] - price))
         order["sell_at_stop"] = after - after // 2
+        order["after_stop"] = after_stop(after)
     if held and bought_at:
         order["profit"], order["profit_share"] = round(held * (price - bought_at)), round(price / bought_at - 1, 4)
     return order
@@ -158,7 +167,8 @@ def order_text(order):
     if order["stop"] and act != "WAIT":
         lines += [f"Stop loss {rupees(order['stop'], 2)}", f"Target {rupees(order['target'], 2)}"]
         if order.get("could_lose") is not None:
-            lines.append(f"You could lose {rupees(order['could_lose'])} or make {rupees(order['could_make'])}")
+            lines += [f"Loss if it falls to the stop loss: {rupees(order['could_lose'])}. {order['after_stop']}",
+                      f"Profit if it reaches the target: {rupees(order['could_make'])}"]
         if "hold_till" in order:
             lines.append(f"Hold till about {day_text(order['hold_till'])}, or until the stop loss or target is reached")
     return "\n".join(lines)

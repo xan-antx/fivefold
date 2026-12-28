@@ -1,10 +1,10 @@
 # Fivefold: design and AI log
 
-By Anant Agarwal
+By Anant Agrawal
 
 ## Design
 
-Fivefold gives one clear order a day for each of ten large NSE stocks: buy, sell, hold or wait, with shares, stop loss, target and possible loss. It works on a website and on Telegram.
+Fivefold gives one clear order a day for each of ten large NSE stocks: buy, sell, hold or wait, with shares, stop loss, target, and the loss if the price falls to the stop loss. Only about half is sold there, so the rest can still lose more. It works on a website and on Telegram.
 
 **How it decides.** Each stock starts with 9% of the capital. Five factors vote: Trend, Dip, Strength, Delivery and Volatility. Each vote adds or takes away 1%. Votes are equal, so there are no weights to tune. We decide after the last close of the week and trade at the next open, with Indian trading costs.
 
@@ -12,7 +12,7 @@ Fivefold gives one clear order a day for each of ten large NSE stocks: buy, sell
 
 **Risk.** A stop loss (4 x ATR) sells half. One trade plans to lose at most 1%. After a 12% fall of the account, all holdings are cut to half and nothing is bought. The target is +1.5% a month, never forced.
 
-**The unseen test.** The rules were written and frozen, then run once on ten other stocks, 2024-2026. Fivefold made +8.7% with a largest fall of 13.7%. Holding made +26.1% with 16.9%. It met 2 of the 4 checks written before.
+**The unseen test.** The rules were written and frozen, then run once on ten other stocks, 2024-2026. Fivefold made +8.7% with a largest fall of 13.7%. Holding made +26.1% with 16.9%. It met 2 of the 4 checks written before. Over all our tests, the largest fall was smaller in 3 of 4.
 
 **Did the factors help?** Only Volatility helped in all three periods, a little. Dip and Strength were mixed. Trend and Delivery cost a little. The overall limit cost return and did not make the falls smaller. Nothing was changed after seeing this.
 

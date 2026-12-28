@@ -149,7 +149,7 @@ dialog .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); g
 
 .limits { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; } .limits > div { border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; display: grid; gap: 8px; align-content: space-between; }
 .bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; } .bar i { display: block; height: 100%; } .down-bar i { background: var(--down); } .up-bar i { background: var(--up); }
-.alarm { margin: 0 0 20px; } .top + .alarm { margin-top: 20px; } .checks { display: grid; gap: 10px; } .checks b { display: inline-block; width: 34px; }
+.after { margin-top: 10px; } .alarm { margin: 0 0 20px; } .top + .alarm { margin-top: 20px; } .checks { display: grid; gap: 10px; } .checks b { display: inline-block; width: 34px; }
 
 @media (max-width: 1120px) { .deal { grid-template-columns: minmax(0, 1fr) 310px; gap: 20px; } .agents { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sum span + span::before { content: none; } }
 @media (max-width: 860px) {

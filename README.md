@@ -1,12 +1,12 @@
 # Fivefold
 
-By Anant Agarwal, for the Dumroo Hackathon 2026, Problem 1.
+By Anant Agrawal, for the Dumroo Hackathon 2026, Problem 1.
 
-**Steady profits and smaller falls, not crazy profits. That is the aim.**
+**The aim is steady profits and smaller falls, not crazy profits.** The largest fall was smaller in 3 of 4 tests.
 
-Fivefold gives one simple order a day for each of ten large Indian stocks: buy, sell, hold or wait. It says how many shares, when to get out, and how much you could lose or make. You can read the orders on a website, or get them on Telegram every evening.
+Fivefold gives one simple order a day for each of ten large Indian stocks: buy, sell, hold or wait. It says how many shares, when to get out, how much you lose if the price falls to the stop loss, and how much you make at the target. You can read the orders on a website, or get them on Telegram every evening.
 
-> **BUY Bharti Airtel.** 5 shares at about ₹1,940. Stop loss ₹1,870. Target ₹2,080. You could lose ₹349 or make ₹698.
+> **BUY Bharti Airtel.** 5 shares at about ₹1,940. Stop loss ₹1,870. Target ₹2,080. Loss if it falls to the stop loss: ₹349. You then sell 3 of 5 shares. The other 2 can still lose more. Profit if it reaches the target: ₹698.
 
 ![The order for one stock](docs/images/order.png)
 
@@ -58,12 +58,16 @@ Open a stock to see its chart, the order, the reasons and the company numbers. T
 
 After all costs, without interest on cash. *Largest fall* is the fall from the highest point so far.
 
-| Test | Fivefold | Largest fall | Same ten stocks, held | Largest fall |
-| --- | --- | --- | --- | --- |
-| **Unseen: ten other stocks, 2024-2026, run once** | **+8.7%** | **13.7%** | +26.1% | 16.9% |
-| The app's stocks, 2010-2015 | +34.2% | 17.3% | +115.3% | 17.2% |
-| The app's stocks, 2016-2023 | +137.2% | 18.5% | +282.3% | 34.1% |
-| The app's stocks, 2024-2026 | +8.7% | 13.6% | +17.3% | 18.8% |
+| Test | Fivefold | Largest fall | Same ten stocks, held | Largest fall | Same stocks, same share of cash | Largest fall |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Unseen: ten other stocks, 2024-2026, run once** | **+8.7%** | **13.7%** | +26.1% | 16.9% | +18.9% | 12.8% |
+| The app's stocks, 2010-2015 | +34.2% | 17.3% | +115.3% | 17.2% | +82.8% | 13.2% |
+| The app's stocks, 2016-2023 | +137.2% | 18.5% | +282.3% | 34.1% | +214.9% | 29.5% |
+| The app's stocks, 2024-2026 | +8.7% | 13.6% | +17.3% | 18.8% | +11.2% | 13.2% |
+
+*Same stocks, same share of cash* means: keep the ten stocks, but leave as much money in cash as Fivefold did on average. It earned more in all four tests, and its largest fall was smaller than ours in three of them.
+
+**The luck test found no proof of timing skill:** copies of our rules with the votes on random dates did about as well or better.
 
 The rules were frozen before the unseen test. It met 2 of the 4 checks written down before. An older version had already run on those ten stocks, and we say so in [FINAL_RULES.md](FINAL_RULES.md). The app's own stocks were studied before, so those rows are not proof.
 
