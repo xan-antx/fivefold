@@ -1,6 +1,6 @@
 # Fivefold: notes for an AI assistant
 
-Read `BUILD_PROMPT.md` (exact rules), `FIVEFOLD_PLAN.md` (idea) and `PROGRESS.md` (state) first.
+Read `docs/BUILD_PROMPT.md` (exact rules), `docs/FIVEFOLD_PLAN.md` (idea) and `docs/PROGRESS.md` (state) first.
 
 - Every setting lives in `config.yaml`. Code never hard-codes a rule number.
 - Each value for day t may use only day t and earlier. No `shift(-n)`, centred windows, backfill or whole-history averages.

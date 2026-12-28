@@ -144,11 +144,11 @@ Luck test: 1,000 copies of the same rules with all votes moved to random dates. 
 
 # Part 2: an older version, V3: a steadier rule for the original ten stocks
 
-V3 is candidate S4 in `V3_PLAN.md`. The plan was committed before any run. It was designed on 2016-2023, and 2024-2026 was already known. Its real tests are 2010-2015, below, and the forward test in `forward/`.
+V3 is candidate S4 in `docs/older-versions/V3_PLAN.md`. The plan was committed before any run. It was designed on 2016-2023, and 2024-2026 was already known. Its real tests are 2010-2015, below, and the forward test in `forward/`.
 
 ## The test on 2010-2015: years before the design, run once
 
-The plan was committed before the data was downloaded (`OLD_YEARS_PLAN.md`). No rule was changed. Crowd Panic could not vote, because Wikipedia data starts later. The ten stocks were chosen today, so all results here are flattered, also those of holding.
+The plan was committed before the data was downloaded (`docs/older-versions/OLD_YEARS_PLAN.md`). No rule was changed. Crowd Panic could not vote, because Wikipedia data starts later. The ten stocks were chosen today, so all results here are flattered, also those of holding.
 
 | What | Total return | Yearly return | Maximum drawdown | Calmar | Return with interest | Drawdown with interest | Calmar with interest |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -255,7 +255,7 @@ Past days from 2016-2026 were redrawn in blocks of 20, 5,000 times. It assumes t
 
 # Part 3: an older version, V2
 
-**Open statement.** V1's result for 2024-2026 was already known when V2 was designed. No 2024-2026 number was used to choose V2. The rules for choosing were committed before any V2 version was run (`V2_PLAN.md`).
+**Open statement.** V1's result for 2024-2026 was already known when V2 was designed. No 2024-2026 number was used to choose V2. The rules for choosing were committed before any V2 version was run (`docs/older-versions/V2_PLAN.md`).
 
 **V2 is V1 with two changes.** A: decide once a week. B: factors 1 to 3 choose the stock, factors 4 and 5 only set the size.
 

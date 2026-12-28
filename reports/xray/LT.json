@@ -108,12 +108,12 @@
   },
   "5_company_today": {
     "source": "Yahoo Finance",
-    "fetched_at": "2026-12-28T03:04:31+05:30",
+    "fetched_at": "2026-12-28T10:37:09+05:30",
     "used_in_the_decision": false,
     "numbers": {
-      "market value in rupees": 5806365868032.0,
-      "price to earnings": 32.5065,
-      "price to book": 5.1368,
+      "market value in rupees": 5807191097344.0,
+      "price to earnings": 32.5112,
+      "price to book": 5.1376,
       "return on equity": 0.1787,
       "revenue growth": 0.169,
       "earnings growth": 0.325,

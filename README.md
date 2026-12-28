@@ -1,10 +1,27 @@
 # Fivefold
 
-Fivefold gives simple daily orders for ten large Indian stocks:
+**Steady profits and smaller falls, not crazy profits. That is the aim.**
 
-> **BUY State Bank of India.** 9 shares at about ₹1,092. Stop loss ₹1,016. Target ₹1,244. You could lose ₹682 or make ₹1,365.
+Fivefold gives one simple order a day for each of ten large Indian stocks: buy, sell, hold or wait. It says how many shares, when to get out, and how much you could lose or make. You can read the orders on a website, or get them on Telegram every evening.
 
-The orders depend on how much money you have and what you already own. You can read them on the website or get them on Telegram every evening. This is a student project for practice, not investment advice. **No one can promise a profit, and in every test these rules earned less than just keeping the stocks.**
+> **BUY Bharti Airtel.** 5 shares at about ₹1,940. Stop loss ₹1,870. Target ₹2,080. You could lose ₹349 or make ₹698.
+
+![The order for one stock](docs/images/order.png)
+
+This is a student project for practice, not investment advice. No one can promise a profit. In every test these rules made money after costs, and earned less than just keeping the stocks.
+
+## For the judges
+
+| Asked for | Where |
+| --- | --- |
+| Working code with setup | [Setup](#setup) below, then [Use it](#use-it) |
+| Backtest report | [BACKTEST_REPORT.md](BACKTEST_REPORT.md) |
+| Short demo | [demo/fivefold_demo.mp4](demo/fivefold_demo.mp4), about 2 minutes |
+| One page: design, limits, what was left out, AI log | [DESIGN_AND_AI_LOG.md](DESIGN_AND_AI_LOG.md), full list in [AI_LOG.md](AI_LOG.md) |
+| The whole project in simple words | [PROJECT_REPORT.pdf](PROJECT_REPORT.pdf) |
+| The rules, written before the final test | [FINAL_RULES.md](FINAL_RULES.md) |
+
+**Our own factor (bonus):** Delivery. It uses NSE's daily files to see if buyers really keep their shares.
 
 ## Use it
 
@@ -22,6 +39,8 @@ prints today's orders.
 
 Open a stock to see its chart, the order, the reasons and the company numbers. The **Developer mode** button on that page shows the five agents behind the order, the unseen test, the backtest, and the **Factor Lab**: switch a rule off and see what would have happened from 2016 to 2023. **My stocks** shows your safety limit and your target for the month.
 
+![Developer mode shows every vote](docs/images/developer-mode.png)
+
 ### Telegram
 
 1. In Telegram, open **@BotFather**, write `/newbot`, and choose a name. You get a secret token. Never put it in a file here.
@@ -31,7 +50,7 @@ Open a stock to see its chart, the order, the reasons and the company numbers. T
 .venv\Scripts\python run.py bot
 ```
 
-3. Open your bot in Telegram and write `start`. It sends the orders at 7:30 PM on market days, and answers `today`, `SBI`, `capital 200000` `bought SBI 8 1092` and `sold SBI 8 1100`.
+3. Open your bot in Telegram and write `start`. It sends the orders at 7:30 PM on market days, and answers `today`, `SBI`, `capital 200000`, `bought SBI 8 1092` and `sold SBI 8 1100`.
 
 ## Results
 
@@ -111,7 +130,7 @@ python3 -m venv .venv
 
 The rules are in [FINAL_RULES.md](FINAL_RULES.md), the settings in `config_final.yaml`, the code in `src/fivefold/final.py`. One page about the design and the AI log: [DESIGN_AND_AI_LOG.md](DESIGN_AND_AI_LOG.md).
 
-Older versions (V1 to V4) are kept with their settings and results, so every step can be repeated. See [WHAT_TO_CHANGE.md](WHAT_TO_CHANGE.md) and [V4_REPORT.md](V4_REPORT.md).
+Older versions (V1 to V4) are kept with their settings and results, so every step can be repeated. See [WHAT_TO_CHANGE.md](docs/older-versions/WHAT_TO_CHANGE.md) and [V4_REPORT.md](docs/older-versions/V4_REPORT.md).
 
 ## Folders
 
@@ -125,6 +144,9 @@ Older versions (V1 to V4) are kept with their settings and results, so every ste
 | `results/` | Every number used in the reports. The final rules are in `results/final/` |
 | `website/` | The website: a small server in plain Python, one page, one style sheet and one script. It has a light and a dark theme |
 | `reports/` | All results as plain CSV and JSON files |
+| `docs/` | The first plan, progress, demo script, and the reports of older versions. See [docs/README.md](docs/README.md) |
+| `demo/` | The demo video |
+| `forward/` | Dated predictions, written before the market opens and never changed |
 | `tools/` | The three stop settings we tried, the V1 diagnosis, and the real examples used in the guides |
 
 ## Limits
